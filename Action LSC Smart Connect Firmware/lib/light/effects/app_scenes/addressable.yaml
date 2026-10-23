@@ -6,7 +6,7 @@ light:
     effects:
       # --- blue and aqua -------------------------------------------------------
       - addressable_lambda:
-          name: Iceland blue
+          name: ${lang_key_app_scene_iceland_blue}
           update_interval: 30ms
           lambda: |-
             // Soft waves of light cyan, ice blue and cool white
@@ -18,7 +18,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Glacier express
+          name: ${lang_key_app_scene_glacier_express}
           update_interval: 20ms
           lambda: |-
             // Deep blue sea with bright, icy flashes passing by
@@ -33,7 +33,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Sea of clouds
+          name: ${lang_key_app_scene_sea_of_clouds}
           update_interval: 40ms
           lambda: |-
             // Slowly drifting pastel blue and white
@@ -45,7 +45,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Fireworks at sea
+          name: ${lang_key_app_scene_fireworks_at_sea}
           update_interval: 33ms
           lambda: |-
             // Dark sea with random white / cyan sparks
@@ -60,7 +60,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Dream sea
+          name: ${lang_key_app_scene_dream_sea}
           update_interval: 25ms
           lambda: |-
             // Deep blue, aqua and a touch of violet
@@ -72,7 +72,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Dream of the sea
+          name: ${lang_key_app_scene_dream_of_the_sea}
           update_interval: 35ms
           lambda: |-
             static float phase = 0.0f;
@@ -83,7 +83,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Spring fishing
+          name: ${lang_key_app_scene_spring_fishing}
           update_interval: 40ms
           lambda: |-
             static float phase = 0.0f;
@@ -94,7 +94,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Neon world
+          name: ${lang_key_app_scene_neon_world}
           update_interval: 20ms
           lambda: |-
             // Fast changes between electric cyan and neon pink
@@ -104,7 +104,7 @@ light:
               it[i] = sinf(phase + i * 0.3f) > 0.0f ? Color(0, 255, 255) : Color(255, 0, 128);
 
       - addressable_lambda:
-          name: Planet journey
+          name: ${lang_key_app_scene_planet_journey}
           update_interval: 30ms
           lambda: |-
             // A small group of planets bouncing through dark space
@@ -126,7 +126,7 @@ light:
 
       # --- nature and mood -------------------------------------------------------
       - addressable_lambda:
-          name: Forest day
+          name: ${lang_key_app_scene_forest_day}
           update_interval: 50ms
           lambda: |-
             // Fresh greens and yellows like sun through leaves
@@ -138,7 +138,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Hut in the snow
+          name: ${lang_key_app_scene_hut_in_the_snow}
           update_interval: 40ms
           lambda: |-
             // Wintry blue with a few glowing fire places
@@ -152,7 +152,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Firefly night
+          name: ${lang_key_app_scene_firefly_night}
           update_interval: 30ms
           lambda: |-
             static float phase = 0.0f;
@@ -163,7 +163,7 @@ light:
             }
 
       - addressable_lambda:
-          name: City lights
+          name: ${lang_key_app_scene_city_lights}
           update_interval: 50ms
           lambda: |-
             // Colourful, slowly changing lights of a skyline
@@ -173,7 +173,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Wind chime
+          name: ${lang_key_app_scene_wind_chime}
           update_interval: 35ms
           lambda: |-
             // Single soft pulses, as if moved by the wind
@@ -185,7 +185,7 @@ light:
               it[random_uint32() % it.size()] = Color(150, 240, 255);
 
       - addressable_lambda:
-          name: Meditation
+          name: ${lang_key_app_scene_meditation}
           update_interval: 50ms
           lambda: |-
             // Very slow breathing in a warm, dimmed gold
@@ -197,7 +197,7 @@ light:
 
       # --- seasons and parties ---------------------------------------------------
       - addressable_lambda:
-          name: Early spring
+          name: ${lang_key_app_scene_early_spring}
           update_interval: 40ms
           lambda: |-
             static float phase = 0.0f;
@@ -208,7 +208,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Christmas
+          name: ${lang_key_app_scene_christmas}
           update_interval: 30ms
           lambda: |-
             static float phase = 0.0f;
@@ -217,7 +217,7 @@ light:
               it[i] = sinf(phase + i * 0.5f) > 0.0f ? Color(220, 0, 0) : Color(0, 180, 20);
 
       - addressable_lambda:
-          name: Halloween
+          name: ${lang_key_app_scene_halloween}
           update_interval: 35ms
           lambda: |-
             static float phase = 0.0f;
@@ -233,7 +233,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Valentines Day
+          name: ${lang_key_app_scene_valentines_day}
           update_interval: 40ms
           lambda: |-
             static float phase = 0.0f;
@@ -244,7 +244,7 @@ light:
             }
 
       - addressable_lambda:
-          name: Party / Game
+          name: ${lang_key_app_scene_party_game}
           update_interval: 15ms
           lambda: |-
             // Whole strip runs through the colour wheel
@@ -258,7 +258,7 @@ light:
               it[i] = color;
 
       - addressable_lambda:
-          name: Party Strobe Mix
+          name: ${lang_key_app_scene_party_strobe_mix}
           update_interval: 15ms
           lambda: |-
             static float hue = 0.0f;

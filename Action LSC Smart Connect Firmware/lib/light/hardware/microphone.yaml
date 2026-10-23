@@ -13,18 +13,94 @@
 # picking anything else (or a colour) switches it off. The microphone is only
 # sampled while a music effect runs.
 #
+# Loudness: the microphone sits on an ADC pin, its signal swings around a
+# bias voltage. microphone_level takes a few samples every 20 ms, follows the
+# swing (envelope) and scales it between the noise of the room and the
+# loudest sound of the last seconds. So quiet music and speech move the
+# effects as much as a party does. "Music Sensitivity" (1..10) sets how small
+# a sound may be to still fill the scale.
+#
 # Until 2.1.0 music mode was a second light on top of the same LEDs. Both
 # lights painted the strip, switching music mode off left the strip dark
 # while the light still said "on", and the LED power limit did not apply to
 # the music.
 
+substitutions:
+  # One sample of the microphone in volts. A test build can feed its own signal.
+  microphone_sample: id(microphone_adc).sample()
+
 sensor:
+  # Read only by microphone_level, sample by sample.
   - platform: adc
-    id: microphone_level
+    id: microphone_adc
     pin: ${device_pin_microphone}
+    update_interval: never
+    internal: true
+
+  # Loudness for the music effects (../effects/music.yaml): 0 = silence,
+  # 100 = the loudest of the last seconds.
+  - platform: template
+    id: microphone_level
+    internal: true
     update_interval: 20ms
+    lambda: |-
+      static float bias = NAN;
+      static float envelope = 0.0f;
+      static float noise = 0.0f;
+      static float loudest = 0.0f;
+
+      // The largest swing of a few samples around the bias. The bias itself
+      // moves slowly, so the swing of the sound stays.
+      float swing = 0.0f;
+      for (int i = 0; i < 8; i++) {
+        const float sample = ${microphone_sample};
+        if (std::isnan(sample))
+          continue;
+        if (std::isnan(bias))
+          bias = sample;
+        bias += (sample - bias) * 0.002f;
+        swing = std::max(swing, std::abs(sample - bias));
+      }
+
+      // Envelope: up at once, down within about 150 ms.
+      envelope = std::max(swing, envelope * 0.85f);
+
+      // Noise of the room: follows quiet moments quickly, loud ones slowly.
+      noise += (envelope - noise) * (envelope < noise ? 0.05f : 0.002f);
+
+      // Loudest recent sound, fades to a tenth within about 4 s, so a quiet
+      // song after a loud one moves the effects again soon. The scale never
+      // gets smaller than the sensitivity allows (40 mV at 1, every step
+      // lower takes 40 % off) nor than twice the noise, so silence stays dark.
+      loudest = std::max(envelope, loudest * 0.988f);
+      const float sensitivity = std::isnan(id(music_sensitivity).state) ? 6.0f : id(music_sensitivity).state;
+      const float smallest_scale = 0.04f * powf(0.6f, sensitivity - 1.0f);
+      const float scale = std::max({loudest - noise, smallest_scale, noise * 2.0f});
+      return clamp((envelope - noise) / scale, 0.0f, 1.0f) * 100.0f;
+
+  # To see what the effects get, e.g. while setting the sensitivity.
+  - platform: copy
+    source_id: microphone_level
+    name: ${lang_key_microphone_level}
+    entity_category: diagnostic
+    disabled_by_default: true
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
     filters:
-      - multiply: 100
+      - throttle_average: 1s
+
+number:
+  - platform: template
+    id: music_sensitivity
+    name: ${lang_key_music_sensitivity}
+    icon: mdi:microphone-settings
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 1
+    max_value: 10
+    step: 1
+    initial_value: 6
 
 globals:
   # Effect index of the music effect used last, 0 = none yet.

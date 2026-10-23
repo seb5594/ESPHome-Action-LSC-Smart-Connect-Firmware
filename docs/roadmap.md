@@ -72,7 +72,9 @@ the network the whole time.
 
 ### Steps
 
-1. HTTPS download + install component for LibreTiny, tested on BK7231N and BK7238.
+1. HTTPS download + install component for LibreTiny: done, `components/release_update`, in the release firmware
+   with the language switch. Tested end to end on the host, built for the chips; waits for its first run on
+   real hardware.
 2. Device firmware gets the "Firmware" section: update, change language, change device.
 3. Starter firmware per chip with the device list from the catalog (step 4 of recognising).
 4. Recognition from the Tuya configuration and the MCU query (steps 1 and 2), the catalog collects product keys.

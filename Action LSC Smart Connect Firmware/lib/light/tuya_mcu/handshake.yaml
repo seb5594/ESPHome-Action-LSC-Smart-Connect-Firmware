@@ -4,6 +4,8 @@
 # white (see "ESPHome owns the light" in light.yaml).
 #
 #   light off         off
+#   lamp shows scene  the light takes the scene over: someone picked it on
+#                     the remote before ESPHome was ready (light_handshake_follow_mcu)
 #   plain light       work mode, LED channels, then white tone or colour
 #   effect running    the effect sends its scene or mode once more
 
@@ -11,6 +13,19 @@ globals:
   # Set while the effects of this folder should send their scene or mode once
   # more (light_effect_hold).
   - id: light_effect_resend
+    type: bool
+    initial_value: "false"
+
+  # True once the handshake decided what the MCU gets. Until then nothing else
+  # sends the light: the MCU may still report what someone picked on the
+  # remote while ESPHome was starting (work_modes.yaml waits for it).
+  - id: light_mcu_ready
+    type: bool
+    initial_value: "false"
+
+  # Set by light_handshake_follow_mcu when the light took over what the MCU
+  # shows, nothing to send then.
+  - id: light_handshake_taken_over
     type: bool
     initial_value: "false"
 
@@ -25,12 +40,20 @@ script:
           level: INFO
           tag: tuya_mcu.light
           format: "MCU ready, sending the light"
+      - lambda: |-
+          id(light_handshake_taken_over) = false;
+          id(light_mcu_ready) = true;
       - if:
           condition:
             lambda: return !id(main_light).remote_values.is_on();
           then:
             - light.turn_off: main_light
           else:
+            - script.execute: light_handshake_follow_mcu
+      - if:
+          condition:
+            lambda: return id(main_light).remote_values.is_on() && !id(light_handshake_taken_over);
+          then:
             - if:
                 condition:
                   lambda: return id(main_light).get_current_effect_index() != 0;
@@ -41,6 +64,11 @@ script:
                 # mode follows on the way (work_modes.yaml).
                 else:
                   - light.turn_on: main_light
+
+  # Decides whether the light follows the MCU at a handshake, sets
+  # light_handshake_taken_over then. Parts add their step (../datapoints/scene.yaml).
+  - id: light_handshake_follow_mcu
+    then: []
 
   # The end of every effect of this folder: keeps the effect running without
   # sending anything more. ESPHome starts the sequence of an automation effect
@@ -57,4 +85,8 @@ script:
 esphome:
   on_boot:
     - then:
-        - lambda: id(tuya_mcu)->add_on_initialized_callback([]() { id(light_mcu_handshake).execute(); });
+        - lambda: |-
+            id(tuya_mcu)->add_on_initialized_callback([]() {
+              id(light_mcu_ready) = false;
+              id(light_mcu_handshake).execute();
+            });

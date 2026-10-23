@@ -1,0 +1,18 @@
+# LSC Battletron Mousepad XXL (Action 3202653.1)
+# Mouse pad with an addressable LED edge and a power button, BK7231N.
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/addressable/led_strip.yaml
+
+substitutions:
+  device_product_brand: LSC Battletron
+  device_product_name: Mousepad XXL
+  device_product_names: { de: Mauspad XXL }
+  device_product_id: 3202653.1
+  device_firmware_build: 2
+  device_researched_by: seb5594
+
+  device_led_count: 12
+  device_led_channel_colors: RGB
+  device_pin_power_button: P6

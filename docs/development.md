@@ -7,7 +7,8 @@ documentation are inside that folder unless they start at the repository root.
 
 ```
 Action LSC Smart Connect Firmware/   what goes into the ESPHome folder (install.sh, release archive)
-├── devices/        what you include: one file per article number, in a folder per kind of device
+├── device.yaml     the device finder: article number or name in, device file out (generated)
+├── devices/        one file per article number ("3224757 - Ceiling Skyscape Light.yaml"), a folder per kind
 ├── lib/
 │   ├── boards/     one file per chip, pulls in core/
 │   ├── core/       shared by every device: firmware identity, network, diagnostics, language selection

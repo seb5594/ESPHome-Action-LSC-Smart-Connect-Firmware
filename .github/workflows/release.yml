@@ -3,9 +3,10 @@ name: Release
 # A version tag (v2.0.0, ...) publishes a GitHub release with
 #   - Action-LSC-Smart-Connect-Firmware.zip: the firmware folder and the
 #     example device files, ready to unpack into the ESPHome folder (install.sh
-#     downloads exactly this file),
+#     downloads exactly this file), builds without GitHub,
 #   - ready-made firmware for every finished device, every variant and every
-#     language, see "Ready-made firmware" in the README.
+#     language, see "Ready-made firmware" in the README, each with a manifest
+#     (lsc-<build>-<language>.json) that the firmware checks for updates.
 
 on:
   push:
@@ -25,18 +26,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Inside the archive the components come from the folder itself, so a
-      # local copy builds without GitHub. Same rewrite as in install.sh.
       - name: Pack the archive
         run: |
           mkdir -p out/package
           cp -r "$FIRMWARE" out/package/
           cp examples/*.yaml README.md LICENSE out/package/
-          awk -v folder="$FIRMWARE" '
-            /^  firmware_components_source:/ { print "  firmware_components_source: " folder "/components"; skip = 1; next }
-            skip && /^    / { next }
-            { skip = 0; print }
-          ' "$FIRMWARE/lib/core/firmware.yaml" > "out/package/$FIRMWARE/lib/core/firmware.yaml"
           (cd out/package && zip -qr ../Action-LSC-Smart-Connect-Firmware.zip .)
           unzip -l out/Action-LSC-Smart-Connect-Firmware.zip | tail -n 1
 
@@ -86,7 +80,7 @@ jobs:
       - name: Install ESPHome
         run: pip install esphome
 
-      # Hostnames can't hold dots: 3202086.3 becomes lsc-3202086-3.
+      # Hostnames can't hold dots or underscores: 3202086.3 becomes lsc-3202086-3.
       - name: Write the build file
         env:
           DEVICE: ${{ matrix.build.device }}
@@ -96,10 +90,12 @@ jobs:
         run: |
           {
             echo "packages:"
-            echo "  device: !include $DEVICE"
+            echo "  device: !include \"$DEVICE\""
             echo "  prebuilt: !include $FIRMWARE/lib/features/prebuilt_firmware.yaml"
             echo "substitutions:"
-            echo "  device_hostname: lsc-${NAME//./-}"
+            host="lsc-${NAME//./-}"
+            echo "  device_hostname: ${host//_/-}"
+            echo "  prebuilt_build: \"$NAME\""
             echo "  language: $LANGUAGE"
             echo "  firmware_components_source: $FIRMWARE/components"
             if [ -n "$VARIANT" ]; then echo "  device_variant: \"$VARIANT\""; fi
@@ -109,19 +105,41 @@ jobs:
       - name: Compile
         run: esphome compile release.yaml
 
-      # LibreTiny builds a .uf2 (ltchiptool and OTA), ESP chips a factory .bin.
+      # LibreTiny builds a .uf2: for ltchiptool, for uploads on the web page
+      # and for the update entity, which finds it through the manifest.
       - name: Collect the firmware
         env:
           NAME: ${{ matrix.build.name }}
           FILE: lsc-${{ matrix.build.name }}-${{ matrix.language }}
+          VERSION: ${{ matrix.build.version }}
+          CHIP: ${{ matrix.build.chip }}
+          TITLE: ${{ matrix.build.title }}
         run: |
           mkdir -p out
-          build=".esphome/build/lsc-${NAME//./-}"
+          host="lsc-${NAME//./-}"
+          build=".esphome/build/${host//_/-}"
           find "$build" -name 'firmware.uf2' -exec cp {} "out/$FILE.uf2" \; -quit
-          find "$build" -name 'firmware.factory.bin' -exec cp {} "out/$FILE.factory.bin" \; -quit
-          find "$build" -name 'firmware.ota.bin' -exec cp {} "out/$FILE.ota.bin" \; -quit
+          test -f "out/$FILE.uf2"
+          python - <<'EOF'
+          import hashlib, json, os
+          file = os.environ["FILE"]
+          md5 = hashlib.md5(open(f"out/{file}.uf2", "rb").read()).hexdigest()
+          tag = os.environ.get("GITHUB_REF_NAME", "")
+          manifest = {
+              "name": os.environ["TITLE"],
+              "version": os.environ["VERSION"],
+              "builds": [{
+                  "chipFamily": os.environ["CHIP"],
+                  "ota": {
+                      "path": f"{file}.uf2",
+                      "md5": md5,
+                      "release_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/tag/{tag}",
+                  },
+              }],
+          }
+          json.dump(manifest, open(f"out/{file}.json", "w"), indent=1)
+          EOF
           ls -l out
-          test -n "$(ls out)"
 
       - uses: actions/upload-artifact@v4
         with:

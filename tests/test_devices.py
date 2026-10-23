@@ -75,6 +75,33 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn(entry.get("kind"), devices.KINDS)
 
 
+class FinderTest(unittest.TestCase):
+    """The device finder (device.yaml) and its list."""
+
+    def setUp(self):
+        import yaml
+        text = devices.HELPER_FILE.read_text(encoding="utf-8")
+        self.index = yaml.load(text, Loader=devices.TolerantLoader)["substitutions"]["device_index"]
+
+    def test_every_entry_points_to_a_file(self):
+        for entry in self.index:
+            with self.subTest(article=entry["article"]):
+                self.assertTrue((devices.FIRMWARE_DIR / entry["file"]).is_file())
+
+    def test_article_numbers_are_unique(self):
+        articles = [entry["article"] for entry in self.index]
+        self.assertEqual(len(articles), len(set(articles)))
+
+    def test_file_names_start_with_the_article_number(self):
+        for entry in self.index:
+            with self.subTest(article=entry["article"]):
+                self.assertTrue(Path(entry["file"]).name.startswith(entry["article"] + " - "))
+
+    def test_german_names_are_searchable(self):
+        skyscape = next(entry for entry in self.index if entry["article"] == "3224757")
+        self.assertIn("deckenleuchte skyscape", skyscape["search"])
+
+
 class OutputTest(unittest.TestCase):
     def test_table_of_contents_skips_code_blocks(self):
         text = "## One\n```\n## Not a heading\n```\n### Two: sub\n"

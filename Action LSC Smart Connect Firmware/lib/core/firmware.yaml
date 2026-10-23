@@ -13,15 +13,19 @@ substitutions:
   firmware_version_base: 2.0.0
   firmware_version: ${firmware_version_base}.${device_firmware_build}
 
-  # Where ESPHome gets the project's own components (components/) from: the
-  # firmware folder on GitHub. With a local copy, set the folder relative to
-  # your ESPHome configuration instead:
+  # Where ESPHome gets the project's own components (components/).
   #
-  #   firmware_components_source: Action LSC Smart Connect Firmware/components
+  #   local     the folder "Action LSC Smart Connect Firmware" in your ESPHome
+  #             folder, where install.sh and the release archive put it. Never
+  #             asks GitHub, so it builds with GitHub out of reach or the
+  #             repository private.
+  #   <ref>     a branch or tag on GitHub, e.g. v2.0.0, for device files that
+  #             come from GitHub as well (remote package, see the README).
   #
-  # The release archive sets that already.
-  firmware_components_source:
-    type: git
-    url: https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware
-    ref: main
-    path: Action LSC Smart Connect Firmware/components
+  # Somewhere else? Set firmware_components_source to the components folder,
+  # relative to your ESPHome folder.
+  firmware_from: local
+  firmware_components_source: >-
+    ${ 'Action LSC Smart Connect Firmware/components' if firmware_from == 'local'
+       else {'type': 'git', 'url': 'https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware',
+             'ref': firmware_from, 'path': 'Action LSC Smart Connect Firmware/components'} }

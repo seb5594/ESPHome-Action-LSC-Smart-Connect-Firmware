@@ -9,29 +9,38 @@ folder. Requires ESPHome 2026.8.0. MIT licensed.
 
 **Device files moved.** Everything ESPHome needs lives in the folder `Action LSC Smart Connect Firmware/`, the
 repository around it holds documentation and examples. A device file is named after its Action article number
-now and sits in a folder for its kind of device: `devices/<light|socket|siren>/<article number>.yaml` inside
-that folder. The easiest way over is `install.sh new <article number> <device name>` (see the README), or change
-the include in your own files:
+and its product name, in a folder for its kind of device: `devices/light/3224757 - Ceiling Skyscape Light.yaml`.
+Your own files include it through the device finder with the article number (or a part of the name):
 
-| before | now, inside `Action LSC Smart Connect Firmware/` |
+```yaml
+packages:
+  device: !include
+    file: Action LSC Smart Connect Firmware/device.yaml
+    vars: { device: 3224757 }
+```
+
+`install.sh new <article number> <device name>` writes such a file (see the README). The article numbers of the
+old files:
+
+| before | `device:` |
 |---|---|
-| `devices/lsc_smart_ceiling_light.yaml` | `devices/light/3007213.2.yaml` |
-| `devices/lsc_smart_frameless_ceiling_light.yaml` | `devices/light/3218147.yaml` |
-| `devices/lsc_smart_mood_light.yaml` | `devices/light/3004154.yaml` |
-| `devices/lsc_smart_panel_lights.yaml` | `devices/light/3216802.yaml` |
-| `devices/lsc_smart_xxl_led_strip.yaml` | `devices/light/3202086.3.yaml` (see the XXL LED Strips below) |
-| `devices/lsc_smart_ceiling_skyscape_light.yaml` | `devices/light/3224757.yaml` |
-| `devices/lsc_smart_wall_washer_light.yaml` | `devices/light/3225769.yaml` |
-| `devices/lsc_battletron_desk_led_strip.yaml` | `devices/light/3206528.yaml` |
-| `devices/lsc_battletron_lightbar.yaml` | `devices/light/3207958.yaml` |
-| `devices/lsc_battletron_monitor_strip.yaml` | `devices/light/3218223.yaml` |
-| `devices/lsc_battletron_mousepad_xxl.yaml` | `devices/light/3202653.1.yaml` |
-| `devices/lsc_eurodomest_hdmi_sync_box.yaml` | `devices/light/3017060.yaml` |
-| `devices/lsc_smart_power_plug.yaml` | `devices/socket/3202087.2.yaml` (other pins, see below) |
-| `devices/lsc_smart_power_strip_usb.yaml` | `devices/socket/3211131.yaml` |
-| `devices/lsc_smart_siren.yaml` | `devices/siren/970772.yaml` |
-| `devices/incomplete/lsc_smart_neon_led_strip.yaml` | `devices/incomplete/light/3200654.1.yaml` |
-| `devices/incomplete/lsc_smart_pir_sensor.yaml` | `devices/incomplete/sensor/pir_sensor.yaml` |
+| `devices/lsc_smart_ceiling_light.yaml` | `3007213.2` |
+| `devices/lsc_smart_frameless_ceiling_light.yaml` | `3218147` |
+| `devices/lsc_smart_mood_light.yaml` | `3004154` |
+| `devices/lsc_smart_panel_lights.yaml` | `3216802` |
+| `devices/lsc_smart_xxl_led_strip.yaml` | `3202086.3` (see the XXL LED Strips below) |
+| `devices/lsc_smart_ceiling_skyscape_light.yaml` | `3224757` |
+| `devices/lsc_smart_wall_washer_light.yaml` | `3225769` |
+| `devices/lsc_battletron_desk_led_strip.yaml` | `3206528` |
+| `devices/lsc_battletron_lightbar.yaml` | `3207958` |
+| `devices/lsc_battletron_monitor_strip.yaml` | `3218223` |
+| `devices/lsc_battletron_mousepad_xxl.yaml` | `3202653.1` |
+| `devices/lsc_eurodomest_hdmi_sync_box.yaml` | `3017060` |
+| `devices/lsc_smart_power_plug.yaml` | `3202087.2` (other pins, see below) |
+| `devices/lsc_smart_power_strip_usb.yaml` | `3211131` |
+| `devices/lsc_smart_siren.yaml` | `970772` |
+| `devices/incomplete/lsc_smart_neon_led_strip.yaml` | `3200654.1` |
+| `devices/incomplete/lsc_smart_pir_sensor.yaml` | `PIR Sensor (no article number, include its file)` |
 
 **Own device definitions** that include building blocks directly: `boards/`, `core/`, `features/`,
 `translations/` and `types/` moved into `lib/`, `types/<kind>/` is `lib/<kind>/` (e.g.
@@ -64,7 +73,8 @@ Structure.
 
 ```
 Action LSC Smart Connect Firmware/
-├── devices/<kind>/<article number>.yaml   what you include: product data and pins, nothing else
+├── device.yaml                            the device finder: article number or name in, device file out
+├── devices/<kind>/<article> - <name>.yaml what you include: product data and pins, nothing else
 ├── lib/                                   everything else: boards, core, features, light, socket, siren, translations
 ├── components/                            the project's own ESPHome components
 └── tools/                                 version counter, GPIO probe
@@ -122,6 +132,7 @@ New, implemented from public research and not tested with this project yet (cred
 | 3202888, 3202887 | LSC Smart Connect Power Strip 3680 W | elektroda.com |
 
 Changed:
+- XXL LED Strip 3202086.3: cold and warm white were the wrong way round (cold on red, warm on blue now).
 - XXL LED Strip 3202086.3: was driven as plain pixels, so every second LED showed white. It is an "RGBIC + CCTIC"
   strip, RGB and white ICs take turns, and is one light with a colour and a white mode now (see Lights).
   Photos of the board in `docs/devices/3202086.3/`.
@@ -154,6 +165,17 @@ Changed:
   being restarted by ESPHome every few hundred milliseconds.
 - Optional hardware (power supply, buttons, IR, microphone) is enabled by setting its pin, the microphone is
   only sampled while a music effect runs.
+- Music reacts to quiet sound: the microphone level is the swing of several samples around the bias, scaled
+  between the noise of the room and the loudest sound of the last seconds. Quiet music and speech move the
+  effects, silence stays dark. "Music Sensitivity" (1..10) sets how small a sound may be; "Microphone Level"
+  (diagnostic) shows what the effects get. All music effects use one scale now (0 = silence).
+- Every effect name is translated, the app scenes ("Islandblau"), ESPHome's effects ("Regenbogen") and the music
+  effects ("Musik: Pegelanzeige") included.
+- Five effects that never repeat themselves (`effects/living.yaml`): Aurora, Lava Lamp, Meteor Shower, Plasma,
+  Campfire. Speeds, colours and shapes drift by chance. They come before the music effects, so a remembered
+  music effect may come back as another one once after the update.
+- The state reaches the flash 2 s after the last change (`lib/core/preferences.yaml`) instead of within a
+  minute. A light dimmed shortly before a power cut came back at its old brightness.
 
 ### Tuya MCU
 
@@ -173,8 +195,14 @@ Changed:
 - Skyscape: the four sky scenes are named after the pictures on the box ("Skyscape: Blue Sky with Clouds",
   "Golden Sun over the Sea", "Orange Sunset", "Pink & Purple Dusk"), five guessed scenes are offered as
   "Scene 0x.. (untested)".
-- All of it checked against a simulated MCU on ESPHome host builds: power cuts, restarts of the MCU and of
-  ESPHome, MCUs that report everything back, periodic reports.
+- A scene picked on the lamp itself ("Mode" on the remote) becomes the effect of the light, also when it was
+  picked right after power-on, before ESPHome was ready: the handshake takes the scene over instead of sending
+  the light back to white a few seconds later. Echoes of ESPHome's own commands and the MCU's periodic reports
+  don't count as a change.
+- Nothing goes to the MCU before the handshake decided what it gets.
+- All of it checked against a simulated MCU on ESPHome host builds: power cuts (also 3 s after dimming),
+  restarts of the MCU and of ESPHome, the "Mode" key of the remote before and after the handshake, MCUs that
+  report everything back, periodic reports.
 
 ### HDMI Sync Box and the TV
 
@@ -218,11 +246,17 @@ Changed:
 - New board: BK7231T.
 - CI: every file in `devices/` is checked in both languages and against the oldest supported ESPHome, one
   build per kind of device.
+- `components/release_update`: the release firmware updates itself from the GitHub releases (an update entity
+  in Home Assistant) and switches its language the same way, on Beken, Realtek and LN882H chips. Downloads over
+  HTTPS, checks the MD5 of the manifest, installs through ESPHome's OTA backend. Tested end to end on the host.
 - Ready-made firmware: a version tag builds every finished device in every variant and language
   (`lib/features/prebuilt_firmware.yaml`: no WiFi credentials inside, setup through the hotspot, updates and
   a change of language by uploading another file) and attaches it to the GitHub release.
 - Documentation split up: the README keeps the overview, `docs/` has the details (adding a device, Tuya MCU,
   TV, development).
+- The project's own components come from the installed folder by default (`firmware_from: local`), so a local
+  copy builds with GitHub out of reach or the repository private. Remote packages set `firmware_from` to their
+  `ref`.
 - Each release also carries `Action-LSC-Smart-Connect-Firmware.zip`: the firmware folder (using its own
   components, no GitHub needed to build) and the example device files, to unpack into the ESPHome folder.
 - `install.sh` for the Terminal app of Home Assistant: installs and updates the firmware folder, lists the

@@ -27,7 +27,7 @@ substitutions:
   # 50 or 25) for devices that get too warm at full brightness.
   device_led_power_limit: NONE
 
-  light_default_effect: Iceland blue
+  light_default_effect: ${lang_key_app_scene_iceland_blue}
   light_color_change_stops_effect: "1"
 
 packages:
@@ -42,4 +42,5 @@ packages:
   # Effects extend the light, their order is the order in Home Assistant.
   effects_app_scenes: !include ../effects/app_scenes/addressable.yaml
   effects_native: !include ../effects/native/addressable.yaml
+  effects_living: !include ../effects/living.yaml
   hardware: !include ../shared/optional_hardware.yaml

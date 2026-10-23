@@ -7,11 +7,22 @@
 # when another of these files is flashed: e.g. the same device in another
 # language.
 #
-# Updates and a change of language: upload the other file on the web page of
-# the device (Firmware Update / OTA), or from the ESPHome dashboard.
+# Updates come on their own: the "Firmware" update entity checks the latest
+# release on GitHub every 6 hours, Home Assistant offers new versions like for
+# any ESPHome device, installing downloads and checks the image on the device
+# (components/release_update). "Firmware Language" installs the same device
+# in the other language. Uploading a file on the web page of the device
+# (Firmware Update / OTA) works as well.
 #
 # Used by .github/workflows/release.yml, not meant for your own device file:
-# with your own file ESPHome builds exactly what you need anyway.
+# with your own file ESPHome builds exactly what you need anyway, and installs
+# from the ESPHome dashboard. (A release firmware has no WiFi credentials
+# compiled in, a firmware of your own has; the two don't hand them over.)
+
+substitutions:
+  # The build name of the release workflow, e.g. 3207958 or 2578685-wb2s.
+  prebuilt_build: ""
+  prebuilt_releases: https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/releases/latest/download
 
 esphome:
   # Several devices of the same kind in one network keep apart.
@@ -19,3 +30,28 @@ esphome:
 
 ota:
   - platform: web_server
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [release_update]
+
+update:
+  - platform: release_update
+    id: firmware_update
+    name: ${lang_key_firmware}
+    source: ${prebuilt_releases}/lsc-${prebuilt_build}-${translation_language}.json
+    chip: ${board_chip}
+
+select:
+  - platform: template
+    id: firmware_language
+    name: ${lang_key_firmware_language}
+    icon: mdi:translate
+    entity_category: config
+    options: [English, Deutsch]
+    lambda: return std::string("${ 'Deutsch' if translation_language == 'de' else 'English' }");
+    set_action:
+      - lambda: |-
+          const std::string language = std::string(x) == "Deutsch" ? "de" : "en";
+          if (language != "${translation_language}")
+            id(firmware_update).install_from("${prebuilt_releases}/lsc-${prebuilt_build}-" + language + ".json");

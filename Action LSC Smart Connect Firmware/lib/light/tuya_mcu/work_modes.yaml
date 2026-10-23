@@ -45,7 +45,19 @@ script:
   - id: light_mode_sync
     mode: restart
     then:
-      # The MCU reports its mode once it is ready, nothing to decide before.
+      # Before and during the handshake the handshake decides, and it sends
+      # the light itself (handshake.yaml).
+      - if:
+          condition:
+            lambda: |-
+              return id(light_mcu_ready) && id(tuya_mcu)->get_init_state() == tuya::TuyaInitState::INIT_DONE;
+          then:
+            - script.execute: light_mode_apply
+
+  # The MCU reports its mode once it is ready, nothing to decide before.
+  - id: light_mode_apply
+    mode: restart
+    then:
       - wait_until:
           condition:
             select.is:

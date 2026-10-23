@@ -1,14 +1,16 @@
 # Example device file that pulls the firmware straight from GitHub, nothing to
 # download. ESPHome refreshes the files once a day.
 #
-# Copy it into your ESPHome folder, rename it after your device and change the
-# article number in `files:` to yours.
+# Copy it into your ESPHome folder, rename it after your device and put your
+# article number (or a part of the product name) into `device`.
 
 packages:
   device:
     url: https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware
     ref: v2.0.0
-    files: ["Action LSC Smart Connect Firmware/devices/socket/3202087.2.yaml"]
+    files:
+      - path: Action LSC Smart Connect Firmware/device.yaml
+        vars: { device: 3202087.2, firmware_from: v2.0.0 }
 
 substitutions:
   device_hostname: kitchen-plug

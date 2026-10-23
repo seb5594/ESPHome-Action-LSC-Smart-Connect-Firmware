@@ -1,0 +1,43 @@
+# LSC Smart Connect Power Plug with energy monitoring (Action 3202087.2)
+# Tuya T1-2S-NL module (BK7238), BL0937.
+#
+# Pins and calibration from a tested ESPHome configuration, the silk screen of
+# the board matches it. The same board is known as the second version of
+# 3202087.1.
+#
+# Research: Dimitry, https://devices.esphome.io/devices/LSC-Plug-3202087.2/
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+#
+# Until 2.0.0 this file had other pins (relay P26, button P11, LED P6, network
+# LED P10, BL0937 SEL P24, CF P7, CF1 P8) and the BK7231N, traced on a module
+# without testing. If your plug worked with those, tell us.
+
+packages:
+  board: !include ../../lib/boards/bk7238.yaml
+  socket: !include ../../lib/socket/power_socket.yaml
+
+substitutions:
+  device_product_name: Power Plug 20 A with Energy Monitor
+  device_product_names: { de: Zwischenstecker 20 A mit Verbrauchsmessung }
+  device_product_id: 3202087.2
+  device_firmware_build: 3
+  device_researched_by: Dimitry
+  device_reference:     https://devices.esphome.io/devices/LSC-Plug-3202087.2/
+
+  device_pin_socket_relays: [P24]
+
+  # LED inside the button, shows the relay state
+  device_pin_socket_leds: [P9]
+  device_pin_button: P26
+
+  # Network status LED
+  device_pin_status_led: P11
+
+  device_pin_bl0937_sel: P1
+  device_pin_bl0937_cf: P6
+  device_pin_bl0937_cf1: P8
+
+  # The current of the tested plug reads too high without this factor,
+  # voltage and power are right.
+  device_energy_current_multiplier: "0.450158"

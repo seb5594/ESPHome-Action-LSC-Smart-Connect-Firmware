@@ -6,10 +6,12 @@
 #       install or update "Action LSC Smart Connect Firmware" (latest release)
 #
 #   ... | sh -s -- list
-#       list the devices: article number, chip and name
+#       list the devices: chip, article number and name
 #
 #   ... | sh -s -- new 3202087.2 kitchen-plug
-#       create kitchen-plug.yaml for the device with that article number
+#   ... | sh -s -- new skyscape living-room-light
+#       create kitchen-plug.yaml for the device with that article number, or
+#       for the one device whose name contains the word
 #
 # Options (before the command):
 #   --ref main         install a branch or tag instead of the latest release
@@ -58,8 +60,9 @@ download() {
   fi
 }
 
-# Without a ref: the archive of the latest release, which uses the components
-# from the folder itself. With a ref: the GitHub archive of that branch or tag.
+# Without a ref: the archive of the latest release. With a ref: the GitHub
+# archive of that branch or tag. Either way the firmware takes its components
+# from the installed folder, a build never needs GitHub.
 install() {
   esphome_dir=$(find_esphome_dir)
   command -v unzip >/dev/null 2>&1 || fail "needs unzip"
@@ -79,23 +82,12 @@ install() {
 
   source_dir=$(find "$work/unpacked" -maxdepth 2 -type d -name "$FOLDER" | head -n 1)
   [ -n "$source_dir" ] || fail "no \"$FOLDER\" in the download"
-  use_local_components "$source_dir/lib/core/firmware.yaml"
 
   rm -rf "${esphome_dir:?}/$FOLDER"
   mv "$source_dir" "$esphome_dir/$FOLDER"
   say "Installed: $esphome_dir/$FOLDER ($(firmware_version "$esphome_dir"))"
   say "Next, list the devices:     $SELF list"
-  say "Then create a device file:  $SELF new <article number> <device name>"
-}
-
-# The components come from the folder next to the device files, so a build
-# works without GitHub.
-use_local_components() {
-  awk -v folder="$FOLDER" '
-    /^  firmware_components_source:/ { print "  firmware_components_source: " folder "/components"; skip = 1; next }
-    skip && /^    / { next }
-    { skip = 0; print }
-  ' "$1" > "$1.new" && mv "$1.new" "$1"
+  say "Then create a device file:  $SELF new <article number or name> <device name>"
 }
 
 firmware_version() {
@@ -108,32 +100,62 @@ value_of() {
   printf '%s\n' "${value:--}"
 }
 
+# Every device file as "<file>", sorted by article number.
+device_files() {
+  find "$esphome_dir/$FOLDER/devices" -name '*.yaml' | sort -t/ -k2
+}
+
 list_devices() {
   esphome_dir=$(find_esphome_dir)
   [ -d "$esphome_dir/$FOLDER" ] || fail "not installed yet, run without a command first"
-  find "$esphome_dir/$FOLDER/devices" -name '*.yaml' | sort | while read -r file; do
-    article=$(basename "$file" .yaml)
+  device_files | while read -r file; do
+    title=$(basename "$file" .yaml)
     chip=$(sed -n 's#^ *board: !include .*/boards/\([a-z0-9]*\)\.yaml.*#\1#p' "$file")
     case "$file" in */incomplete/*) note=" (unfinished)" ;; *) note="" ;; esac
-    printf '%-12s %-9s %s%s\n' "$article" "${chip:-?}" "$(value_of "$file" device_product_name)" "$note"
-  done | sort
+    printf '%-9s %s%s\n' "${chip:-?}" "$title" "$note"
+  done | sort -b -k2
+}
+
+# The device for an article number or a part of the file name ("skyscape").
+# An exact article number wins, otherwise exactly one file has to match.
+find_device() {
+  exact=$(device_files | while read -r file; do
+    case "$(basename "$file")" in "$1 - "*) printf '%s\n' "$file" ;; esac
+  done)
+  if [ -n "$exact" ]; then
+    printf '%s\n' "$exact" | head -n 1
+    return
+  fi
+  matches=$(device_files | while read -r file; do
+    if basename "$file" | grep -qiF -- "$1"; then
+      printf '%s\n' "$file"
+    fi
+  done)
+  [ -n "$matches" ] || fail "no device matches \"$1\", see: $SELF list"
+  if [ "$(printf '%s\n' "$matches" | wc -l)" -gt 1 ]; then
+    printf '%s\n' "$matches" | while read -r file; do printf '  %s\n' "$(basename "$file" .yaml)" >&2; done
+    fail "several devices match \"$1\", use the article number"
+  fi
+  printf '%s\n' "$matches"
 }
 
 new_device() {
-  [ $# -eq 2 ] || fail "usage: new <article number> <device name>, e.g. new 3202087.2 kitchen-plug"
-  article=$1
+  [ $# -eq 2 ] || fail "usage: new <article number or name> <device name>, e.g. new 3202087.2 kitchen-plug"
   name=$(printf '%s' "$2" | tr 'A-Z_ ' 'a-z--')
   esphome_dir=$(find_esphome_dir)
-  device=$(find "$esphome_dir/$FOLDER/devices" -name "$article.yaml" | head -n 1)
-  [ -n "$device" ] || fail "no device $article, see: $SELF list"
+  device=$(find_device "$1")
+  title=$(basename "$device" .yaml)
+  article=${title%% - *}
   target="$esphome_dir/$name.yaml"
   [ ! -e "$target" ] || fail "$target exists already"
 
   {
-    say "# $(value_of "$device" device_product_name) ($article), created by install.sh."
+    say "# $title, created by install.sh."
     say ""
     say "packages:"
-    say "  device: !include ${device#"$esphome_dir/"}"
+    say "  device: !include"
+    say "    file: $FOLDER/device.yaml"
+    say "    vars: { device: \"$article\" }"
     say ""
     say "substitutions:"
     say "  device_hostname: $name"
@@ -142,7 +164,7 @@ new_device() {
     say "  ssid: !secret wifi_ssid"
     say "  password: !secret wifi_password"
   } > "$target"
-  say "Created $target"
+  say "Created $target for $title"
   grep -q '^wifi_ssid:' "$esphome_dir/secrets.yaml" 2>/dev/null \
     || say "Add wifi_ssid and wifi_password to $esphome_dir/secrets.yaml (ESPHome dashboard: Secrets)."
   say "Open the ESPHome dashboard and install it."

@@ -1,0 +1,185 @@
+# Addressable effects that never repeat themselves: speeds, colours and
+# shapes drift by chance, so the strip looks alive instead of looping.
+#
+# They work on any length, from the three sections of the wall washer to a
+# 20 m strip, and take the brightness of the light like every other effect.
+
+light:
+  - id: !extend main_light
+    effects:
+      # Bands of green, blue and violet that wander and breathe, like the
+      # northern lights. Three waves of different length run against each
+      # other, their speeds drift now and then.
+      - addressable_lambda:
+          name: ${lang_key_effect_aurora}
+          update_interval: 30ms
+          lambda: |-
+            static float phase[3] = {0.0f, 0.0f, 0.0f};
+            static float speed[3] = {0.012f, 0.007f, 0.004f};
+            if (initial_run) {
+              for (float &s : speed)
+                s = 0.003f + random_float() * 0.012f;
+            }
+            for (int w = 0; w < 3; w++) {
+              if (random_float() < 0.005f)
+                speed[w] = clamp(speed[w] + (random_float() - 0.5f) * 0.006f, 0.002f, 0.02f);
+              phase[w] += w == 1 ? -speed[w] : speed[w];
+            }
+
+            const int size = it.size();
+            for (int i = 0; i < size; i++) {
+              const float x = size > 1 ? (float) i / (size - 1) : 0.5f;
+              const float a = sinf(x * 6.0f + phase[0]) * 0.5f + 0.5f;
+              const float b = sinf(x * 11.0f + phase[1]) * 0.5f + 0.5f;
+              const float c = sinf(x * 3.0f + phase[2]) * 0.5f + 0.5f;
+              const float value = powf(a * b, 1.4f) * (0.35f + 0.65f * c);
+              float red, green, blue;
+              hsv_to_rgb((int) (120.0f + 160.0f * c) % 360, 0.85f, value, red, green, blue);
+              it[i] = Color(red * 255, green * 255, blue * 255);
+            }
+
+      # Warm blobs that rise, sink, grow and shrink. Each one picks a new
+      # direction and size by chance.
+      - addressable_lambda:
+          name: ${lang_key_effect_lava_lamp}
+          update_interval: 30ms
+          lambda: |-
+            struct Blob { float position, velocity, radius, hue; };
+            static std::vector<Blob> blobs;
+            const int size = it.size();
+            if (initial_run || blobs.empty()) {
+              blobs.clear();
+              const int count = clamp(size / 12, 2, 6);
+              for (int b = 0; b < count; b++)
+                blobs.push_back({random_float() * size, (random_float() - 0.5f) * 0.3f,
+                                 1.0f + random_float() * std::max(size / 8.0f, 1.0f), random_float() * 50.0f});
+            }
+            for (auto &blob : blobs) {
+              if (random_float() < 0.01f)
+                blob.velocity = (random_float() - 0.5f) * 0.35f;
+              blob.position += blob.velocity;
+              if (blob.position < 0.0f || blob.position > size - 1) {
+                blob.velocity = -blob.velocity;
+                blob.position = clamp(blob.position, 0.0f, (float) (size - 1));
+              }
+              blob.radius = clamp(blob.radius + (random_float() - 0.5f) * 0.1f, 1.0f, std::max(size / 5.0f, 1.5f));
+            }
+
+            for (int i = 0; i < size; i++) {
+              float heat = 0.0f, hue = 0.0f;
+              for (const auto &blob : blobs) {
+                const float distance = (i - blob.position) / blob.radius;
+                const float weight = expf(-distance * distance);
+                heat += weight;
+                hue += weight * blob.hue;
+              }
+              hue = heat > 0.0f ? hue / heat : 0.0f;
+              heat = std::min(heat, 1.0f);
+
+              // Between the blobs a deep red glow, in them orange to pink.
+              float red, green, blue;
+              hsv_to_rgb((int) (340.0f + hue) % 360, 1.0f - heat * 0.25f, 0.08f + heat * 0.92f, red, green, blue);
+              it[i] = Color(red * 255, green * 255, blue * 255);
+            }
+
+      # Meteors of different speed, length and colour, from both ends.
+      - addressable_lambda:
+          name: ${lang_key_effect_meteor_shower}
+          update_interval: 20ms
+          lambda: |-
+            struct Meteor { float position, speed; Color color; bool active; };
+            static Meteor meteors[4];
+            const int size = it.size();
+            if (initial_run) {
+              for (auto &meteor : meteors)
+                meteor.active = false;
+              it.all() = Color::BLACK;
+            }
+
+            // Tails fade at random speeds, so they sparkle a little.
+            for (int i = 0; i < size; i++) {
+              if (random_float() < 0.6f)
+                it[i].fade_to_black(30 + random_uint32() % 50);
+            }
+
+            for (auto &meteor : meteors) {
+              if (!meteor.active) {
+                if (random_float() > 0.02f)
+                  continue;
+                const bool forward = random_float() < 0.5f;
+                meteor.speed = (0.2f + random_float() * 1.0f) * (forward ? 1.0f : -1.0f);
+                meteor.position = forward ? 0.0f : size - 1;
+                float red, green, blue;
+                const bool white = random_float() < 0.3f;
+                hsv_to_rgb(random_uint32() % 360, white ? 0.0f : 0.6f + random_float() * 0.4f, 1.0f, red, green, blue);
+                meteor.color = Color(red * 255, green * 255, blue * 255);
+                meteor.active = true;
+              }
+              const int head = (int) meteor.position;
+              if (head >= 0 && head < size)
+                it[head] = meteor.color;
+              meteor.position += meteor.speed;
+              if (meteor.position < -1.0f || meteor.position > size)
+                meteor.active = false;
+            }
+
+      # Flowing colour fields. Speed and the colour range drift by chance.
+      - addressable_lambda:
+          name: ${lang_key_effect_plasma}
+          update_interval: 30ms
+          lambda: |-
+            static float time = 0.0f;
+            static float speed = 0.03f;
+            static float hue_base = 0.0f;
+            static float hue_drift = 0.2f;
+            if (initial_run) {
+              hue_base = random_float() * 360.0f;
+              speed = 0.015f + random_float() * 0.03f;
+            }
+            if (random_float() < 0.01f)
+              speed = clamp(speed + (random_float() - 0.5f) * 0.02f, 0.008f, 0.06f);
+            if (random_float() < 0.005f)
+              hue_drift = (random_float() - 0.5f) * 0.8f;
+            time += speed;
+            hue_base += hue_drift;
+
+            const int size = it.size();
+            for (int i = 0; i < size; i++) {
+              const float x = (float) i / 8.0f;
+              const float value = sinf(x * 1.3f + time) + sinf(x * 0.7f - time * 1.3f) + sinf((x + time) * 0.4f);
+              const float hue = hue_base + (value + 3.0f) * 40.0f;
+              float red, green, blue;
+              hsv_to_rgb(((int) hue % 360 + 360) % 360, 1.0f, 0.55f + 0.45f * sinf(value), red, green, blue);
+              it[i] = Color(red * 255, green * 255, blue * 255);
+            }
+
+      # Fire from the start of the strip: heat rises, cools down on the way
+      # and new sparks flare up at random (after Mark Kriegsman's Fire2012).
+      - addressable_lambda:
+          name: ${lang_key_effect_campfire}
+          update_interval: 25ms
+          lambda: |-
+            static std::vector<uint8_t> heat;
+            const int size = it.size();
+            if (initial_run || (int) heat.size() != size)
+              heat.assign(size, 0);
+
+            const int cooling = 55 * 10 / std::max(size, 1) + 2;
+            for (int i = 0; i < size; i++)
+              heat[i] = std::max(0, (int) heat[i] - (int) (random_uint32() % cooling));
+            for (int i = size - 1; i >= 2; i--)
+              heat[i] = (heat[i - 1] + 2 * heat[i - 2]) / 3;
+            if (random_float() < 0.5f) {
+              const int spark = random_uint32() % std::max(std::min(size, 7), 1);
+              heat[spark] = std::min(255, heat[spark] + 160 + (int) (random_uint32() % 95));
+            }
+
+            for (int i = 0; i < size; i++) {
+              const uint8_t level = heat[i];
+              if (level < 85)
+                it[i] = Color(level * 3, 0, 0);
+              else if (level < 170)
+                it[i] = Color(255, (level - 85) * 3, 0);
+              else
+                it[i] = Color(255, 255, (level - 170) * 3);
+            }

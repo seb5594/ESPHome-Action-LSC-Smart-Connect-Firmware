@@ -1,0 +1,22 @@
+# LSC Smart Connect Outdoor Flood Light RGBW (Action 3200719)
+# RGB and one white on four PWM pins, CB2L module (BK7231N).
+#
+# Research: OpenBeken device list, https://www.elektroda.com/rtvforum/topic4012186.html
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/pwm/rgbw.yaml
+
+substitutions:
+  device_product_name: Outdoor Flood Light RGBW
+  device_product_names: { de: Außenstrahler RGBW }
+  device_product_id: 3200719
+  device_researched_by: elektroda.com community
+  device_reference:     https://www.elektroda.com/rtvforum/topic4012186.html
+
+  device_pin_red: P26
+  device_pin_green: P24
+  device_pin_blue: P6
+  device_pin_white: P7

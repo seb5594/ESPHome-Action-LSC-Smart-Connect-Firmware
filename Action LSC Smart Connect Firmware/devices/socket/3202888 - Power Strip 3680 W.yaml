@@ -1,0 +1,22 @@
+# LSC Smart Connect Power Strip, 3680 W (Action 3202888)
+# Four relays (three sockets and the USB ports), one button that switches all
+# of them, no LED per socket, no energy monitoring. CB3S module (BK7231N).
+#
+# Research: OpenBeken device list, https://www.elektroda.com/rtvforum/topic4083568.html
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  socket: !include ../../lib/socket/power_socket.yaml
+
+substitutions:
+  device_product_name: Power Strip 3680 W
+  device_product_names: { de: Steckdosenleiste 3680 W }
+  device_product_id: 3202888
+  device_researched_by: elektroda.com community
+  device_reference:     https://www.elektroda.com/rtvforum/topic4083568.html
+
+  device_pin_socket_relays: [P6, P7, P8, P14]
+  device_pin_button: P10
+  device_pin_status_led: P23

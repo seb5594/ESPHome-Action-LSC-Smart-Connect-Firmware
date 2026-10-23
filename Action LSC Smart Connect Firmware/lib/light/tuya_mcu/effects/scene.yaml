@@ -9,6 +9,9 @@
 #
 # scene_value is the raw value the Tuya app writes to the scene datapoint
 # (device_tuya_dp_scene, see ../datapoints/scene.yaml), two bytes.
+#
+# The other way round, when the lamp itself switches to this scene (the "Mode"
+# key of the remote), the light takes it over as its effect.
 
 light:
   - id: !extend main_light
@@ -22,3 +25,15 @@ light:
             - script.wait: light_send_scene
             - script.execute: light_effect_hold
             - script.wait: light_effect_hold
+
+script:
+  - id: !extend light_adopt_scene
+    then:
+      - if:
+          condition:
+            lambda: return value == ${scene_value} && id(main_light).get_effect_name() != "${scene_name}";
+          then:
+            - lambda: id(light_scene_adopted) = true;
+            - light.turn_on:
+                id: main_light
+                effect: "${scene_name}"

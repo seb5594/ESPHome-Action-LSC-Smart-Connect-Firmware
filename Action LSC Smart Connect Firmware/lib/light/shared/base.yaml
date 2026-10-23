@@ -51,6 +51,13 @@ globals:
     restore_value: true
     initial_value: UINT32_MAX
 
+light:
+  # Brightness, colour and effect reach the flash before a power cut can take
+  # them (../../core/preferences.yaml).
+  - id: !extend main_light
+    on_state:
+      - script.execute: save_state_soon
+
 switch:
   # On while a sync stream (../sync/receiver.yaml) feeds the LEDs. The effect
   # memory in body.yaml leaves the light alone during that time. It is a

@@ -1,0 +1,69 @@
+# Device finder: picks the device file by article number or name.
+#
+#   packages:
+#     device: !include
+#       file: Action LSC Smart Connect Firmware/device.yaml
+#       vars: { device: Ceiling Skyscape }
+#
+# `device` is an article number (3224757), a part of it, or a part of the
+# product name in English or German ("skyscape", "Deckenleuchte Skyscape"),
+# upper or lower case alike. An article number that matches exactly wins,
+# otherwise exactly one device has to match: several matches or none stop
+# the build, the message names the candidates.
+#
+# Include it once: a second include brings a second device file, and the
+# build stops with duplicate entities.
+#
+# The list below is written by `python scripts/devices.py docs` from the
+# device files, do not edit it by hand.
+
+substitutions:
+  device: ""
+  device_index:
+    - { article: "3017060", file: "devices/light/3017060 - Eurodomest HDMI Sync Box.yaml", search: "3017060 eurodomest hdmi sync box hdmi-sync-box" }
+    - { article: "3206528", file: "devices/light/3206528 - Battletron Desk LED Strip (3 m).yaml", search: "3206528 lsc battletron desk led strip (3 m) schreibtisch-led-streifen (3 m)" }
+    - { article: "3207958", file: "devices/light/3207958 - Battletron Light Bar.yaml", search: "3207958 lsc battletron light bar lichtleiste" }
+    - { article: "3218223", file: "devices/light/3218223 - Battletron Monitor LED Strip (90 cm).yaml", search: "3218223 lsc battletron monitor led strip (90 cm) monitor-led-streifen (90 cm)" }
+    - { article: "3202653.1", file: "devices/light/3202653.1 - Battletron Mousepad XXL.yaml", search: "3202653.1 lsc battletron mousepad xxl mauspad xxl" }
+    - { article: "3206306", file: "devices/light/3206306 - Ceiling Lamp 1500 lm.yaml", search: "3206306 lsc smart connect ceiling lamp 1500 lm deckenlampe 1500 lm" }
+    - { article: "3007213.2", file: "devices/light/3007213.2 - Ceiling Light.yaml", search: "3007213.2 lsc smart connect ceiling light deckenleuchte" }
+    - { article: "3224757", file: "devices/light/3224757 - Ceiling Skyscape Light.yaml", search: "3224757 lsc smart connect ceiling skyscape light deckenleuchte skyscape" }
+    - { article: "3218147", file: "devices/light/3218147 - Frameless Ceiling Light.yaml", search: "3218147 lsc smart connect frameless ceiling light rahmenlose deckenleuchte" }
+    - { article: "970719.1", file: "devices/light/970719.1 - LED Bulb A60 RGB + CCT.yaml", search: "970719.1 lsc smart connect led bulb a60 rgb + cct led-lampe a60 rgb + cct" }
+    - { article: "3000272", file: "devices/light/3000272 - LED Bulb White Ambiance.yaml", search: "3000272 lsc smart connect led bulb white ambiance 970715 970716 led-lampe white ambiance" }
+    - { article: "3200074", file: "devices/light/3200074 - LED Filament Bulb.yaml", search: "3200074 lsc smart connect led filament bulb led-filamentlampe" }
+    - { article: "3000342", file: "devices/light/3000342 - LED Light Strip RGB + CCT.yaml", search: "3000342 lsc smart connect led light strip rgb + cct 970752 led-lichtstreifen rgb + cct" }
+    - { article: "3218153", file: "devices/light/3218153 - LED Strip (20 m).yaml", search: "3218153 lsc smart connect led strip (20 m) led-streifen (20 m)" }
+    - { article: "3219270", file: "devices/light/3219270 - LED Strip (20 m).yaml", search: "3219270 lsc smart connect led strip (20 m) led-streifen (20 m)" }
+    - { article: "3203632.1", file: "devices/light/3203632.1 - LED Strip (5 m).yaml", search: "3203632.1 lsc smart connect led strip (5 m) led-streifen (5 m)" }
+    - { article: "3004154", file: "devices/light/3004154 - Mood Light.yaml", search: "3004154 lsc smart connect mood light 970743 stimmungslicht" }
+    - { article: "3204432", file: "devices/light/3204432 - Mood Light.yaml", search: "3204432 lsc smart connect mood light stimmungslicht" }
+    - { article: "3200719", file: "devices/light/3200719 - Outdoor Flood Light RGBW.yaml", search: "3200719 lsc smart connect outdoor flood light rgbw außenstrahler rgbw" }
+    - { article: "3216802", file: "devices/light/3216802 - Panel Lights.yaml", search: "3216802 lsc smart connect panel lights lichtpaneele" }
+    - { article: "3225769", file: "devices/light/3225769 - Wall Washer Light.yaml", search: "3225769 lsc smart connect wall washer light wandfluter" }
+    - { article: "3202086", file: "devices/light/3202086 - XXL LED Strip (10 m).yaml", search: "3202086 lsc smart connect xxl led strip (10 m) xxl-led-streifen (10 m)" }
+    - { article: "3202086.2", file: "devices/light/3202086.2 - XXL LED Strip (10 m).yaml", search: "3202086.2 lsc smart connect xxl led strip (10 m) xxl-led-streifen (10 m)" }
+    - { article: "3202086.3", file: "devices/light/3202086.3 - XXL LED Strip (10 m).yaml", search: "3202086.3 lsc smart connect xxl led strip (10 m) xxl-led-streifen (10 m)" }
+    - { article: "3200654.1", file: "devices/incomplete/light/3200654.1 - Neon LED Strip.yaml", search: "3200654.1 lsc smart connect neon led strip neon-led-streifen" }
+    - { article: "970762", file: "devices/socket/970762 - Power Plug 2.0.yaml", search: "970762 lsc smart connect power plug 2.0 zwischenstecker 2.0" }
+    - { article: "3202087.2", file: "devices/socket/3202087.2 - Power Plug 20 A with Energy Monitor.yaml", search: "3202087.2 lsc smart connect power plug 20 a with energy monitor zwischenstecker 20 a mit verbrauchsmessung" }
+    - { article: "3211131", file: "devices/socket/3211131 - Power Strip (3 Sockets + 2 USB).yaml", search: "3211131 lsc smart connect power strip (3 sockets + 2 usb) steckdosenleiste (3 steckdosen + 2 usb)" }
+    - { article: "3202887", file: "devices/socket/3202887 - Power Strip 3680 W.yaml", search: "3202887 lsc smart connect power strip 3680 w steckdosenleiste 3680 w" }
+    - { article: "3202888", file: "devices/socket/3202888 - Power Strip 3680 W.yaml", search: "3202888 lsc smart connect power strip 3680 w steckdosenleiste 3680 w" }
+    - { article: "2578677", file: "devices/socket/2578677 - Smart Plug.yaml", search: "2578677 lsc smart connect smart plug 970764 smarte steckdose" }
+    - { article: "2578685", file: "devices/socket/2578685 - Smart Plug.yaml", search: "2578685 lsc smart connect smart plug smarte steckdose" }
+    - { article: "3202087", file: "devices/socket/3202087 - Smart Plug with Energy Monitor.yaml", search: "3202087 lsc smart connect smart plug with energy monitor smarte steckdose mit verbrauchsmessung" }
+    - { article: "3202087.1", file: "devices/socket/3202087.1 - Smart Plug with Energy Monitor.yaml", search: "3202087.1 lsc smart connect smart plug with energy monitor smarte steckdose mit verbrauchsmessung" }
+    - { article: "3202088", file: "devices/socket/3202088 - Smart Plug with Energy Monitor.yaml", search: "3202088 lsc smart connect smart plug with energy monitor smarte steckdose mit verbrauchsmessung" }
+    - { article: "970772", file: "devices/siren/970772 - Siren.yaml", search: "970772 lsc smart connect siren sirene" }
+
+packages:
+  device: !include >-
+    <%- set query = device | string | lower | trim -%>
+    <%- set exact = device_index | selectattr('article', 'equalto', query) | list -%>
+    <%- set found = [] -%>
+    <%- for entry in device_index %><%- if query and query in entry.search %><%- do found.append(entry) %><%- endif -%><%- endfor -%>
+    ${ exact[0].file if exact
+       else found[0].file if found | length == 1
+       else 'devices/NO DEVICE MATCHES ' ~ query ~ ', see the list in device.yaml.yaml' if not found
+       else 'devices/SEVERAL DEVICES MATCH ' ~ query ~ ' - ' ~ (found | map(attribute='article') | join(', ')) ~ '.yaml' }

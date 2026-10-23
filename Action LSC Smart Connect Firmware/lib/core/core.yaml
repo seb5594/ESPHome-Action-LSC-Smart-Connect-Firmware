@@ -10,6 +10,7 @@ packages:
   translations: !include translations.yaml
   network: !include network.yaml
   diagnostics: !include diagnostics.yaml
+  preferences: !include preferences.yaml
 
 substitutions:
   # --- identity --------------------------------------------------------------
@@ -19,6 +20,12 @@ substitutions:
   # --- product information (set by the device definition) --------------------
   device_product_brand: LSC Smart Connect
   device_product_name: Unknown Device
+
+  # The product name in other languages, e.g. { de: Deckenleuchte }. Shown in
+  # the language of the firmware, English otherwise.
+  device_product_names: {}
+  device_product_name_shown: >-
+    ${ device_product_names[translation_language] if translation_language in device_product_names else device_product_name }
   device_product_id: unknown
   device_firmware_build: 1
 
@@ -41,7 +48,7 @@ esphome:
   name: ${device_hostname}
   friendly_name: ${device_friendly_name}
   comment: >-
-    ${device_product_brand} ${device_product_name} (${device_product_id}, ${board_chip})
+    ${device_product_brand} ${device_product_name_shown} (${device_product_id}, ${board_chip})
     - ${firmware_project} v${firmware_version} [${translation_language}]${ ' - device researched by ' ~ device_researched_by if device_researched_by else '' }${ ' - ' ~ device_reference if device_reference else '' }
 
   # The oldest release that reads every device of this project. 2026.8.0

@@ -6,31 +6,31 @@ light:
     effects:
       # --- rainbows ----------------------------------------------------------
       - addressable_rainbow:
-          name: Rainbow
+          name: ${lang_key_effect_rainbow}
           speed: 10
 
           # one full rainbow over the whole strip
           width: ${device_led_count}
       - addressable_rainbow:
-          name: Neon Cyberpunk Fast
+          name: ${lang_key_effect_neon_cyberpunk_fast}
           speed: 35
           width: 15
       - addressable_rainbow:
-          name: Slow Zen Wave
+          name: ${lang_key_effect_slow_zen_wave}
           speed: 2
           width: 120
 
       # --- colour wipes --------------------------------------------------------
       - addressable_color_wipe:
-          name: Color Wipe
+          name: ${lang_key_effect_color_wipe}
       - addressable_color_wipe:
-          name: Glacier Ice Wipe
+          name: ${lang_key_effect_glacier_ice_wipe}
           colors:
             - { red: 0%, green: 40%, blue: 100%, num_leds: 6 }
             - { red: 100%, green: 100%, blue: 100%, num_leds: 2 }
             - { red: 0%, green: 80%, blue: 100%, num_leds: 4 }
       - addressable_color_wipe:
-          name: Toxic Radiation Wipe
+          name: ${lang_key_effect_toxic_radiation_wipe}
           add_led_interval: 30ms
           colors:
             - { red: 0%, green: 100%, blue: 0%, num_leds: 8 }
@@ -38,41 +38,41 @@ light:
 
       # --- scanners ------------------------------------------------------------
       - addressable_scan:
-          name: Cylon (Scanner)
+          name: ${lang_key_effect_cylon_scanner}
           move_interval: 100ms
           scan_width: 3
       - addressable_scan:
-          name: Matrix Tracer Hyper
+          name: ${lang_key_effect_matrix_tracer_hyper}
           move_interval: 20ms
           scan_width: 1
 
       # --- twinkle -------------------------------------------------------------
       - addressable_twinkle:
-          name: Twinkle
+          name: ${lang_key_effect_twinkle}
           twinkle_probability: 5%
           progress_interval: 30ms
       - addressable_twinkle:
-          name: Slow Fireflies
+          name: ${lang_key_effect_slow_fireflies}
           twinkle_probability: 1%
           progress_interval: 45ms
       - addressable_random_twinkle:
-          name: Random Twinkle
+          name: ${lang_key_effect_random_twinkle}
           twinkle_probability: 7%
           progress_interval: 32ms
       - addressable_random_twinkle:
-          name: Cosmic Stardust Chaotic
+          name: ${lang_key_effect_cosmic_stardust_chaotic}
           twinkle_probability: 14%
           progress_interval: 15ms
 
       # --- fireworks -----------------------------------------------------------
       - addressable_fireworks:
-          name: Fireworks
+          name: ${lang_key_effect_fireworks}
           update_interval: 32ms
           spark_probability: 25%
           use_random_color: false
           fade_out_rate: 120
       - addressable_fireworks:
-          name: Supernova Explosion
+          name: ${lang_key_effect_supernova_explosion}
           update_interval: 10ms
           spark_probability: 45%
           use_random_color: true

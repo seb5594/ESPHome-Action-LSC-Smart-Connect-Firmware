@@ -33,6 +33,8 @@ substitutions:
   lang_key_auto_off_timer: Ausschalt-Timer
   lang_key_music_mode: Musikmodus
   lang_key_music_effect: Musik
+  lang_key_music_sensitivity: Musik-Empfindlichkeit
+  lang_key_microphone_level: Mikrofonpegel
   lang_key_led_power_limit: LED-Leistungsbegrenzung
 
   lang_key_light_scene_night: Nacht
@@ -147,3 +149,65 @@ substitutions:
   lang_key_tv_position_centre: Mitte
   lang_key_tv_position_right: Rechts
   lang_key_flip_zones: Zonen umdrehen
+
+  # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
+  lang_key_app_scene_iceland_blue: Islandblau
+  lang_key_app_scene_glacier_express: Gletscherexpress
+  lang_key_app_scene_sea_of_clouds: Wolkenmeer
+  lang_key_app_scene_fireworks_at_sea: Feuerwerk über dem Meer
+  lang_key_app_scene_dream_sea: Traummeer
+  lang_key_app_scene_dream_of_the_sea: Meeresträume
+  lang_key_app_scene_spring_fishing: Frühlingsangeln
+  lang_key_app_scene_neon_world: Neonwelt
+  lang_key_app_scene_planet_journey: Planetenreise
+  lang_key_app_scene_forest_day: Waldtag
+  lang_key_app_scene_hut_in_the_snow: Hütte im Schnee
+  lang_key_app_scene_firefly_night: Glühwürmchennacht
+  lang_key_app_scene_city_lights: Lichter der Stadt
+  lang_key_app_scene_wind_chime: Windspiel
+  lang_key_app_scene_meditation: Meditation
+  lang_key_app_scene_early_spring: Vorfrühling
+  lang_key_app_scene_christmas: Weihnachten
+  lang_key_app_scene_halloween: Halloween
+  lang_key_app_scene_valentines_day: Valentinstag
+  lang_key_app_scene_party_game: Party / Spiel
+  lang_key_app_scene_party_strobe_mix: Party-Stroboskop-Mix
+
+  # --- addressable effects (effects/native/addressable.yaml) ---------------------
+  lang_key_effect_rainbow: Regenbogen
+  lang_key_effect_neon_cyberpunk_fast: Neon-Cyberpunk schnell
+  lang_key_effect_slow_zen_wave: Langsame Zen-Welle
+  lang_key_effect_color_wipe: Farbwischer
+  lang_key_effect_glacier_ice_wipe: Gletschereis-Wischer
+  lang_key_effect_toxic_radiation_wipe: Giftgrüner Wischer
+  lang_key_effect_cylon_scanner: Scanner (Cylon)
+  lang_key_effect_matrix_tracer_hyper: Matrix-Spur turbo
+  lang_key_effect_twinkle: Funkeln
+  lang_key_effect_slow_fireflies: Langsame Glühwürmchen
+  lang_key_effect_random_twinkle: Zufälliges Funkeln
+  lang_key_effect_cosmic_stardust_chaotic: Chaotischer Sternenstaub
+  lang_key_effect_fireworks: Feuerwerk
+  lang_key_effect_supernova_explosion: Supernova
+
+  # --- music effects, after "Music: " (effects/music.yaml) -----------------------
+  lang_key_music_beat_wave: Beatwelle
+  lang_key_music_vu_meter: Pegelanzeige
+  lang_key_music_center_pulse: Puls aus der Mitte
+  lang_key_music_beat_wave_sine: Sinus-Beatwelle
+  lang_key_music_ocean_wave_center: Meereswelle
+  lang_key_music_ice_vu_meter: Eis-Pegelanzeige
+  lang_key_music_blue_pulse_wheel: Blaues Pulsrad
+  lang_key_music_tidal_sine_ripple: Gezeitenwellen
+  lang_key_music_bioluminescent_sparks: Leuchtplankton
+  lang_key_music_cyberpunk_tracer: Cyberpunk-Spur
+
+  # --- effects that drift by chance (effects/living.yaml) ---------------------
+  lang_key_effect_aurora: Polarlicht
+  lang_key_effect_lava_lamp: Lavalampe
+  lang_key_effect_meteor_shower: Meteorschauer
+  lang_key_effect_plasma: Plasma
+  lang_key_effect_campfire: Lagerfeuer
+
+  # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
+  lang_key_firmware: Firmware
+  lang_key_firmware_language: Firmware-Sprache

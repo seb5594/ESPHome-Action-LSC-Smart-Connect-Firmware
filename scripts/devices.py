@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Device overview of the project, read from the device files.
 
-    python scripts/devices.py docs           update README.md and docs/devices.md
+    python scripts/devices.py docs           update README.md, docs/devices.md and the device
+                                             finder (Action LSC Smart Connect Firmware/device.yaml)
     python scripts/devices.py docs --check   only check that both are up to date (CI)
     python scripts/devices.py matrix         build list for the release firmware as JSON
 
@@ -26,6 +27,7 @@ DEVICES_DIR = FIRMWARE_DIR / "devices"
 CATALOG_FILE = ROOT / "docs" / "catalog.yaml"
 README_FILE = ROOT / "README.md"
 DETAILS_FILE = ROOT / "docs" / "devices.md"
+HELPER_FILE = FIRMWARE_DIR / "device.yaml"
 
 DEFAULT_BRAND = "LSC Smart Connect"
 KINDS = {"light": "Lights", "socket": "Plugs and power strips", "siren": "Sirens", "other": "Other"}
@@ -361,6 +363,56 @@ def details(devices, catalog):
     return "\n".join(out).rstrip() + "\n"
 
 
+HELPER_HEADER = """\
+# Device finder: picks the device file by article number or name.
+#
+#   packages:
+#     device: !include
+#       file: Action LSC Smart Connect Firmware/device.yaml
+#       vars: { device: Ceiling Skyscape }
+#
+# `device` is an article number (3224757), a part of it, or a part of the
+# product name in English or German ("skyscape", "Deckenleuchte Skyscape"),
+# upper or lower case alike. An article number that matches exactly wins,
+# otherwise exactly one device has to match: several matches or none stop
+# the build, the message names the candidates.
+#
+# Include it once: a second include brings a second device file, and the
+# build stops with duplicate entities.
+#
+# The list below is written by `python scripts/devices.py docs` from the
+# device files, do not edit it by hand.
+
+"""
+
+HELPER_BODY = """
+packages:
+  device: !include >-
+    <%- set query = device | string | lower | trim -%>
+    <%- set exact = device_index | selectattr('article', 'equalto', query) | list -%>
+    <%- set found = [] -%>
+    <%- for entry in device_index %><%- if query and query in entry.search %><%- do found.append(entry) %><%- endif -%><%- endfor -%>
+    ${ exact[0].file if exact
+       else found[0].file if found | length == 1
+       else 'devices/NO DEVICE MATCHES ' ~ query ~ ', see the list in device.yaml.yaml' if not found
+       else 'devices/SEVERAL DEVICES MATCH ' ~ query ~ ' - ' ~ (found | map(attribute='article') | join(', ')) ~ '.yaml' }
+"""
+
+
+def helper(devices, catalog):
+    """Action LSC Smart Connect Firmware/device.yaml: the device finder with its list."""
+    lines = ["substitutions:", "  device: \"\"", "  device_index:"]
+    for device in devices:
+        if device.article == "-":
+            continue
+        info = catalog.get(device.article, {})
+        local = device.substitutions.get("device_product_names") or {}
+        words = [device.article, device.name, *map(str, info.get("aliases", [])), *map(str, local.values())]
+        search = " ".join(dict.fromkeys(word.lower() for word in words))
+        lines.append(f"    - {{ article: \"{device.article}\", file: \"{device.short_path}\", search: \"{search}\" }}")
+    return HELPER_HEADER + "\n".join(lines) + "\n" + HELPER_BODY
+
+
 def table_of_contents(readme):
     """Clickable list of the ## and ### headings of README.md, outside of code blocks."""
     lines, in_code = [], False
@@ -394,7 +446,7 @@ def command_docs(check):
     readme = README_FILE.read_text(encoding="utf-8")
     readme = replace_between(readme, OVERVIEW_MARKS, overview(devices, catalog, undocumented))
     readme = replace_between(readme, TOC_MARKS, table_of_contents(readme))
-    outputs = {README_FILE: readme, DETAILS_FILE: details(devices, catalog)}
+    outputs = {README_FILE: readme, DETAILS_FILE: details(devices, catalog), HELPER_FILE: helper(devices, catalog)}
 
     stale = [path for path, text in outputs.items() if not path.exists() or path.read_text(encoding="utf-8") != text]
     if check:
@@ -409,15 +461,40 @@ def command_docs(check):
         print("nothing to update")
 
 
+def firmware_version_base():
+    text = (FIRMWARE_DIR / "lib" / "core" / "firmware.yaml").read_text(encoding="utf-8")
+    return re.search(r"^  firmware_version_base: *(\S+)", text, re.M).group(1)
+
+
+def board_of(device, variant):
+    """The board file name (= chip id of the update manifests) of a device, per variant."""
+    for include in device.includes:
+        match = re.search(r"boards/(.+)\.yaml", include)
+        if match and "device_variants" in match.group(1):
+            return device.substitutions["device_variants"][variant]["chip"]
+        if match:
+            return {"ln882hki": "ln882h"}.get(match.group(1), match.group(1))
+    return ""
+
+
 def command_matrix():
     """Every finished device, every variant: what the release workflow builds."""
+    base = firmware_version_base()
     builds = []
     for device in read_devices():
         if device.incomplete:
             continue
+        build = device.substitutions.get("device_firmware_build", 1)
         for variant in device.variant_names or [None]:
             name = device.article + (f"-{variant}" if variant else "")
-            builds.append({"device": device.relative_path, "variant": "" if variant is None else str(variant), "name": name})
+            builds.append({
+                "device": device.relative_path,
+                "variant": "" if variant is None else str(variant),
+                "name": name,
+                "version": f"{base}.{build}",
+                "chip": board_of(device, variant),
+                "title": device.name,
+            })
     print(json.dumps(builds))
 
 

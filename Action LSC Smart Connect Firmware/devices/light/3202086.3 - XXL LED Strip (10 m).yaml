@@ -1,0 +1,52 @@
+# LSC Smart Connect XXL LED Strip 10 m, third version (Action 3202086.3)
+# "RGBIC + CCTIC" strip with microphone, IR remote and a button, CBU module
+# (BK7231N).
+#
+# The strip chains two kinds of IC on one data line (P16): RGB ICs at the
+# even addresses 0, 2, 4, ... and white ICs at the odd ones, each driving a
+# cold and a warm white LED. Driven as plain pixels, every second LED shows
+# white; the driver rgb_cct makes one light of it with a colour and
+# a white mode. Notes on the board: docs/devices/3202086.3/ in the repository.
+#
+# Measured on this strip: 56 ICs, colours in BRG order, a white IC with its
+# cold LED on the red and its warm LED on the blue channel (checked with the
+# white tones in Home Assistant; the 5 m strip 3203632.1 is said to have them
+# the other way round). BasvanderHelm found other values on his strip: 100
+# ICs, GRB, cold on red and warm on green. If colours or white tones look
+# wrong on yours, try those:
+#
+#   device_led_count: 100
+#   device_led_channel_colors: GRB
+#   device_led_cold_white_channel: red
+#   device_led_warm_white_channel: green
+#
+# Newer boards of this version are said to carry a BK7238 (Tuya T1) labelled
+# as BK7231N (tuya-cloudcutter issue #856), then use the BK7238 board file.
+#
+# Research: BasvanderHelm (IC layout, white channels, power pin),
+# https://github.com/BasvanderHelm/LSC-in-ESP-Home, roely15mol (photos,
+# https://github.com/tuya-cloudcutter/tuya-cloudcutter/issues/856), seb5594.
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/addressable/led_strip.yaml
+
+substitutions:
+  device_product_name: XXL LED Strip (10 m)
+  device_product_names: { de: XXL-LED-Streifen (10 m) }
+  device_product_id: 3202086.3
+  device_firmware_build: 3
+  device_researched_by: BasvanderHelm, seb5594
+  device_reference:     https://github.com/tuya-cloudcutter/tuya-cloudcutter/issues/856
+
+  device_led_driver: rgb_cct
+  device_led_count: 56
+  device_led_channel_colors: BRG
+  device_led_cold_white_channel: red
+  device_led_warm_white_channel: blue
+
+  # Relay of the 24 V supply of the strip.
+  device_pin_power_supply: P22
+  device_pin_power_button: P9
+  device_pin_microphone: P23
+  device_pin_ir_receiver: P26

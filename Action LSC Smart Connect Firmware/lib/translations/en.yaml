@@ -41,6 +41,8 @@ substitutions:
   lang_key_auto_off_timer: Auto-Off Timer
   lang_key_music_mode: Music Mode
   lang_key_music_effect: Music
+  lang_key_music_sensitivity: Music Sensitivity
+  lang_key_microphone_level: Microphone Level
   lang_key_led_power_limit: LED Power Limit
 
   # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
@@ -161,3 +163,65 @@ substitutions:
   lang_key_tv_position_centre: Centre
   lang_key_tv_position_right: Right
   lang_key_flip_zones: Flip Zones
+
+  # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
+  lang_key_app_scene_iceland_blue: Iceland blue
+  lang_key_app_scene_glacier_express: Glacier express
+  lang_key_app_scene_sea_of_clouds: Sea of clouds
+  lang_key_app_scene_fireworks_at_sea: Fireworks at sea
+  lang_key_app_scene_dream_sea: Dream sea
+  lang_key_app_scene_dream_of_the_sea: Dream of the sea
+  lang_key_app_scene_spring_fishing: Spring fishing
+  lang_key_app_scene_neon_world: Neon world
+  lang_key_app_scene_planet_journey: Planet journey
+  lang_key_app_scene_forest_day: Forest day
+  lang_key_app_scene_hut_in_the_snow: Hut in the snow
+  lang_key_app_scene_firefly_night: Firefly night
+  lang_key_app_scene_city_lights: City lights
+  lang_key_app_scene_wind_chime: Wind chime
+  lang_key_app_scene_meditation: Meditation
+  lang_key_app_scene_early_spring: Early spring
+  lang_key_app_scene_christmas: Christmas
+  lang_key_app_scene_halloween: Halloween
+  lang_key_app_scene_valentines_day: Valentines Day
+  lang_key_app_scene_party_game: Party / Game
+  lang_key_app_scene_party_strobe_mix: Party Strobe Mix
+
+  # --- addressable effects (effects/native/addressable.yaml) ---------------------
+  lang_key_effect_rainbow: Rainbow
+  lang_key_effect_neon_cyberpunk_fast: Neon Cyberpunk Fast
+  lang_key_effect_slow_zen_wave: Slow Zen Wave
+  lang_key_effect_color_wipe: Color Wipe
+  lang_key_effect_glacier_ice_wipe: Glacier Ice Wipe
+  lang_key_effect_toxic_radiation_wipe: Toxic Radiation Wipe
+  lang_key_effect_cylon_scanner: Cylon (Scanner)
+  lang_key_effect_matrix_tracer_hyper: Matrix Tracer Hyper
+  lang_key_effect_twinkle: Twinkle
+  lang_key_effect_slow_fireflies: Slow Fireflies
+  lang_key_effect_random_twinkle: Random Twinkle
+  lang_key_effect_cosmic_stardust_chaotic: Cosmic Stardust Chaotic
+  lang_key_effect_fireworks: Fireworks
+  lang_key_effect_supernova_explosion: Supernova Explosion
+
+  # --- music effects, after "Music: " (effects/music.yaml) -----------------------
+  lang_key_music_beat_wave: Beat Wave
+  lang_key_music_vu_meter: VU Meter
+  lang_key_music_center_pulse: Center Pulse
+  lang_key_music_beat_wave_sine: Beat Wave Sine
+  lang_key_music_ocean_wave_center: Ocean Wave Center
+  lang_key_music_ice_vu_meter: Ice VU Meter
+  lang_key_music_blue_pulse_wheel: Blue Pulse Wheel
+  lang_key_music_tidal_sine_ripple: Tidal Sine Ripple
+  lang_key_music_bioluminescent_sparks: Bioluminescent Sparks
+  lang_key_music_cyberpunk_tracer: Cyberpunk Tracer
+
+  # --- effects that drift by chance (effects/living.yaml) ---------------------
+  lang_key_effect_aurora: Aurora
+  lang_key_effect_lava_lamp: Lava Lamp
+  lang_key_effect_meteor_shower: Meteor Shower
+  lang_key_effect_plasma: Plasma
+  lang_key_effect_campfire: Campfire
+
+  # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
+  lang_key_firmware: Firmware
+  lang_key_firmware_language: Firmware Language

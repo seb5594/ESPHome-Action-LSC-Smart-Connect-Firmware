@@ -4,6 +4,50 @@
 # send their value with light_send_scene: work mode "scene" first, then the
 # value as the Tuya app writes it. ESPHome has no YAML action for raw
 # datapoints, hence the lambda.
+#
+# The other way round: a scene picked on the lamp itself (the "Mode" key of
+# the remote) becomes the effect of the light (light_follow_mcu_scene). The
+# MCU only knows its scenes by value, the scene effects tell which effect
+# belongs to which value (light_adopt_scene).
+
+globals:
+  # The scene the MCU showed at its last report, -1 = no scene (another work
+  # mode, or nothing reported yet).
+  - id: light_mcu_scene
+    type: int
+    initial_value: "-1"
+
+  # The last scene value the MCU reported, whatever its work mode.
+  - id: light_mcu_scene_value
+    type: int
+    initial_value: "-1"
+
+  # Set while ESPHome sends a scene itself: the MCU's echo of it is no
+  # change made on the lamp.
+  - id: light_scene_by_esphome
+    type: bool
+    initial_value: "false"
+
+  # Set when the light took over a scene the MCU shows already: the effect
+  # that starts for it has nothing to send.
+  - id: light_scene_adopted
+    type: bool
+    initial_value: "false"
+
+tuya:
+  on_datapoint_update:
+    - sensor_datapoint: ${device_tuya_dp_scene}
+      datapoint_type: raw
+      then:
+        - lambda: |-
+            if (x.size() >= 2)
+              id(light_mcu_scene_value) = (x[0] << 8) | x[1];
+        - script.execute: light_follow_mcu_scene
+
+select:
+  - id: !extend light_work_mode
+    on_value:
+      - script.execute: light_follow_mcu_scene
 
 script:
   - id: light_send_scene
@@ -11,22 +55,88 @@ script:
     parameters:
       value: int
     then:
-      - script.execute: light_before_effect_mode
       - if:
           condition:
-            not:
-              select.is: { id: light_work_mode, options: ["${lang_key_tuya_mode_scene}"] }
+            lambda: return id(light_scene_adopted);
           then:
-            - select.set: { id: light_work_mode, option: "${lang_key_tuya_mode_scene}" }
-      - wait_until:
+            - lambda: id(light_scene_adopted) = false;
+          else:
+            - lambda: id(light_scene_by_esphome) = true;
+            - script.execute: light_before_effect_mode
+            - if:
+                condition:
+                  not:
+                    select.is: { id: light_work_mode, options: ["${lang_key_tuya_mode_scene}"] }
+                then:
+                  - select.set: { id: light_work_mode, option: "${lang_key_tuya_mode_scene}" }
+            - wait_until:
+                condition:
+                  select.is: { id: light_work_mode, options: ["${lang_key_tuya_mode_scene}"] }
+                timeout: 3s
+
+            # The MCU ignores a scene that arrives right after the mode change.
+            - delay: ${device_tuya_scene_settle_time}
+
+            # Sent even when the MCU reports the same scene: it may show
+            # something else after a mode change.
+            - lambda: |-
+                id(tuya_mcu)->force_set_raw_datapoint_value(${device_tuya_dp_scene}, {uint8_t(value >> 8), uint8_t(value & 0xFF)});
+            - lambda: id(light_mcu_scene) = value;
+
+            # Time for the MCU's echo.
+            - delay: 1s
+            - lambda: id(light_scene_by_esphome) = false;
+
+  # Runs on every report of the work mode or the scene. Mode and scene arrive
+  # as two reports, so it waits for both. Only a change counts: the MCU also
+  # repeats its state on its own, and a light that is off must stay off.
+  - id: light_follow_mcu_scene
+    mode: restart
+    then:
+      - delay: 300ms
+      - if:
           condition:
-            select.is: { id: light_work_mode, options: ["${lang_key_tuya_mode_scene}"] }
-          timeout: 3s
+            lambda: |-
+              const bool scene_mode = id(light_work_mode).current_option() == "${lang_key_tuya_mode_scene}";
+              const int shown = scene_mode ? id(light_mcu_scene_value) : -1;
+              const bool changed = shown != id(light_mcu_scene);
+              id(light_mcu_scene) = shown;
+              return changed && shown >= 0 && !id(light_scene_by_esphome) && !id(light_mcu_handshake).is_running();
+          then:
+            - logger.log:
+                level: INFO
+                tag: tuya_mcu.light
+                format: "Scene 0x%04X picked on the lamp, taking it over"
+                args: [id(light_mcu_scene)]
+            - script.execute:
+                id: light_adopt_scene
+                value: !lambda return id(light_mcu_scene);
 
-      # The MCU ignores a scene that arrives right after the mode change.
-      - delay: ${device_tuya_scene_settle_time}
+  # At a handshake: a lamp that shows a scene had it picked on the remote
+  # while ESPHome was starting (after a power cut the MCU shows white).
+  - id: !extend light_handshake_follow_mcu
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(light_work_mode).current_option() == "${lang_key_tuya_mode_scene}" && id(light_mcu_scene_value) >= 0;
+          then:
+            - lambda: |-
+                id(light_mcu_scene) = id(light_mcu_scene_value);
+                id(light_handshake_taken_over) = true;
+            - logger.log:
+                level: INFO
+                tag: tuya_mcu.light
+                format: "The lamp shows scene 0x%04X, taking it over"
+                args: [id(light_mcu_scene)]
+            - script.execute:
+                id: light_adopt_scene
+                value: !lambda return id(light_mcu_scene);
 
-      # Sent even when the MCU reports the same scene: it may show something
-      # else after a mode change.
-      - lambda: |-
-          id(tuya_mcu)->force_set_raw_datapoint_value(${device_tuya_dp_scene}, {uint8_t(value >> 8), uint8_t(value & 0xFF)});
+  # Turns the light on with the effect of that scene. Every scene effect adds
+  # its own step (../effects/scene.yaml). An unknown scene leaves the light as
+  # it is.
+  - id: light_adopt_scene
+    parameters:
+      value: int
+    then: []

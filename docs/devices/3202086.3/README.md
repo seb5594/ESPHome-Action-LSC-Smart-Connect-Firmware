@@ -1,6 +1,6 @@
 # LSC Smart Connect XXL LED Strip 10 m (Action 3202086.3)
 
-Device file: [devices/light/3202086.3.yaml](../../../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.3.yaml)
+Device file: [devices/light/3202086.3 - XXL LED Strip (10 m).yaml](../../../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.3%20-%20XXL%20LED%20Strip%20(10%20m).yaml)
 
 Photos of the controller board, front and back: roely15mol in
 [tuya-cloudcutter issue #856](https://github.com/tuya-cloudcutter/tuya-cloudcutter/issues/856).
@@ -34,8 +34,8 @@ Two sets of values are known:
 |---|---|---|
 | ICs | 56 | 100 |
 | colour order | BRG | GRB |
-| cold white | blue channel | red channel |
-| warm white | red channel | green channel |
+| cold white | red channel | red channel |
+| warm white | blue channel | green channel |
 
 If the colours or the white tones look wrong, switch to the other set in the device file.
 

@@ -1,0 +1,23 @@
+# LSC Smart Connect LED Bulb A60 RGB + CCT E27 806 lm (Action 970719.1)
+# RGB and tunable white on five PWM pins, WBLC9 module (BK7231T).
+#
+# Research: OpenBeken device list, https://www.elektroda.com/rtvforum/topic4094053.html
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231t.yaml
+  light: !include ../../lib/light/pwm/rgbww.yaml
+
+substitutions:
+  device_product_name: LED Bulb A60 RGB + CCT
+  device_product_names: { de: LED-Lampe A60 RGB + CCT }
+  device_product_id: 970719.1
+  device_researched_by: elektroda.com community
+  device_reference:     https://www.elektroda.com/rtvforum/topic4094053.html
+
+  device_pin_red: P8
+  device_pin_green: P9
+  device_pin_blue: P24
+  device_pin_cold_white: P26
+  device_pin_warm_white: P7

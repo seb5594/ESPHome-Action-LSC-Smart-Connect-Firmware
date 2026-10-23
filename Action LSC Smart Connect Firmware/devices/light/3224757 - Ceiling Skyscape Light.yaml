@@ -1,0 +1,149 @@
+### LSC Smart Connect Ceiling Skyscape Light (Action item no. 3224757 prod. 05/2026)
+## RGB + CCT ceiling light, BK7238 module plus a Tuya MCU that drives the LEDs
+## Action's product site: https://www.action.com/de-de/p/3224757/lsc-smart-connect-deckenlampe/
+
+## product details
+# size: Ø 35 cm
+# 1600 lm
+# 3.000 K - 6.500 K
+# max 20w
+
+# dumped informations
+# "swv": "3.0.83",
+# "bv": "40.00",
+# "pv": "2.3",
+# "lpv": "3.5",
+# "cadv": "1.0.5",
+# "cdv": "1.0.0",
+# "dev_swv": "1.0.0",
+
+## Datapoints, measured on the device:
+#
+#   20  power                     bool
+#   21  work mode                 enum: 0 = scenes, 2 = white, 3 = colour (not the usual Tuya order)
+#   22  brightness                10..1000
+#   23  white tone                0 = warm .. 1000 = cold
+#   24  colour                    HSV, 12 lower case hex digits hhhhssssvvvv
+#   26  countdown                 seconds, the app offers up to 4 h (not used, the
+#                                 auto-off timer does the same, see
+#                                 lib/light/tuya_mcu/light.yaml)
+#   54  colour LEDs on/off        bool
+#   63  white LEDs on/off         bool
+#   64  scene                     raw, 2 bytes (values below)
+#
+# DP25 of the general Tuya table (scene data) is only a candidate here, seen in
+# the log but not used. A music mode and the standard work mode numbers do not
+# exist on this light.
+#
+# Colour and white tone follow Home Assistant: picking a colour switches the
+# light to its colour LEDs, picking a white tone to the white LEDs, a scene to
+# scene mode (lib/light/tuya_mcu/work_modes.yaml). The mode goes out before
+# the colour: in white mode this MCU ignores a colour.
+#
+# After a power cut the MCU lights up on its own with a dim white and reports
+# an old colour. ESPHome does not take that over, it sends the light it
+# restored as soon as the MCU is ready (lib/light/tuya_mcu/handshake.yaml).
+#
+# Scenes (DP64) come in two groups:
+#   0x0001..0x0005  sky scenes, the "4 Skyscape modes" of the box, matched to
+#                   its pictures by their names in the app:
+#                     0x0003  blue sky with clouds over the sea  (app: Cloudy Blue Sky)
+#                     0x0004  golden sun over the sea            (app: Orange Glow)
+#                     0x0005  orange sunset                      (app: Sunset)
+#                     0x0001  pink and purple dusk               (app: Blue & Orange)
+#   0x0011..0x0015  colour scenes: rainbow, two party scenes, colour fade
+# Each group has a gap (0x0002, 0x0013) and may go on after its last known
+# value. These values are offered as "Scene 0x.. (untested)" after the known
+# scenes; `device_tuya_scene_explorer: true` in your device file adds a number
+# to try any value. Found one? Tell us what it looks like.
+
+packages:
+  board: !include ../../lib/boards/bk7238.yaml
+  light: !include ../../lib/light/tuya_mcu/light.yaml
+
+  # The scenes of the LSC app, raw values of DP64 (from the app, sent unchanged).
+  scene_rainbow: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene_rainbow}", scene_value: 0x0011 }
+  scene_party_1: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene_party_1}", scene_value: 0x0012 }
+  scene_party_2: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene_party_2}", scene_value: 0x0014 }
+  scene_color_fade: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene_color_fade}", scene_value: 0x0015 }
+
+  # The 4 Skyscape modes, in the order of the box: from day to dusk.
+  sky_blue_clouds: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_blue_clouds}", scene_value: 0x0003 }
+  sky_golden_sun: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_golden_sun}", scene_value: 0x0004 }
+  sky_sunset: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_sunset}", scene_value: 0x0005 }
+  sky_dusk: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_dusk}", scene_value: 0x0001 }
+
+  # Guessed, between and right after the known values (see above). They stay
+  # behind the known scenes, the light remembers its effect by position.
+  scene_guess_02: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene} 0x02 (${lang_key_untested})", scene_value: 0x0002 }
+  scene_guess_06: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene} 0x06 (${lang_key_untested})", scene_value: 0x0006 }
+  scene_guess_10: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene} 0x10 (${lang_key_untested})", scene_value: 0x0010 }
+  scene_guess_13: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene} 0x13 (${lang_key_untested})", scene_value: 0x0013 }
+  scene_guess_16: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene} 0x16 (${lang_key_untested})", scene_value: 0x0016 }
+
+  # "Scene Test Value" + effect "Scene Test", see the notes above.
+  scene_explorer: !include >-
+    ${ '../../lib/light/tuya_mcu/effects/scene_explorer.yaml' if (device_tuya_scene_explorer | string | lower) in ['true', '1', 'yes', 'on'] else '../../lib/features/none.yaml' }
+
+substitutions:
+  device_product_name:    Ceiling Skyscape Light
+  device_product_names:   { de: Deckenleuchte Skyscape }
+  device_product_id:      3224757
+  device_firmware_build:  3
+  device_researched_by:   seb5594
+
+  # Switch 20, brightness 22, white tone 23 and colour 24 are the defaults.
+  device_tuya_dp_work_mode: 21
+  device_tuya_dp_colour_channel: 54
+  device_tuya_dp_white_channel: 63
+  device_tuya_dp_scene: 64
+
+  # true: a number and an effect to try any scene value (scene_explorer.yaml).
+  device_tuya_scene_explorer: false
+
+  device_tuya_work_modes:
+    0: ${lang_key_tuya_mode_scene}
+    2: ${lang_key_tuya_mode_white}
+    3: ${lang_key_tuya_mode_colour}
+
+  # Brightness 10..1000 and colour in lower case are the defaults already.
+  # The white tone range is nominal, the real Kelvin values were not measured.
+  device_warm_white_temperature: 3000K
+  device_cold_white_temperature: 6500K
+
+  # The very first time the light is switched on it shows the rainbow.
+  light_default_effect: ${lang_key_scene_rainbow}
+
+light:
+  - id: !extend main_light
+    initial_state:
+      color_mode: RGB
+      brightness: 100%
+
+#  device_pin_ir_receiver: P20 #P15 #P24?

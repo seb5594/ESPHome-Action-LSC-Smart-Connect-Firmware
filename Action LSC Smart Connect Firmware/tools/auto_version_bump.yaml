@@ -12,7 +12,9 @@
 # and would lose the change. Add it next to the device:
 #
 #   packages:
-#     device: !include Action LSC Smart Connect Firmware/devices/socket/3202087.2.yaml
+#     device: !include
+#       file: Action LSC Smart Connect Firmware/device.yaml
+#       vars: { device: 3202087.2 }
 #     version_bump: !include Action LSC Smart Connect Firmware/tools/auto_version_bump.yaml
 #
 # The script is tools/bump_firmware_version.py. It also works on the command

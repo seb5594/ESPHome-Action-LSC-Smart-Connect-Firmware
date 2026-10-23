@@ -1,0 +1,22 @@
+# LSC Smart Connect LED Bulb White Ambiance E27 806 lm (Action 3000272)
+# Tunable white bulb, cold and warm white on two PWM pins, BK7231T.
+#
+# Research: marcelolcosta, https://devices.esphome.io/devices/LSC-Light-White-Ambiance-3000272/
+# (OpenBeken lists a version with the WB2L module on P8 / P7, see
+# https://www.elektroda.com/rtvforum/topic3911757.html)
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231t.yaml
+  light: !include ../../lib/light/pwm/cwww.yaml
+
+substitutions:
+  device_product_name: LED Bulb White Ambiance
+  device_product_names: { de: LED-Lampe White Ambiance }
+  device_product_id: 3000272
+  device_researched_by: marcelolcosta
+  device_reference:     https://devices.esphome.io/devices/LSC-Light-White-Ambiance-3000272/
+
+  device_pin_cold_white: P24
+  device_pin_warm_white: P26

@@ -1,8 +1,8 @@
 # Adding a device
 
 A device file holds what is special about the product: its name and number, the board, the type, the pins.
-Everything else comes from `lib/`. Put it into `devices/<light|socket|siren>/<article number>.yaml` of the
-firmware folder (`Action LSC Smart Connect Firmware/`):
+Everything else comes from `lib/`. Put it into `devices/<light|socket|siren>/<article number> - <name>.yaml` of
+the firmware folder (`Action LSC Smart Connect Firmware/`), e.g. `devices/light/1234567 - Some Lamp.yaml`:
 
 ```yaml
 # LSC Smart Connect Some Lamp (Action 1234567)
@@ -16,6 +16,7 @@ packages:
 
 substitutions:
   device_product_name: Some Lamp
+  device_product_names: { de: Irgendeine Lampe }
   device_product_id: 1234567
   device_researched_by: your-name
   device_reference: https://www.elektroda.com/rtvforum/topic0000000.html
@@ -35,10 +36,11 @@ substitutions:
 - `device_reference` links the place where that research is written down: the forum thread, issue or device
   page with the pinout.
 
-Both end up in the comment of the device in the ESPHome dashboard.
+Both end up in the comment of the device in the ESPHome dashboard, together with the product name in the
+language of the firmware (`device_product_names`, English is `device_product_name`).
 
 Then add what the file can't know (WiFi module, since when the device is around, other numbers on the label)
-to [catalog.yaml](catalog.yaml) and update the overview:
+to [catalog.yaml](catalog.yaml) and update the overview and the device finder:
 
 ```
 python scripts/devices.py docs
@@ -64,7 +66,7 @@ file list what can be set.
 
 Some article numbers stand for more than one board. Such a file lists the pins per board in
 `device_variants` and picks one with `device_variant`, see
-[devices/socket/2578685.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578685.yaml):
+[devices/socket/2578685 - Smart Plug.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578685%20-%20Smart%20Plug.yaml):
 
 ```yaml
   device_variant: bk7231t

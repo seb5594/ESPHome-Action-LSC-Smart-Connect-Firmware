@@ -1,0 +1,38 @@
+# LSC Smart Connect LED Light Strip RGB + CCT (Action 3000342, LSC 970752 on the label)
+# RGB and tunable white on five PWM pins, BK7231T.
+#
+# Two boards are sold under this number, set yours in your device file
+# (`device_variant`):
+#
+#   variant     red  green  blue  cold  warm  button  IR
+#   plain       P7   P8     P6    P24   P26   -       -    (default)
+#   ir_remote   P6   P7     P8    P24   P9    P20     P26
+#
+# Research: OpenBeken device list, https://www.elektroda.com/rtvforum/topic3933025.html
+# (plain) and https://www.elektroda.com/rtvforum/viewtopic.php?p=20517656#20517656
+# (ir_remote). Implemented from these sources, not tested with this project
+# yet: tell us how it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231t.yaml
+  light: !include ../../lib/light/pwm/rgbww.yaml
+
+substitutions:
+  device_product_name: LED Light Strip RGB + CCT
+  device_product_names: { de: LED-Lichtstreifen RGB + CCT }
+  device_product_id: 3000342
+  device_researched_by: elektroda.com community
+  device_reference:     https://www.elektroda.com/rtvforum/topic3933025.html
+
+  device_variant: plain
+  device_variants:
+    plain: { red: P7, green: P8, blue: P6, cold: P24, warm: P26, button: NONE, ir: NONE }
+    ir_remote: { red: P6, green: P7, blue: P8, cold: P24, warm: P9, button: P20, ir: P26 }
+
+  device_pin_red: ${ device_variants[device_variant].red }
+  device_pin_green: ${ device_variants[device_variant].green }
+  device_pin_blue: ${ device_variants[device_variant].blue }
+  device_pin_cold_white: ${ device_variants[device_variant].cold }
+  device_pin_warm_white: ${ device_variants[device_variant].warm }
+  device_pin_power_button: ${ device_variants[device_variant].button }
+  device_pin_ir_receiver: ${ device_variants[device_variant].ir }

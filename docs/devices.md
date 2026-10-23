@@ -9,7 +9,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3017060.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3017060.yaml) |
+| Device file | [devices/light/3017060 - Eurodomest HDMI Sync Box.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3017060%20-%20Eurodomest%20HDMI%20Sync%20Box.yaml) |
 | Chip | BK7231N + ESP32 |
 | Module | CBU |
 | Since | 2025 |
@@ -36,11 +36,11 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
-### 3206528 - LSC Battletron Desk LED Strip (3m)
+### 3206528 - LSC Battletron Desk LED Strip (3 m)
 
 | | |
 |---|---|
-| Device file | [devices/light/3206528.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206528.yaml) |
+| Device file | [devices/light/3206528 - Battletron Desk LED Strip (3 m).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206528%20-%20Battletron%20Desk%20LED%20Strip%20%283%20m%29.yaml) |
 | Chip | BK7231N |
 | Module | - |
 | Since | 2024-12 |
@@ -68,7 +68,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3207958.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3207958.yaml) |
+| Device file | [devices/light/3207958 - Battletron Light Bar.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3207958%20-%20Battletron%20Light%20Bar.yaml) |
 | Chip | BK7231N |
 | Module | on PCB |
 | Since | ~2025 |
@@ -93,11 +93,11 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
-### 3218223 - LSC Battletron Monitor LED Strip (90cm)
+### 3218223 - LSC Battletron Monitor LED Strip (90 cm)
 
 | | |
 |---|---|
-| Device file | [devices/light/3218223.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223.yaml) |
+| Device file | [devices/light/3218223 - Battletron Monitor LED Strip (90 cm).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223%20-%20Battletron%20Monitor%20LED%20Strip%20%2890%20cm%29.yaml) |
 | Chip | BK7231N |
 | Module | - |
 | Since | - |
@@ -123,7 +123,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3202653.1.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202653.1.yaml) |
+| Device file | [devices/light/3202653.1 - Battletron Mousepad XXL.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202653.1%20-%20Battletron%20Mousepad%20XXL.yaml) |
 | Chip | BK7231N |
 | Module | - |
 | Since | - |
@@ -148,7 +148,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3206306.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206306.yaml) |
+| Device file | [devices/light/3206306 - Ceiling Lamp 1500 lm.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206306%20-%20Ceiling%20Lamp%201500%20lm.yaml) |
 | Chip | BK7231N |
 | Module | on PCB |
 | Since | 2024-12 |
@@ -175,7 +175,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3007213.2.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3007213.2.yaml) |
+| Device file | [devices/light/3007213.2 - Ceiling Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3007213.2%20-%20Ceiling%20Light.yaml) |
 | Chip | BK7231N |
 | Module | CB2S |
 | Since | ~2024 |
@@ -202,7 +202,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3224757.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3224757.yaml) |
+| Device file | [devices/light/3224757 - Ceiling Skyscape Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3224757%20-%20Ceiling%20Skyscape%20Light.yaml) |
 | Chip | BK7238 + Tuya MCU |
 | Module | - |
 | Since | 2026-05 |
@@ -229,7 +229,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3218147.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218147.yaml) |
+| Device file | [devices/light/3218147 - Frameless Ceiling Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218147%20-%20Frameless%20Ceiling%20Light.yaml) |
 | Chip | BK7231N |
 | Module | CBU |
 | Since | ~2025 |
@@ -257,7 +257,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/970719.1.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/970719.1.yaml) |
+| Device file | [devices/light/970719.1 - LED Bulb A60 RGB + CCT.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/970719.1%20-%20LED%20Bulb%20A60%20RGB%20%2B%20CCT.yaml) |
 | Chip | BK7231T |
 | Module | WBLC9 |
 | Since | ~2024 |
@@ -284,7 +284,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3000272.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000272.yaml) |
+| Device file | [devices/light/3000272 - LED Bulb White Ambiance.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000272%20-%20LED%20Bulb%20White%20Ambiance.yaml) |
 | Chip | BK7231T |
 | Module | on PCB / WB2L |
 | Since | 2020-12 |
@@ -308,7 +308,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3200074.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200074.yaml) |
+| Device file | [devices/light/3200074 - LED Filament Bulb.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200074%20-%20LED%20Filament%20Bulb.yaml) |
 | Chip | BK7231T |
 | Module | - |
 | Since | 2023-04 |
@@ -332,7 +332,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3000342.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000342.yaml) |
+| Device file | [devices/light/3000342 - LED Light Strip RGB + CCT.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000342%20-%20LED%20Light%20Strip%20RGB%20%2B%20CCT.yaml) |
 | Chip | BK7231T |
 | Module | on PCB |
 | Since | ~2022 |
@@ -371,7 +371,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3218153.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218153.yaml) |
+| Device file | [devices/light/3218153 - LED Strip (20 m).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218153%20-%20LED%20Strip%20%2820%20m%29.yaml) |
 | Chip | BK7231N |
 | Module | - |
 | Since | - |
@@ -396,7 +396,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3219270.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3219270.yaml) |
+| Device file | [devices/light/3219270 - LED Strip (20 m).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3219270%20-%20LED%20Strip%20%2820%20m%29.yaml) |
 | Chip | BK7231N |
 | Module | - |
 | Since | - |
@@ -422,7 +422,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3203632.1.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3203632.1.yaml) |
+| Device file | [devices/light/3203632.1 - LED Strip (5 m).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3203632.1%20-%20LED%20Strip%20%285%20m%29.yaml) |
 | Chip | BK7231N |
 | Module | - |
 | Since | 2025-09 |
@@ -453,7 +453,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3004154.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3004154.yaml) |
+| Device file | [devices/light/3004154 - Mood Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3004154%20-%20Mood%20Light.yaml) |
 | Chip | BK7231N |
 | Module | CB3S |
 | Since | 2021-11 |
@@ -481,7 +481,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3204432.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3204432.yaml) |
+| Device file | [devices/light/3204432 - Mood Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3204432%20-%20Mood%20Light.yaml) |
 | Chip | BK7231N |
 | Module | on PCB |
 | Since | ~2024 |
@@ -509,7 +509,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3200719.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200719.yaml) |
+| Device file | [devices/light/3200719 - Outdoor Flood Light RGBW.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200719%20-%20Outdoor%20Flood%20Light%20RGBW.yaml) |
 | Chip | BK7231N |
 | Module | CB2L |
 | Since | ~2023 |
@@ -535,7 +535,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3216802.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3216802.yaml) |
+| Device file | [devices/light/3216802 - Panel Lights.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3216802%20-%20Panel%20Lights.yaml) |
 | Chip | BK7231N |
 | Module | CBU |
 | Since | 2025-08 |
@@ -561,7 +561,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3225769.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225769.yaml) |
+| Device file | [devices/light/3225769 - Wall Washer Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225769%20-%20Wall%20Washer%20Light.yaml) |
 | Chip | BK7238 |
 | Module | T1-U-HL |
 | Since | ~2026 |
@@ -587,7 +587,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3202086.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.yaml) |
+| Device file | [devices/light/3202086 - XXL LED Strip (10 m).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml) |
 | Chip | BK7231N |
 | Module | - |
 | Since | 2024-08 |
@@ -619,7 +619,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3202086.2.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.2.yaml) |
+| Device file | [devices/light/3202086.2 - XXL LED Strip (10 m).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.2%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml) |
 | Chip | BK7231N |
 | Module | - |
 | Since | 2025-11 |
@@ -652,7 +652,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/light/3202086.3.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.3.yaml) |
+| Device file | [devices/light/3202086.3 - XXL LED Strip (10 m).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.3%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml) |
 | Chip | BK7231N |
 | Module | CBU |
 | Since | 2025-11 |
@@ -671,8 +671,8 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 | `device_led_driver` | `rgb_cct` |
 | `device_led_count` | `56` |
 | `device_led_channel_colors` | `BRG` |
-| `device_led_cold_white_channel` | `blue` |
-| `device_led_warm_white_channel` | `red` |
+| `device_led_cold_white_channel` | `red` |
+| `device_led_warm_white_channel` | `blue` |
 | `device_pin_power_supply` | `P22` |
 | `device_pin_power_button` | `P9` |
 | `device_pin_microphone` | `P23` |
@@ -684,7 +684,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/incomplete/light/3200654.1.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/light/3200654.1.yaml) |
+| Device file | [devices/incomplete/light/3200654.1 - Neon LED Strip.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/light/3200654.1%20-%20Neon%20LED%20Strip.yaml) |
 | Chip | LN882H |
 | Module | on PCB |
 | Since | ~2024 |
@@ -716,7 +716,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/socket/970762.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/970762.yaml) |
+| Device file | [devices/socket/970762 - Power Plug 2.0.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/970762%20-%20Power%20Plug%202.0.yaml) |
 | Chip | BK7231T |
 | Module | WB2S |
 | Since | - |
@@ -737,11 +737,11 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
-### 3202087.2 - LSC Smart Connect Power Plug 20A
+### 3202087.2 - LSC Smart Connect Power Plug 20 A with Energy Monitor
 
 | | |
 |---|---|
-| Device file | [devices/socket/3202087.2.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.2.yaml) |
+| Device file | [devices/socket/3202087.2 - Power Plug 20 A with Energy Monitor.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.2%20-%20Power%20Plug%2020%20A%20with%20Energy%20Monitor.yaml) |
 | Chip | BK7238 |
 | Module | T1-2S-NL |
 | Since | 2026-06 |
@@ -766,11 +766,11 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
-### 3211131 - LSC Smart Connect Power Strip (3x Sockets / 2x USB)
+### 3211131 - LSC Smart Connect Power Strip (3 Sockets + 2 USB)
 
 | | |
 |---|---|
-| Device file | [devices/socket/3211131.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3211131.yaml) |
+| Device file | [devices/socket/3211131 - Power Strip (3 Sockets + 2 USB).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3211131%20-%20Power%20Strip%20%283%20Sockets%20%2B%202%20USB%29.yaml) |
 | Chip | BK7231N |
 | Module | - |
 | Since | 2025-01 |
@@ -799,7 +799,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/socket/3202887.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202887.yaml) |
+| Device file | [devices/socket/3202887 - Power Strip 3680 W.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202887%20-%20Power%20Strip%203680%20W.yaml) |
 | Chip | BK7231N |
 | Module | CB3S |
 | Since | 2024-12 |
@@ -825,7 +825,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/socket/3202888.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202888.yaml) |
+| Device file | [devices/socket/3202888 - Power Strip 3680 W.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202888%20-%20Power%20Strip%203680%20W.yaml) |
 | Chip | BK7231N |
 | Module | CB3S |
 | Since | ~2024 |
@@ -851,7 +851,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/socket/2578677.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578677.yaml) |
+| Device file | [devices/socket/2578677 - Smart Plug.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578677%20-%20Smart%20Plug.yaml) |
 | Chip | BK7231N |
 | Module | CB2S |
 | Since | 2021-10 |
@@ -877,7 +877,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/socket/2578685.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578685.yaml) |
+| Device file | [devices/socket/2578685 - Smart Plug.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578685%20-%20Smart%20Plug.yaml) |
 | Chip | BK7231T / BK7231N |
 | Module | CB2S / WB2S |
 | Since | 2022-11 |
@@ -910,11 +910,11 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
-### 3202087 - LSC Smart Connect Smart Plug
+### 3202087 - LSC Smart Connect Smart Plug with Energy Monitor
 
 | | |
 |---|---|
-| Device file | [devices/socket/3202087.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.yaml) |
+| Device file | [devices/socket/3202087 - Smart Plug with Energy Monitor.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml) |
 | Chip | BK7231N |
 | Module | CB2S |
 | Since | 2023-12 |
@@ -939,11 +939,11 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
-### 3202087.1 - LSC Smart Connect Smart Plug
+### 3202087.1 - LSC Smart Connect Smart Plug with Energy Monitor
 
 | | |
 |---|---|
-| Device file | [devices/socket/3202087.1.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.1.yaml) |
+| Device file | [devices/socket/3202087.1 - Smart Plug with Energy Monitor.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.1%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml) |
 | Chip | BK7238 |
 | Module | T1-2S-NL |
 | Since | 2025-12 |
@@ -978,11 +978,11 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
-### 3202088 - LSC Smart Connect Smart Plug
+### 3202088 - LSC Smart Connect Smart Plug with Energy Monitor
 
 | | |
 |---|---|
-| Device file | [devices/socket/3202088.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202088.yaml) |
+| Device file | [devices/socket/3202088 - Smart Plug with Energy Monitor.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202088%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml) |
 | Chip | BK7231T |
 | Module | WB2S |
 | Since | ~2024 |
@@ -1013,7 +1013,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/siren/970772.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/siren/970772.yaml) |
+| Device file | [devices/siren/970772 - Siren.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/siren/970772%20-%20Siren.yaml) |
 | Chip | RTL8710BN |
 | Module | - |
 | Since | - |
@@ -1040,7 +1040,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | | |
 |---|---|
-| Device file | [devices/incomplete/sensor/pir_sensor.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/sensor/pir_sensor.yaml) |
+| Device file | [devices/incomplete/sensor/PIR Sensor.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/sensor/PIR%20Sensor.yaml) |
 | Chip | ESP8266 + Tuya MCU |
 | Module | - |
 | Since | - |

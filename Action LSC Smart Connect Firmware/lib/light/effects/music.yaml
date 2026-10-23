@@ -1,24 +1,23 @@
 # Sound reactive effects of the light, added after its other effects by
-# hardware/microphone.yaml. They read `microphone_level`, roughly 0..100 with
-# silence around 50. Their names start with "Music:", that is how music mode
+# hardware/microphone.yaml. They read `microphone_level`, the loudness: 0 =
+# silence, 100 = the loudest sound of the last seconds. Their names start with "Music:", that is how music mode
 # tells them apart from the other effects.
 #
 # This file is a plain effect list, it is included directly as `effects:`.
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: Beat Wave"
+    name: "${lang_key_music_effect}: ${lang_key_music_beat_wave}"
     update_interval: 20ms
     lambda: |-
       // Smoothed loudness grows a wave from the middle of the strip
-      static float volume = 50.0f;
+      static float volume = 0.0f;
       static float peak = 0.0f;
       const float raw = id(microphone_level).state;
-      const float deviation = std::isnan(raw) ? 0.0f : std::abs(raw - 50.0f);
-      volume = volume * 0.7f + deviation * 0.3f;
+      volume = volume * 0.7f + (std::isnan(raw) ? 0.0f : raw) * 0.3f;
       peak = volume > peak ? volume : peak * 0.92f;
 
       const int center = it.size() / 2;
-      const int width = std::min((int) (peak * 1.8f), center);
+      const int width = std::min((int) (peak / 100.0f * center), center);
       for (int i = 0; i < it.size(); i++) {
         const int distance = std::abs(i - center);
         if (distance <= width) {
@@ -31,7 +30,7 @@
       }
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: VU Meter"
+    name: "${lang_key_music_effect}: ${lang_key_music_vu_meter}"
     update_interval: 16ms
     lambda: |-
       float level = id(microphone_level).state;
@@ -54,7 +53,7 @@
       }
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: Center Pulse"
+    name: "${lang_key_music_effect}: ${lang_key_music_center_pulse}"
     update_interval: 20ms
     lambda: |-
       float level = id(microphone_level).state;
@@ -75,7 +74,7 @@
       }
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: Beat Wave Sine"
+    name: "${lang_key_music_effect}: ${lang_key_music_beat_wave_sine}"
     update_interval: 16ms
     lambda: |-
       static float phase = 0.0f;
@@ -94,18 +93,18 @@
       }
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: Ocean Wave Center"
+    name: "${lang_key_music_effect}: ${lang_key_music_ocean_wave_center}"
     update_interval: 20ms
     lambda: |-
-      static float volume = 50.0f;
+      static float volume = 0.0f;
       static float peak = 0.0f;
       float raw = id(microphone_level).state;
-      if (std::isnan(raw) || raw < 0.0f) raw = 50.0f;
-      volume = volume * 0.6f + std::abs(raw - 50.0f) * 0.4f;
+      if (std::isnan(raw) || raw < 0.0f) raw = 0.0f;
+      volume = volume * 0.6f + raw * 0.4f;
       peak = volume > peak ? volume : peak * 0.94f;
 
       const int center = it.size() / 2;
-      const int width = std::min((int) (peak * 2.0f), center);
+      const int width = std::min((int) (peak / 100.0f * center), center);
       for (int i = 0; i < it.size(); i++) {
         const int distance = std::abs(i - center);
         if (distance <= width) {
@@ -117,7 +116,7 @@
       }
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: Ice VU Meter"
+    name: "${lang_key_music_effect}: ${lang_key_music_ice_vu_meter}"
     update_interval: 16ms
     lambda: |-
       float level = id(microphone_level).state;
@@ -140,7 +139,7 @@
       }
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: Blue Pulse Wheel"
+    name: "${lang_key_music_effect}: ${lang_key_music_blue_pulse_wheel}"
     update_interval: 20ms
     lambda: |-
       float level = id(microphone_level).state;
@@ -162,7 +161,7 @@
       }
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: Tidal Sine Ripple"
+    name: "${lang_key_music_effect}: ${lang_key_music_tidal_sine_ripple}"
     update_interval: 16ms
     lambda: |-
       static float phase = 0.0f;
@@ -183,7 +182,7 @@
       }
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: Bioluminescent Sparks"
+    name: "${lang_key_music_effect}: ${lang_key_music_bioluminescent_sparks}"
     update_interval: 25ms
     lambda: |-
       float level = id(microphone_level).state;
@@ -206,7 +205,7 @@
       }
 
 - addressable_lambda:
-    name: "${lang_key_music_effect}: Cyberpunk Tracer"
+    name: "${lang_key_music_effect}: ${lang_key_music_cyberpunk_tracer}"
     update_interval: 20ms
     lambda: |-
       float level = id(microphone_level).state;

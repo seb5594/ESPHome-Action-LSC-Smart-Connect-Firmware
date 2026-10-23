@@ -1,0 +1,35 @@
+# LSC Smart Connect XXL LED Strip 10 m, first version (Action 3202086)
+# Addressable RGB LEDs plus cold and warm white LEDs on PWM pins of their own,
+# IR remote and a button, BK7231N.
+#
+# Later versions changed the pins (3202086.2) or the whole strip
+# (3202086.3). The back of the controller board tells them apart, see
+# https://devices.esphome.io/devices/LSC-Smart-Connect-XXL-LED-Stripe-10Meter-v1.1/
+#
+# Research: etzisim, https://devices.esphome.io/devices/LSC-Smart-Connect-XXL-LED-Stripe-10Meter/
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/addressable/led_strip.yaml
+
+substitutions:
+  device_product_name: XXL LED Strip (10 m)
+  device_product_names: { de: XXL-LED-Streifen (10 m) }
+  device_product_id: 3202086
+  device_researched_by: etzisim
+  device_reference:     https://devices.esphome.io/devices/LSC-Smart-Connect-XXL-LED-Stripe-10Meter/
+
+  # One light with a colour mode (the RGB LEDs) and a white mode.
+  device_led_driver: rgb_cct
+  device_led_chipset: WS2812
+  device_led_count: 40
+  device_led_channel_colors: RBG
+  device_pin_cold_white: P9
+  device_pin_warm_white: P24
+
+  # Supply of the LEDs, off while the light is off.
+  device_pin_power_supply: P6
+  device_pin_power_button: P7
+  device_pin_ir_receiver: P26

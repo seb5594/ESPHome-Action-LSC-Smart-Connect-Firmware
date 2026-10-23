@@ -1,0 +1,25 @@
+# LSC Smart Connect Mood Light, newer version (Action 3204432)
+# RGB and one white on four PWM pins and a button, BK7231N.
+# The first Mood Light is 3004154.
+#
+# Research: snakesrules94 (teardown, Tuya Cloudcutter profile),
+# https://www.elektroda.com/rtvforum/topic4033331.html
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/pwm/rgbw.yaml
+
+substitutions:
+  device_product_name: Mood Light
+  device_product_names: { de: Stimmungslicht }
+  device_product_id: 3204432
+  device_researched_by: snakesrules94
+  device_reference:     https://www.elektroda.com/rtvforum/topic4033331.html
+
+  device_pin_red: P6
+  device_pin_green: P7
+  device_pin_blue: P24
+  device_pin_white: P26
+  device_pin_power_button: P14

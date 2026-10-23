@@ -1,0 +1,21 @@
+# Saving the state in time for a power cut.
+#
+# ESPHome keeps changes (the state of a light or a socket, settings) in memory
+# and writes them to the flash once a minute. Cut the power within that minute,
+# and the device comes back with an older state: e.g. full brightness instead
+# of the dimmed light from a moment ago. A Tuya MCU light even hands that old
+# state to the MCU (lib/light/tuya_mcu/handshake.yaml).
+#
+# Parts that change the state call save_state_soon. The flash is written once
+# nothing has changed for preferences_save_delay, so a slider in Home
+# Assistant costs one write, not one per step.
+
+substitutions:
+  preferences_save_delay: 2s
+
+script:
+  - id: save_state_soon
+    mode: restart
+    then:
+      - delay: ${preferences_save_delay}
+      - lambda: global_preferences->sync();

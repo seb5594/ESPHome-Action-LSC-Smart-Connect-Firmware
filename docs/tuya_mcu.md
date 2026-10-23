@@ -51,7 +51,7 @@ line per scene with the raw value the Tuya app sends:
     vars: { scene_name: "${lang_key_scene_rainbow}", scene_value: 0x0011 }
 ```
 
-[devices/light/3224757.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3224757.yaml) uses all of it and lists what each datapoint does.
+[devices/light/3224757 - Ceiling Skyscape Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3224757%20-%20Ceiling%20Skyscape%20Light.yaml) uses all of it and lists what each datapoint does.
 Unknown scenes can be tried without new firmware: `lib/light/tuya_mcu/effects/scene_explorer.yaml` adds a number
 for the raw value and an effect that sends it (on the Skyscape light with `device_tuya_scene_explorer: true`).
 
