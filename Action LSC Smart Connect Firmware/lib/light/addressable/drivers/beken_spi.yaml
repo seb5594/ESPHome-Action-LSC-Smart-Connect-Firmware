@@ -1,0 +1,17 @@
+# LED driver: the SPI peripheral of the BK72xx chips, data on P16 (MOSI).
+# https://esphome.io/components/light/beken_spi_led_strip/
+#
+# The default driver of led_strip.yaml, used by all LSC strips.
+
+substitutions:
+  device_led_pin: P16
+  device_led_chipset: SM16703
+
+light:
+  - platform: beken_spi_led_strip
+    pin: ${device_led_pin}
+    chipset: ${device_led_chipset}
+    num_leds: ${device_led_count}
+    channel_colors: ${device_led_channel_colors}
+    color_correct: ${ device_led_color_correct.split() }
+    <<: !include ../../shared/body.yaml

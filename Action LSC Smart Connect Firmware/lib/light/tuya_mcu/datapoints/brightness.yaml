@@ -1,0 +1,14 @@
+# Datapoint with the brightness (integer).
+#
+# Current Tuya lights count from 10 to 1000, older ones from 0 to 255. The
+# lower limit is the dimmest level the MCU accepts.
+
+substitutions:
+  device_tuya_brightness_min: 10
+  device_tuya_brightness_max: 1000
+
+light:
+  - id: !extend main_light
+    dimmer_datapoint: ${device_tuya_dp_brightness}
+    min_value: ${device_tuya_brightness_min}
+    max_value: ${device_tuya_brightness_max}

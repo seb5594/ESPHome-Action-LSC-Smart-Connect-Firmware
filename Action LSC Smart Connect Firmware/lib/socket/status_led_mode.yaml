@@ -1,0 +1,17 @@
+# Mode of the status LEDs: follow the relay, inverted or off. Each socket
+# applies it in its step of socket_update_leds (relay_led.yaml).
+
+select:
+  - platform: template
+    id: socket_status_led_mode
+    name: ${lang_key_status_led_mode}
+    icon: mdi:led-on
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options:
+      - ${lang_key_default}
+      - ${lang_key_invert}
+      - ${lang_key_off}
+    on_value:
+      - script.execute: socket_update_leds

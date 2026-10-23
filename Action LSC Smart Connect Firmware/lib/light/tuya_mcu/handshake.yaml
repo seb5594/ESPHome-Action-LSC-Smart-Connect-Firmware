@@ -1,0 +1,60 @@
+# Sends the light to the MCU every time the two shake hands: after a power
+# cut, after the MCU restarted on its own, after ESPHome restarted. Until
+# then the MCU shows whatever it remembers, often an old colour or a dim
+# white (see "ESPHome owns the light" in light.yaml).
+#
+#   light off         off
+#   plain light       work mode, LED channels, then white tone or colour
+#   effect running    the effect sends its scene or mode once more
+
+globals:
+  # Set while the effects of this folder should send their scene or mode once
+  # more (light_effect_hold).
+  - id: light_effect_resend
+    type: bool
+    initial_value: "false"
+
+script:
+  - id: light_mcu_handshake
+    mode: restart
+    then:
+      # The MCU reports all of its datapoints right after the handshake, the
+      # light is sent once that report is through.
+      - delay: 500ms
+      - logger.log:
+          level: INFO
+          tag: tuya_mcu.light
+          format: "MCU ready, sending the light"
+      - if:
+          condition:
+            lambda: return !id(main_light).remote_values.is_on();
+          then:
+            - light.turn_off: main_light
+          else:
+            - if:
+                condition:
+                  lambda: return id(main_light).get_current_effect_index() != 0;
+                then:
+                  - lambda: id(light_effect_resend) = true;
+
+                # A call without changes still writes everything, and the work
+                # mode follows on the way (work_modes.yaml).
+                else:
+                  - light.turn_on: main_light
+
+  # The end of every effect of this folder: keeps the effect running without
+  # sending anything more. ESPHome starts the sequence of an automation effect
+  # again as soon as it ends, that is how an effect sends its scene again
+  # after a handshake.
+  - id: light_effect_hold
+    mode: restart
+    then:
+      - wait_until:
+          condition:
+            lambda: return id(light_effect_resend);
+      - lambda: id(light_effect_resend) = false;
+
+esphome:
+  on_boot:
+    - then:
+        - lambda: id(tuya_mcu)->add_on_initialized_callback([]() { id(light_mcu_handshake).execute(); });

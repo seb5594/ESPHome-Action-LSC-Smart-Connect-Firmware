@@ -1,0 +1,9 @@
+# IR receiver of the original remote. For now it only logs what it receives:
+# press the buttons of the remote and watch the log to get their codes, then
+# add `binary_sensor: - platform: remote_receiver` entries in your device file.
+
+remote_receiver:
+  pin:
+    number: ${device_pin_ir_receiver}
+    mode: INPUT_PULLUP
+  dump: all

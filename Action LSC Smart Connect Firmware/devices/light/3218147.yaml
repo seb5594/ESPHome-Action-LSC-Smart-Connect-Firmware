@@ -1,0 +1,31 @@
+### LSC Smart Connect Frameless Ceiling Light (Action 3218147)
+## RGB + CCT ceiling light, BK7231N, five PWM channels and an IR receiver.
+# reference for later possible fixes: https://www.elektroda.com/rtvforum/topic4160870.html#21815954
+#
+# Research: https://www.elektroda.com/rtvforum/topic4162084.html
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/pwm/rgbww.yaml
+
+substitutions:
+  device_product_name:    Frameless Ceiling Light
+  device_product_id:      3218147
+  device_firmware_build:  3
+  device_researched_by:   elektroda.com community, seb5594
+  device_reference:       https://www.elektroda.com/rtvforum/topic4162084.html
+
+  device_pin_red:         P06
+  device_pin_green:       P26
+  device_pin_blue:        P24
+
+  device_pin_cold_white:  P08
+  device_pin_warm_white:  P07
+  device_pin_ir_receiver: P15
+
+  # 7 % output is the lowest level that still lights up (1 % in the app).
+  device_pwm_min_power:   "0.07"
+
+  # Tested, but not needed so far:
+  #   device_pwm_max_power: "0.92"   if it reboots at full brightness
+  #   device_pwm_frequency: 4000Hz   if the driver whines

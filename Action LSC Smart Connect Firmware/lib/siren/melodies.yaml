@@ -1,0 +1,48 @@
+# Melodies in RTTTL, the ringtone format of old mobile phones. They play on the
+# piezo at the volume of the siren (the output's maximum power, see
+# buzzer_output.yaml), so the gain stays at 100 %.
+#
+# ESPHome warns that it does not know whether rtttl works with libretiny_pwm:
+# it does, libretiny_pwm can change its frequency while running.
+
+substitutions:
+  # Ding-dong, the two notes of a classic door chime. Octave 7 lies near the
+  # resonance of the piezo, where it is loudest.
+  device_siren_doorbell_melody: "dingdong:d=4,o=7,b=100:2e,1c"
+
+rtttl:
+  id: siren_melody
+  output: siren_buzzer
+  gain: 100%
+
+button:
+  - platform: template
+    name: ${lang_key_siren_doorbell}
+    icon: mdi:doorbell
+    on_press:
+      - if:
+          condition:
+            switch.is_off: siren
+          then:
+            - rtttl.play: "${device_siren_doorbell_melody}"
+
+api:
+  actions:
+    # Plays any RTTTL melody, e.g. from a Home Assistant automation:
+    #
+    #   action: esphome.<device name>_play_melody
+    #   data:
+    #     melody: "scale:d=8,o=6,b=180:c,d,e,f,g,a,b,c7"
+    #
+    # The one lambda of the siren: passing the text on is all ESPHome needs C++
+    # for here.
+    - action: play_melody
+      variables:
+        melody: string
+      then:
+        - if:
+            condition:
+              switch.is_off: siren
+            then:
+              - rtttl.play:
+                  rtttl: !lambda return melody;

@@ -1,0 +1,142 @@
+# Built-in microphone and music mode.
+#
+# The sound reactive effects (../effects/music_addressable.yaml) are effects
+# of the light itself, at the end of its effect list and named "Music: ...".
+# The "Music Mode" switch is a shortcut to them:
+#
+#   on    starts the music effect used last (the first one the very first
+#         time), and turns the light on if it was off
+#   off   brings back what the light showed before: its effect, its plain
+#         colour, or off if music mode had turned it on
+#
+# Picking a music effect in the effect list switches music mode on as well,
+# picking anything else (or a colour) switches it off. The microphone is only
+# sampled while a music effect runs.
+#
+# Until 2.1.0 music mode was a second light on top of the same LEDs. Both
+# lights painted the strip, switching music mode off left the strip dark
+# while the light still said "on", and the LED power limit did not apply to
+# the music.
+
+sensor:
+  - platform: adc
+    id: microphone_level
+    pin: ${device_pin_microphone}
+    update_interval: 20ms
+    filters:
+      - multiply: 100
+
+globals:
+  # Effect index of the music effect used last, 0 = none yet.
+  - id: light_music_effect
+    type: uint32_t
+    restore_value: true
+    initial_value: "0"
+
+  # What switching music mode off brings back: the effect index from before
+  # (0 = plain colour), or UINT32_MAX when the light was off.
+  - id: light_music_return
+    type: uint32_t
+    initial_value: UINT32_MAX
+
+light:
+  - id: !extend main_light
+    effects: !include ../effects/music.yaml
+    on_state:
+      - script.execute: light_music_follow
+
+switch:
+  - platform: template
+    id: light_music_mode
+    name: ${lang_key_music_mode}
+    icon: mdi:music-note
+    entity_category: config
+
+    # The light remembers its effect, a music effect included. The switch
+    # follows the light (see light_music_follow).
+    restore_mode: DISABLED
+
+    turn_on_action:
+      - if:
+          condition:
+            switch.is_off: light_music_mode
+          then:
+            # A sync stream paints the strip as well, it ends first.
+            - if:
+                condition:
+                  not:
+                    select.is: { id: light_sync_protocol, options: ["${lang_key_none}"] }
+                then:
+                  - select.set: { id: light_sync_protocol, option: "${lang_key_none}" }
+            - light.turn_on:
+                id: main_light
+                effect: !lambda |-
+                  // The music effect used last, or the first one in the list.
+                  auto *light = id(main_light);
+                  auto is_music = [light](uint32_t index) {
+                    return StringRef(light->get_effect_name_by_index(index)).starts_with("${lang_key_music_effect}: ");
+                  };
+                  if (is_music(id(light_music_effect)))
+                    return light->get_effect_name_by_index(id(light_music_effect));
+                  for (uint32_t index = 1; index <= light->get_effect_count(); index++) {
+                    if (is_music(index))
+                      return light->get_effect_name_by_index(index);
+                  }
+                  return std::string("None");
+
+    turn_off_action:
+      - if:
+          condition:
+            switch.is_on: light_music_mode
+          then:
+            - if:
+                condition:
+                  lambda: return id(light_music_return) == UINT32_MAX;
+                then:
+                  - light.turn_off: main_light
+                else:
+                  - light.turn_on:
+                      id: main_light
+                      effect: !lambda return id(main_light)->get_effect_name_by_index(id(light_music_return));
+
+script:
+  # Runs on every change of the light: keeps the switch and the microphone in
+  # line with it and remembers what the light showed before music mode.
+  - id: light_music_follow
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(main_light)->remote_values.is_on() &&
+                     id(main_light)->get_effect_name().starts_with("${lang_key_music_effect}: ");
+          then:
+            - lambda: id(light_music_effect) = id(main_light)->get_current_effect_index();
+            - if:
+                condition:
+                  switch.is_off: light_music_mode
+                then:
+                  - component.resume: microphone_level
+                  - switch.template.publish: { id: light_music_mode, state: true }
+          else:
+            - lambda: |-
+                auto *light = id(main_light);
+                id(light_music_return) = light->remote_values.is_on() ? light->get_current_effect_index() : UINT32_MAX;
+            - if:
+                condition:
+                  switch.is_on: light_music_mode
+                then:
+                  - component.suspend: microphone_level
+                  - switch.template.publish: { id: light_music_mode, state: false }
+
+esphome:
+  on_boot:
+    # Nothing plays yet, unless the light came back with a music effect
+    # (power-on behaviour "last state"), which has switched music mode on.
+    - priority: -100
+      then:
+        - if:
+            condition:
+              switch.is_off: light_music_mode
+            then:
+              - component.suspend: microphone_level
+              - switch.template.publish: { id: light_music_mode, state: false }

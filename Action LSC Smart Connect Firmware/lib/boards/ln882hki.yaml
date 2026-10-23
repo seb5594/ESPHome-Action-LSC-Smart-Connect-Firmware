@@ -1,0 +1,23 @@
+# Lightning Semiconductor LN882H (LN882HKI package)
+#
+# Good to know:
+#   - PA2 (TX0) / PA3 (RX0) are used for flashing and the serial log.
+#   - Pulling BOOT1 (PA9) low during boot enters download mode.
+#   - libretiny_pwm is not available on this chip family yet.
+#
+# Earlier versions of this project used the `dev` framework, back when LN882H
+# support was brand new. Set `board_framework_version: dev` in your device
+# file if `recommended` gives you trouble.
+
+packages:
+  libretiny: !include libretiny.yaml
+
+substitutions:
+  # The module is the LN882HKI package, the board is called after the chip.
+  board_chip: ln882h
+
+ln882x:
+  board: generic-${board_chip}
+  family: ${board_chip}
+  framework:
+    version: ${board_framework_version}

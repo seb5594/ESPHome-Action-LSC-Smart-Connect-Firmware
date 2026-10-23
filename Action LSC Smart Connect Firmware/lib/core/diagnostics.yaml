@@ -1,0 +1,92 @@
+# Diagnostic and maintenance entities every device gets.
+#
+# Most of them are disabled by default in Home Assistant or only visible while
+# `debug: true` is set, to keep the device page tidy.
+
+binary_sensor:
+  - platform: status
+    name: ${lang_key_status}
+    entity_category: diagnostic
+    disabled_by_default: true
+
+sensor:
+  - platform: wifi_signal
+    id: wifi_signal_dbm
+    update_interval: 60s
+
+  # Same value as a percentage, which is easier to read than dBm.
+  - platform: copy
+    source_id: wifi_signal_dbm
+    name: ${lang_key_wifi_signal}
+    icon: mdi:wifi
+    unit_of_measurement: "%"
+    state_class: measurement
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    disabled_by_default: true
+
+    # -100 dBm is 0 %, -50 dBm and better is 100 %.
+    filters:
+      - offset: 100
+      - multiply: 2
+      - clamp:
+          min_value: 0
+          max_value: 100
+
+text_sensor:
+  # Reads like "2 days, 3 hours, 5 minutes", the days and hours only show up
+  # once they are not zero.
+  - platform: uptime
+    name: ${lang_key_uptime}
+    icon: mdi:clock-start
+    entity_category: diagnostic
+    disabled_by_default: ${ not debug_enabled }
+    update_interval: 90s
+    format:
+      days: " ${lang_key_days}"
+      hours: " ${lang_key_hours}"
+      minutes: " ${lang_key_minutes}"
+      separator: ", "
+
+  - platform: wifi_info
+    ip_address:
+      name: ${lang_key_ip_address}
+      entity_category: diagnostic
+      internal: ${ not debug_enabled }
+    mac_address:
+      name: ${lang_key_mac_address}
+      entity_category: diagnostic
+      internal: ${ not debug_enabled }
+    ssid:
+      name: ${lang_key_ssid}
+      entity_category: diagnostic
+      internal: ${ not debug_enabled }
+
+  - platform: version
+    name: ${lang_key_esphome_version}
+    hide_timestamp: true
+    hide_hash: true
+    entity_category: diagnostic
+    internal: ${ not debug_enabled }
+
+button:
+  - platform: restart
+    id: restart_button
+    name: ${lang_key_reboot}
+    icon: mdi:restart
+    entity_category: config
+    disabled_by_default: true
+
+  - platform: safe_mode
+    name: ${lang_key_safe_mode}
+    entity_category: diagnostic
+    disabled_by_default: true
+
+  - platform: factory_reset
+    name: ${lang_key_factory_reset}
+    entity_category: diagnostic
+    disabled_by_default: true
+
+time:
+  - platform: homeassistant
+    id: hass_time

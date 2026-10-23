@@ -1,0 +1,8 @@
+# Socket 1. sockets/<n>.yaml includes <n-1>.yaml plus socket <n>, so a device
+# with 3 sockets ends up with socket 1, 2 and 3.
+
+packages:
+  socket_1: !include
+    file: ../socket.yaml
+    vars:
+      socket_index: 1

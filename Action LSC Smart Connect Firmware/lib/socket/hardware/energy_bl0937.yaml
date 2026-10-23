@@ -1,0 +1,87 @@
+# Energy monitoring with the BL0937 (HLW8012 compatible).
+# https://esphome.io/components/sensor/hlw8012/
+#
+# Calibrate with a known load (e.g. a 1000 W heater) and adjust
+# device_energy_current_resistor / device_energy_voltage_divider until power
+# and voltage match.
+
+substitutions:
+  # Calibration of most LSC plugs and power strips with a BL0937.
+  device_energy_current_resistor: "0.00107"
+  device_energy_voltage_divider: "803.059"
+
+  # Correction of the current alone, for plugs whose current reads too high
+  # while voltage and power are right.
+  device_energy_current_multiplier: "1.0"
+
+  # Everything is switched off above this current (in A), if "Overload
+  # Protection" is enabled. 15.5 A is about 3500 W at 230 V.
+  socket_overload_current: "15.5"
+
+switch:
+  - platform: template
+    id: overload_protection
+    name: ${lang_key_overload_protection}
+    icon: mdi:shield-check
+    entity_category: config
+    optimistic: true
+
+    # Back on after every reboot, switching it off is meant to be temporary.
+    restore_mode: ALWAYS_ON
+
+sensor:
+  - platform: hlw8012
+    model: BL0937
+    sel_pin:
+      number: ${device_pin_bl0937_sel}
+      inverted: true
+    cf_pin:
+      number: ${device_pin_bl0937_cf}
+      inverted: true
+    cf1_pin:
+      number: ${device_pin_bl0937_cf1}
+      inverted: true
+    current_resistor: ${device_energy_current_resistor}
+    voltage_divider: ${device_energy_voltage_divider}
+    initial_mode: CURRENT
+    change_mode_every: 2
+    update_interval: 2s
+
+    current:
+      id: socket_current
+      name: ${lang_key_current}
+      icon: mdi:current-ac
+      accuracy_decimals: 3
+      filters:
+        - multiply: ${device_energy_current_multiplier}
+      on_value_range:
+        - above: ${socket_overload_current}
+          then:
+            - if:
+                condition:
+                  switch.is_on: overload_protection
+                then:
+                  - logger.log:
+                      level: WARN
+                      format: Overload detected, all sockets switched off.
+                  - script.execute: socket_turn_all_off
+
+    voltage:
+      id: socket_voltage
+      name: ${lang_key_voltage}
+      icon: mdi:transmission-tower
+      accuracy_decimals: 1
+
+    power:
+      id: socket_power
+      name: ${lang_key_power}
+      icon: mdi:flash
+      accuracy_decimals: 1
+
+    energy:
+      id: socket_energy
+      name: ${lang_key_energy}
+      unit_of_measurement: kWh
+      accuracy_decimals: 3
+      filters:
+        - multiply: 0.001 # The sensor counts in Wh.

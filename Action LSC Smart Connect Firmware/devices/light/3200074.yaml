@@ -1,0 +1,20 @@
+# LSC Smart Connect LED Filament Bulb E27 (Action 3200074)
+# Tunable white filament bulb, cold and warm white on two PWM pins, BK7231T.
+# The pins are the other way round than on the White Ambiance bulb 3000272.
+#
+# Research: marcelolcosta, https://devices.esphome.io/devices/LSC-Led-Filament-Smart-3200074/
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231t.yaml
+  light: !include ../../lib/light/pwm/cwww.yaml
+
+substitutions:
+  device_product_name: LED Filament Bulb
+  device_product_id: 3200074
+  device_researched_by: marcelolcosta
+  device_reference:     https://devices.esphome.io/devices/LSC-Led-Filament-Smart-3200074/
+
+  device_pin_cold_white: P26
+  device_pin_warm_white: P24

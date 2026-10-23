@@ -1,0 +1,27 @@
+# LSC Smart Connect PIR Motion Sensor
+#
+# STATUS: incomplete.
+#
+# Battery powered, ESP8266 module plus a Tuya MCU that talks the Tuya serial
+# protocol at 9600 baud. The WiFi module goes back to sleep right after it
+# reported. Datapoint 1 is the motion state.
+
+packages:
+  board: !include ../../../lib/boards/esp8266.yaml
+  mcu: !include ../../../lib/features/tuya_mcu/hub.yaml
+
+substitutions:
+  device_product_name: PIR Sensor
+  device_firmware_build: 0
+  debug: true
+
+binary_sensor:
+  - platform: tuya
+    name: None
+    sensor_datapoint: 1
+    device_class: motion
+
+    # The module goes to sleep right away, keep "motion" visible in Home
+    # Assistant for a while.
+    filters:
+      - delayed_off: 30s

@@ -1,0 +1,24 @@
+# LSC Smart Connect Mood Light (Action 3004154, LSC 970743 on the label)
+# Table lamp, RGB + CCT, BK7231N, five PWM channels and a power button.
+# Tuya app name: "LSC Moodlight RGB+CCT"
+# Pinout: https://www.elektroda.com/rtvforum/topic3921333.html
+#
+# Research: https://www.elektroda.com/rtvforum/topic3921333.html
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/pwm/rgbww.yaml
+
+substitutions:
+  device_product_name: Mood Light
+  device_product_id: 3004154
+  device_firmware_build: 2
+  device_researched_by: elektroda.com community, seb5594
+  device_reference:     https://www.elektroda.com/rtvforum/topic3921333.html
+
+  device_pin_red: P08
+  device_pin_green: P24
+  device_pin_blue: P26
+  device_pin_cold_white: P07
+  device_pin_warm_white: P06
+  device_pin_power_button: P14

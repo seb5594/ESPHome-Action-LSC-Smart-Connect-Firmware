@@ -1,0 +1,36 @@
+# LSC Smart Connect Smart Plug with energy monitoring (Action 3202087)
+# CB2S module (BK7231N), BL0937, board WP02GE-F.
+#
+# Later versions use a Tuya T1 module (BK7238) and other pins:
+# 3202087.1.yaml and 3202087.2.yaml.
+#
+# Research: Virusmater, https://devices.esphome.io/devices/LSC-Plug-With-Monitoring/
+# and https://www.elektroda.com/rtvforum/topic4020767.html
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  socket: !include ../../lib/socket/power_socket.yaml
+
+substitutions:
+  device_product_name: Smart Plug
+  device_product_id: 3202087
+  device_researched_by: Virusmater
+  device_reference:     https://devices.esphome.io/devices/LSC-Plug-With-Monitoring/
+
+  device_pin_socket_relays: [P8]
+
+  # Red LED, shows the relay state
+  device_pin_socket_leds: [P6]
+  device_socket_leds_inverted: false
+  device_pin_button: P7
+
+  # Blue LED, network status
+  device_pin_status_led: P10
+
+  device_pin_bl0937_sel: P11
+  device_pin_bl0937_cf: P26
+  device_pin_bl0937_cf1: P24
+  device_energy_current_resistor: "0.001"
+  device_energy_voltage_divider: "795"

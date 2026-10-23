@@ -1,0 +1,27 @@
+# Light type: RGB on three PWM channels
+#
+# Device definitions set device_pin_red, device_pin_green and device_pin_blue.
+
+substitutions:
+  # Sync (../sync/receiver.yaml): a stream drives these outputs.
+  light_sync_outputs: red green blue
+
+packages:
+  base: !include ../shared/base.yaml
+  sync: !include ../sync/receiver.yaml
+  outputs_settings: !include settings.yaml
+  outputs_rgb: !include outputs/rgb.yaml
+
+  # Effects extend the light below, their order is the order in Home Assistant.
+  effects_app_scenes_color: !include ../effects/app_scenes/color.yaml
+  effects_ambient: !include ../effects/ambient.yaml
+  effects_native: !include ../effects/native/generic.yaml
+  hardware: !include ../shared/optional_hardware.yaml
+
+light:
+  - platform: rgb
+    red: output_red
+    green: output_green
+    blue: output_blue
+    gamma_correct: 2.8
+    <<: !include ../shared/body.yaml

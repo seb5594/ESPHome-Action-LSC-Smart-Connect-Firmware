@@ -1,0 +1,70 @@
+# Core configuration shared by every device.
+#
+# Pulled in by the board files (../boards/*.yaml), so a device definition only
+# needs to include its board and its device type.
+#
+# The only thing your own device file MUST set is `device_hostname`.
+
+packages:
+  firmware: !include firmware.yaml
+  translations: !include translations.yaml
+  network: !include network.yaml
+  diagnostics: !include diagnostics.yaml
+
+substitutions:
+  # --- identity --------------------------------------------------------------
+  # device_hostname: living-room-light                  (required, no default)
+  device_friendly_name: ${ device_hostname | replace('-', ' ') | title }
+
+  # --- product information (set by the device definition) --------------------
+  device_product_brand: LSC Smart Connect
+  device_product_name: Unknown Device
+  device_product_id: unknown
+  device_firmware_build: 1
+
+  # Who found out how the device works: its pins, chips or datapoints. Shown
+  # in the comment of the device. That could be you!
+  device_researched_by: ""
+
+  # Where that research is documented: the forum thread, issue or page with
+  # the pinout. Shown in the comment of the device as well.
+  device_reference: ""
+
+  # --- debugging ----------------------------------------------------------------
+  # `debug: true` enables serial logging and exposes the hidden diagnostic
+  # entities. Accepts true/false, yes/no, on/off or 1/0. The same two lines are
+  # repeated in lib/features/tuya_mcu/hub.yaml, keep them in sync.
+  debug: false
+  debug_enabled: ${ (debug | string | lower) in ['true', '1', 'yes', 'on'] }
+
+esphome:
+  name: ${device_hostname}
+  friendly_name: ${device_friendly_name}
+  comment: >-
+    ${device_product_brand} ${device_product_name} (${device_product_id}, ${board_chip})
+    - ${firmware_project} v${firmware_version} [${translation_language}]${ ' - device researched by ' ~ device_researched_by if device_researched_by else '' }${ ' - ' ~ device_reference if device_reference else '' }
+
+  # The oldest release that reads every device of this project. 2026.8.0
+  # brought `channel_colors` for the LED strips, 2026.6.0 the BK7238 and
+  # 2026.4.0 substitutions in `!include` paths (used for the translations).
+  # The CI checks all devices against this version, so raise it only together
+  # with a feature that needs it.
+  min_version: 2026.8.0
+
+logger:
+  level: ${ 'VERY_VERBOSE' if debug_enabled else 'INFO' }
+
+  # The serial port is only worth the CPU time while debugging.
+  baud_rate: ${ 115200 if debug_enabled else 0 }
+
+api:
+  # Never reboot just because Home Assistant is not connected. Lights should
+  # keep working on their own, e.g. while HA is updating.
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    id: ota_esphome
+
+web_server:
+  include_internal: true

@@ -1,0 +1,149 @@
+# German strings (Deutsch).
+#
+# Only translated keys need to be listed - everything else is taken from en.yaml.
+
+substitutions:
+  # --- diagnostics ----------------------------------------------------------
+  lang_key_status: Status
+  lang_key_wifi_signal: WLAN-Signal
+  lang_key_uptime: Betriebszeit
+  lang_key_days: Tage
+  lang_key_hours: Stunden
+  lang_key_minutes: Minuten
+  lang_key_ip_address: IP-Adresse
+  lang_key_mac_address: MAC-Adresse
+  lang_key_ssid: SSID
+  lang_key_esphome_version: ESPHome-Version
+  lang_key_libretiny_version: LibreTiny-Version
+  lang_key_reboot: Neustarten
+  lang_key_safe_mode: Abgesicherter Modus
+  lang_key_factory_reset: Werkseinstellungen
+
+  # --- generic words / select options ----------------------------------------
+  lang_key_none: Keins
+  lang_key_default: Standard
+  lang_key_invert: Vertauschen
+  lang_key_off: Aus
+  lang_key_on: An
+  lang_key_last_state: Letzter Zustand
+  lang_key_stream: Übertragung
+
+  # --- lights ----------------------------------------------------------------
+  lang_key_sync_protocol: Sync-Protokoll
+  lang_key_auto_off_timer: Ausschalt-Timer
+  lang_key_music_mode: Musikmodus
+  lang_key_music_effect: Musik
+  lang_key_led_power_limit: LED-Leistungsbegrenzung
+
+  lang_key_light_scene_night: Nacht
+  lang_key_light_scene_read: Lesen
+  lang_key_light_scene_working: Arbeiten
+  lang_key_light_scene_freetime: Freizeit
+  lang_key_light_scene_soft: Regenbogen
+  lang_key_light_scene_colorful: Farbenfroh
+  lang_key_light_scene_dazzling: Party
+  lang_key_light_scene_gorgeous: Wunderschön
+  lang_key_light_scene_music: Musik
+  lang_key_light_scene_candlelight: Kerzenlicht
+  lang_key_light_scene_rainbow_fade: Regenbogen Übergang
+  lang_key_light_scene_pulse: Pulsierend
+
+  lang_key_effect_random: Zufälliger Effekt
+  lang_key_effect_random_slow: Langsamer Zufallseffekt
+  lang_key_effect_random_fast: Schneller Zufallseffekt
+  lang_key_effect_pulse_default: Pulsierend (Standard)
+  lang_key_effect_pulse_fast: Schnelles Pulsieren
+  lang_key_effect_pulse_slow: Langsames Pulsieren
+  lang_key_effect_pulse_asymmetric: Asymmetrisches Pulsieren
+  lang_key_effect_strobe: Stroboskop-Effekt
+  lang_key_effect_strobe_custom: Stroboskop-Effekt (Eigene Werte)
+
+  # --- sockets / power strips -------------------------------------------------
+  lang_key_socket: Steckdose
+  lang_key_power_strip: Steckdosenleiste
+  lang_key_child_lock: Kindersicherung
+  lang_key_overload_protection: Überlastschutz
+  lang_key_current: Stromstärke
+  lang_key_voltage: Spannung
+  lang_key_power: Leistung
+  lang_key_energy: Verbrauch
+  lang_key_status_led_mode: Status-LED-Modus
+  lang_key_power_on_behaviour: Einschaltverhalten
+
+  # --- siren -------------------------------------------------------------------
+  lang_key_siren: Sirene
+  lang_key_siren_light: Sirenenlicht
+  lang_key_siren_sound: Sirenen-Sound
+  lang_key_siren_steady: Dauerhaft
+  lang_key_siren_pulse: Impuls
+  lang_key_siren_two_tone: Wechselton
+  lang_key_siren_wail: Heulton
+  lang_key_siren_yelp: Yelp
+  lang_key_siren_fire_alarm: Feueralarm
+  lang_key_siren_co_alarm: CO-Alarm
+  lang_key_siren_sos: SOS
+  lang_key_siren_duration: Alarmdauer
+  lang_key_siren_light_mode: Sirenenlicht-Modus
+  lang_key_siren_light_flash: Blinken
+  lang_key_siren_light_steady: Dauerlicht
+  lang_key_siren_doorbell: Türklingel
+  lang_key_siren_arm_chirp: Scharf-Signal
+  lang_key_siren_disarm_chirp: Unscharf-Signal
+  lang_key_siren_volume: Sirenen-Lautstärke
+  lang_key_volume_low: Leise
+  lang_key_volume_medium: Mittel
+  lang_key_volume_high: Laut
+  lang_key_siren_test_chime: Kurzer Testton
+  lang_key_pair_button: Kopplungstaste
+
+  # --- Tuya MCU devices ---------------------------------------------------------
+  lang_key_tuya_work_mode: Betriebsmodus
+  lang_key_tuya_mode_white: Weiß
+  lang_key_tuya_mode_colour: Farbe
+  lang_key_tuya_mode_scene: Szene
+  lang_key_tuya_mode_music: Musik
+
+  lang_key_scene_rainbow: Regenbogen
+  lang_key_scene_party_1: Party 1
+  lang_key_scene_party_2: Party 2
+  lang_key_scene_color_fade: Farbverlauf
+
+  lang_key_skyscape: Skyscape
+  lang_key_sky_blue_clouds: Blauer Himmel mit Wolken
+  lang_key_sky_golden_sun: Goldene Sonne über dem Meer
+  lang_key_sky_sunset: Oranger Sonnenuntergang
+  lang_key_sky_dusk: Rosa-violette Dämmerung
+
+  lang_key_scene: Szene
+  lang_key_untested: ungetestet
+  lang_key_scene_test: Szenen-Test
+  lang_key_scene_test_value: Szenen-Testwert
+
+  # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
+  lang_key_tv_size: TV-Größe
+  lang_key_custom: Eigene
+  lang_key_tv_mounting: TV-Montage
+  lang_key_tv_mounting_stand: "Steht (links, oben, rechts)"
+  lang_key_tv_mounting_wall: "Hängt (rundherum)"
+  lang_key_strip_start: Streifen-Anfang
+  lang_key_strip_start_left: Unten links
+  lang_key_strip_start_right: Unten rechts
+  lang_key_segments_left: Segmente links
+  lang_key_segments_top: Segmente oben
+  lang_key_segments_right: Segmente rechts
+  lang_key_segments_bottom: Segmente unten
+  lang_key_led_layout: LED-Layout
+  lang_key_show_led_layout: LED-Layout anzeigen
+  lang_key_side_left: links
+  lang_key_side_top: oben
+  lang_key_side_right: rechts
+  lang_key_side_bottom: unten
+  lang_key_of: von
+  lang_key_too_many: zu viele
+  lang_key_wall_washer_sync: Wall-Washer-Sync
+  lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_tv_position: Position am TV
+  lang_key_tv_position_left: Links
+  lang_key_tv_position_centre: Mitte
+  lang_key_tv_position_right: Rechts
+  lang_key_flip_zones: Zonen umdrehen

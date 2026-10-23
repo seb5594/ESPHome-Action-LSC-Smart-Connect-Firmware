@@ -1,0 +1,20 @@
+# Datapoint with the white tone, from cold to warm white (integer).
+#
+# Tuya counts from warm (0) to cold (1000, measured on the Skyscape light),
+# ESPHome the other way round, so the value is inverted by default. If warm and
+# cold are swapped on your device, set device_tuya_color_temperature_invert to
+# false.
+
+substitutions:
+  device_cold_white_temperature: 6500K
+  device_warm_white_temperature: 2700K
+  device_tuya_color_temperature_max: 1000
+  device_tuya_color_temperature_invert: true
+
+light:
+  - id: !extend main_light
+    color_temperature_datapoint: ${device_tuya_dp_color_temperature}
+    color_temperature_max_value: ${device_tuya_color_temperature_max}
+    color_temperature_invert: ${device_tuya_color_temperature_invert}
+    cold_white_color_temperature: ${device_cold_white_temperature}
+    warm_white_color_temperature: ${device_warm_white_temperature}

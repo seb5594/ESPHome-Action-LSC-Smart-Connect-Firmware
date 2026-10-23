@@ -1,0 +1,123 @@
+# What the device overview in README.md and docs/devices.md knows beyond the
+# device files: the WiFi module, since when a device is known, other numbers on
+# the label, a short note. And the devices nobody has written a device file
+# for yet.
+#
+# Written by hand, read by scripts/devices.py. After a change run
+#
+#   python scripts/devices.py docs
+#
+# Fields (all optional):
+#   module    WiFi module on the board, "on PCB" for a bare chip
+#   since     first time the device shows up in public research (a teardown,
+#             a template, a device page), YYYY or YYYY-MM. "~" marks an
+#             estimate from the forum thread number. Close to the release
+#             date at Action, the products sell for a few years.
+#   chip      when the board file doesn't tell the whole story (a second chip)
+#   aliases   other numbers on the box or the label (LSC model numbers 970xxx)
+#   note      shown in the overview
+
+devices:
+  "2578677": { module: CB2S, since: 2021-10, aliases: [970764] }
+  "2578685": { module: CB2S / WB2S, since: 2022-11 }
+  "3000272": { module: on PCB / WB2L, since: 2020-12, aliases: [970715, 970716] }
+  "3007213.2": { module: CB2S, since: ~2024 }
+  "3017060": { chip: BK7231N + ESP32, module: CBU, since: 2025, note: "LED strip around the TV, wall washer zones, no HDMI sync yet" }
+  "3200074": { since: 2023-04 }
+  "3200654.1": { module: on PCB, since: ~2024, note: "unfinished: ESPHome has no LED driver for the LN882H yet" }
+  "3200719": { module: CB2L, since: ~2023 }
+  "3202086": { since: 2024-08, note: first version }
+  "3202086.2": { since: 2025-11, note: second version }
+  "3202086.3": { module: CBU, since: 2025-11, note: "third version, see [docs/devices/3202086.3](docs/devices/3202086.3/README.md)" }
+  "3202087": { module: CB2S, since: 2023-12 }
+  "3202087.1": { module: T1-2S-NL, since: 2025-12 }
+  "3202087.2": { module: T1-2S-NL, since: 2026-06 }
+  "3202088": { module: WB2S, since: ~2024 }
+  "3202887": { module: CB3S, since: 2024-12, note: "3 sockets + USB, one relay each" }
+  "3202888": { module: CB3S, since: ~2024, note: "3 sockets + USB, one relay each" }
+  "3203632.1": { since: 2025-09 }
+  "3204432": { module: on PCB, since: ~2024, note: newer version of the mood light }
+  "3206306": { module: on PCB, since: 2024-12 }
+  "3206528": { since: 2024-12 }
+  "3207958": { module: on PCB, since: ~2025 }
+  "3211131": { since: 2025-01 }
+  "3216802": { module: CBU, since: 2025-08 }
+  "3218147": { module: CBU, since: ~2025 }
+  "3218223": { note: LED pin not confirmed }
+  "3219270": { note: same strip as 3218153 }
+  "3224757": { since: 2026-05, note: "8 scenes of the app + 5 guessed ones, scene explorer" }
+  "3225769": { module: T1-U-HL, since: ~2026, note: "zones of the HDMI Sync Box" }
+  "970719.1": { module: WBLC9, since: ~2024 }
+  "3004154": { module: CB3S, since: 2021-11, aliases: [970743] }
+  "3000342": { module: on PCB, since: ~2022, aliases: [970752] }
+  "970762": { module: WB2S }
+
+# Known devices without a device file. `chip` decides what is possible:
+# Beken (BK72xx), Realtek (RTL87xx) and ESP chips run ESPHome, LN882H only
+# partly, the ECR6600 not at all. Many of the old ESP8266 devices were sold
+# with Tuya modules that have to be swapped or reflashed over serial first.
+undocumented:
+  - { id: 3225778, kind: light, name: RGBIC + CCTIC LED Strip 10 m (24 W), chip: LN882H, module: on PCB, since: ~2026,
+      source: "https://www.elektroda.com/rtvforum/topic4185089.html" }
+  - { id: 3208076.1, kind: light, name: GU10 LED Bulbs (3 pack), chip: BK7231N, module: CBLC5, since: ~2025,
+      source: "https://www.elektroda.com/rtvforum/topic4163315.html" }
+  - { id: 3208075, kind: light, name: E27 LED Bulbs multicolour (3 pack), chip: unknown,
+      source: "https://www.action.com/de-de/p/3208075/lsc-smart-connect-smarte-led-leuchtmittel/" }
+  - { id: 3218382, kind: light, name: E27 LED Bulb warm white, chip: unknown,
+      source: "https://www.action.com/de-de/p/3218382/lsc-smart-connect-led-leuchtmittel/" }
+  - { id: 2578539.1, kind: light, name: LED Bulb A60 E27 RGB, chip: BK7231N, module: CBLC5, since: ~2025,
+      source: "https://www.elektroda.com/rtvforum/topic4166280.html" }
+  - { id: 2578539, kind: light, name: LED Bulb E27 RGB + CCT 806 lm, chip: BK7231T / BK7231N, module: WB3L / CB2L / on PCB, since: 2022-02,
+      source: "https://devices.esphome.io/devices/LSC-Light-White-and-Color-Ambiance-2578539/" }
+  - { id: 3007213, kind: light, name: Ceiling Light RGB + CCT (first version), chip: BK7231N, module: CB2S, since: 2022,
+      source: "https://www.elektroda.com/rtvforum/topic3909154.html" }
+  - { id: 3008407, kind: light, name: Digital LED Strip RGB + CCT 2x 5 m, chip: BK7231N, module: on PCB, since: ~2024,
+      source: "https://www.elektroda.com/rtvforum/topic4090568.html" }
+  - { id: 3004919, kind: light, name: GU10 LED Spot RGB, chip: BK7231T, aliases: [970706],
+      source: "https://www.elektroda.com/rtvforum/viewtopic.php?p=20372474#20372474" }
+  - { id: "-", kind: light, name: GU10 LED Spot RGB + CCT, chip: BK7231T, module: on PCB, since: ~2022,
+      source: "https://www.elektroda.com/rtvforum/topic3937272.html" }
+  - { id: "-", kind: light, name: Ceiling Lamp RGB + CCT, chip: BK7231T, module: WBLC5, since: ~2023,
+      source: "https://www.elektroda.com/rtvforum/topic3976436.html" }
+  - { id: "-", kind: light, name: LED Bulb E27 RGB + CCT 806 lm, chip: BK7231T, module: on PCB, since: ~2022,
+      source: "https://www.elektroda.com/rtvforum/topic3926917.html" }
+  - { id: "-", kind: light, name: Filament LED Bulb extra warm white 350 lm, chip: BK7231T, module: WBLC5, since: ~2022,
+      source: "https://www.elektroda.com/rtvforum/topic3941004.html" }
+  - { id: "-", kind: light, name: Outdoor Spotlights (3 pack), chip: BK7231N, module: CB2L, since: ~2022,
+      source: "https://www.elektroda.com/rtvforum/topic3941003.html" }
+  - { id: "-", kind: light, name: Outdoor Spotlight, chip: BK7231T, module: WB2S, since: ~2022,
+      source: "https://www.elektroda.com/rtvforum/topic3940938.html" }
+  - { id: "-", kind: light, name: Christmas Lights 200 LEDs multicolour, chip: BK7231N, module: on PCB, since: ~2022,
+      source: "https://www.elektroda.com/rtvforum/topic3933313.html" }
+  - { id: 3006824, kind: light, name: Christmas Lights multicolour, chip: ESP8266, module: TYWE2S, since: 2021-12,
+      source: "https://templates.blakadder.com/lsc_smart_connect_3006824.html" }
+  - { id: 3003366, kind: light, name: LED Flood Light with motion sensor, chip: BK7231T, module: WB3S, since: 2022-01,
+      source: "https://templates.blakadder.com/lsc_smart_connect_3003366.html" }
+  - { id: 3005447, kind: light, name: Outdoor Wall Light up / down, chip: ESP8266, since: 2022-08,
+      source: "https://templates.blakadder.com/lsc_smart_connect_3005447.html" }
+  - { id: 3000842, kind: light, name: Ceiling Light White Ambiance 20 W, chip: ESP8266, since: 2020-07, aliases: [970789],
+      source: "https://templates.blakadder.com/lsc_smart_connect_ceiling_light.html" }
+  - { id: 3000273, kind: light, name: LED Bulb A55 CCT 1400 lm, chip: ESP8266, since: 2020-10,
+      source: "https://templates.blakadder.com/lsc_smart_connect_3000273.html" }
+  - { id: "-", kind: light, name: Filament Bulbs A60, C35, G125, ST64, chip: ESP8266, since: 2019-09,
+      source: "https://templates.blakadder.com/lsc_smart_connect_filament-ST64.html" }
+  - { id: 970720, kind: light, name: LED Bulb C45 E14 RGBW, chip: ESP8266, since: 2019-12,
+      source: "https://templates.blakadder.com/lsc_smart_connect_C45.html" }
+  - { id: 970702, kind: light, name: LED Spot MR16 RGBW, chip: ESP8266, since: 2019-10,
+      source: "https://templates.blakadder.com/lsc_smart_connect_MR16.html" }
+  - { id: "-", kind: light, name: LED Strip RGBW (first generation), chip: ESP8266, since: 2019-09,
+      source: "https://devices.esphome.io/devices/LSC-RGBW-LED-Strip/" }
+  - { id: 3004197, kind: socket, name: Outdoor Plug with two sockets, chip: ESP8266, module: TYWE2S, since: 2022-08,
+      source: "https://templates.blakadder.com/lsc_smart_connect_3004197.html" }
+  - { id: 3004200, kind: socket, name: Outdoor Plug with two sockets (newer), chip: unknown, since: 2023-04,
+      source: "https://templates.blakadder.com/lsc_smart_connect_3004200.html" }
+  - { id: "-", kind: socket, name: Smart Plug (first generation), chip: ESP8266, since: 2021-07,
+      source: "https://devices.esphome.io/devices/LSC-Smart-Connect-Switch/" }
+  - { id: 3207304, kind: other, name: Wall Dimmer, chip: ECR6600, module: AXY2S, since: ~2024,
+      note: "chip not supported by ESPHome",
+      source: "https://www.elektroda.com/rtvforum/topic4097544.html" }
+  - { id: 3006033, kind: other, name: Dimmer Switch, chip: BK7231T, module: WB3S, since: ~2022, aliases: [970806],
+      source: "https://www.elektroda.com/rtvforum/topic3926915.html" }
+  - { id: "0742978017955", kind: other, name: Infrared Panel Heater 500 W, chip: RTL8720CF, module: WBR3, since: 2023-11,
+      note: "EAN, Tuya MCU inside",
+      source: "https://templates.blakadder.com/lsc_smart_connect_0742978017955.html" }

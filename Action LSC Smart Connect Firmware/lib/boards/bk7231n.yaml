@@ -1,0 +1,24 @@
+# Beken BK7231N (Tuya CB2S, CB3S, CBU, WB3S, T1-2S, ...)
+#
+# Good to know:
+#   - P0/P1 are UART2, used for the serial log while `debug: true` (not on
+#     the HDMI Sync Box: P0 carries its LED data, the log moves to UART1).
+#   - P10/P11 are UART1, used for flashing and by Tuya MCU devices.
+#   - P23 is the only ADC pin.
+#   - Addressable LED strips (beken_spi_led_strip) only work on P16, other
+#     pins need a UART and an inverter (lib/light/addressable/drivers/uart.yaml).
+
+packages:
+  libretiny: !include libretiny.yaml
+
+substitutions:
+  board_chip: bk7231n
+
+  # UART1, where a Tuya MCU is connected (lib/features/tuya_mcu/hub.yaml).
+  board_pin_mcu_tx: P11
+  board_pin_mcu_rx: P10
+
+bk72xx:
+  board: generic-${board_chip}-qfn32-tuya
+  framework:
+    version: ${board_framework_version}

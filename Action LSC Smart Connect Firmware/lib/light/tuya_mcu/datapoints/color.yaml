@@ -1,0 +1,20 @@
+# Datapoint with the colour (string).
+#
+# HSV is what the Tuya standard uses: 12 hex digits, hue (0..360), saturation
+# and value (both 0..1000), 4 digits each, in lower case like the Tuya app
+# sends them (e.g. 00f003e803e8). Some devices want RGB instead (6 hex digits)
+# or both in one string (RGBHSV).
+
+substitutions:
+  device_tuya_color_type: HSV
+  device_tuya_color_lowercase: true
+
+  # Either the colour or the white LEDs are on, never both (like the Tuya app).
+  device_tuya_color_interlock: true
+
+light:
+  - id: !extend main_light
+    color_datapoint: ${device_tuya_dp_color}
+    color_type: ${device_tuya_color_type}
+    color_type_lowercase: ${device_tuya_color_lowercase}
+    color_interlock: ${device_tuya_color_interlock}

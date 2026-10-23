@@ -1,0 +1,24 @@
+# LSC Smart Connect Power Strip, 3 sockets + 2 USB ports (Action 3211131 [01/25])
+# BK7231N, BL0937 energy monitoring.
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  socket: !include ../../lib/socket/power_socket.yaml
+
+substitutions:
+  device_product_name: Power Strip (3x Sockets / 2x USB)
+  device_product_id: 3211131 [01/25]
+  device_firmware_build: 2
+  device_researched_by: seb5594
+
+  device_pin_socket_relays: [P07, P06, P24]
+  device_pin_socket_leds: [P26, P08, P23]
+  device_pin_button: P15
+  device_pin_status_led: P16
+  device_status_led_inverted: false
+
+  device_pin_bl0937_sel: P17
+  device_pin_bl0937_cf: P14
+  device_pin_bl0937_cf1: P09
+
+  # Calibration of the 16 A strip

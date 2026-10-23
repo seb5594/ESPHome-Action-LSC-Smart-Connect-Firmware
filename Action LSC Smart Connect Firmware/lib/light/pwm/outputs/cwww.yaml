@@ -1,0 +1,18 @@
+# PWM outputs for the cold white and the warm white channel.
+
+output:
+  - platform: libretiny_pwm
+    id: output_cold_white
+    pin: ${device_pin_cold_white}
+    frequency: ${device_pwm_frequency}
+    min_power: ${device_pwm_min_power}
+    max_power: ${device_pwm_max_power}
+    zero_means_zero: true
+
+  - platform: libretiny_pwm
+    id: output_warm_white
+    pin: ${device_pin_warm_white}
+    frequency: ${device_pwm_frequency}
+    min_power: ${device_pwm_min_power}
+    max_power: ${device_pwm_max_power}
+    zero_means_zero: true

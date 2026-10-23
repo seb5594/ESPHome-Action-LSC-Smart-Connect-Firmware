@@ -1,0 +1,34 @@
+# Sync frames on a PWM light: the first colour of a frame drives the outputs
+# named in light_sync_outputs, e.g. "red green blue cold_white warm_white".
+#
+# The white outputs take the white of the colour (WLED DRGBW), a light
+# without colour LEDs the brightest of red, green and blue instead.
+
+substitutions:
+  # A PWM light is one pixel.
+  light_sync_pixel_count: "1"
+
+script:
+  # One frame: colours as 0xWWRRGGBB, the first one for pixel `first`.
+  - id: light_sync_show
+    parameters:
+      first: int
+      colors: int[]
+    then:
+      - lambda: |-
+          if (first != 0 || colors.empty())
+            return;
+          const uint32_t color = colors[0];
+          const float red = ((color >> 16) & 0xFF) / 255.0f;
+          const float green = ((color >> 8) & 0xFF) / 255.0f;
+          const float blue = (color & 0xFF) / 255.0f;
+          const float white = ${ '(color >> 24) / 255.0f' if 'red' in light_sync_outputs else 'std::max({red, green, blue})' };
+
+          // Told apart by the first letter of their name: r(ed), g(reen),
+          // b(lue), c(old_white), w(arm_white).
+          output::FloatOutput *const outputs[] = {${ 'id(output_' ~ (light_sync_outputs.split() | join('), id(output_')) ~ ')' }};
+          const char kinds[] = "${ light_sync_outputs.split() | map('first') | join }";
+          for (size_t i = 0; i < sizeof(outputs) / sizeof(outputs[0]); i++) {
+            const char kind = kinds[i];
+            outputs[i]->set_level(kind == 'r' ? red : kind == 'g' ? green : kind == 'b' ? blue : white);
+          }

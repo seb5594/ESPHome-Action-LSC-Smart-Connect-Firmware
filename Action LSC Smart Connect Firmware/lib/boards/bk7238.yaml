@@ -1,0 +1,26 @@
+# Beken BK7238 (Tuya CBU, ...)
+#
+# libretiny reference: https://docs.libretiny.eu/boards/generic-bk7238-tuya/#quick-flashing-guide
+#
+# Good to know:
+#   - UART1: P10/P11, used for flashing and by Tuya MCU devices.
+#   - UART2: P0/P1, used for the serial log while `debug: true`.
+#   - ADC pins: P1 (5), P10 (6), P20 (3), P24 (2), P26 (1) and P28 (4)
+#   - Addressable LED strips (beken_spi_led_strip) only work on P16.
+
+packages:
+  libretiny: !include libretiny.yaml
+
+substitutions:
+  board_chip: bk7238
+
+  # UART1, where a Tuya MCU is connected (lib/features/tuya_mcu/hub.yaml).
+  board_pin_mcu_tx: P11
+  board_pin_mcu_rx: P10
+
+bk72xx:
+  # Alternative board definition: generic-${board_chip}-tuya
+  board: generic-${board_chip}
+  family: ${board_chip | upper}
+  framework:
+    version: ${board_framework_version}

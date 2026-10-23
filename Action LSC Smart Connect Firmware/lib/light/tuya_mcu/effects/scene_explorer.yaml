@@ -1,0 +1,38 @@
+# Scene explorer: tries any raw scene value without building new firmware,
+# to find the scenes of an MCU that the app does not show.
+#
+#   "Scene Test Value"   the raw value, 0..65535 (0x0011 = 17)
+#   "Scene Test"         effect that sends that value, like scene.yaml does
+#                        with a fixed one
+#
+# A device definition includes it after its scene effects (the light
+# remembers its effect by position), the Skyscape light only when
+# `device_tuya_scene_explorer: true` is set in your device file. Found
+# something? Give it a name with scene.yaml and tell us its value.
+
+number:
+  - platform: template
+    id: light_scene_test_value
+    name: ${lang_key_scene_test_value}
+    icon: mdi:numeric
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: 65535
+    step: 1
+    initial_value: 2
+    mode: box
+
+light:
+  - id: !extend main_light
+    effects:
+      - automation:
+          name: ${lang_key_scene_test}
+          sequence:
+            - script.execute:
+                id: light_send_scene
+                value: !lambda return id(light_scene_test_value).state;
+            - script.wait: light_send_scene
+            - script.execute: light_effect_hold
+            - script.wait: light_effect_hold

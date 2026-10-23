@@ -1,0 +1,91 @@
+# Light type: light behind a Tuya MCU (co-processor)
+#
+# Unlike the other light types this one does not drive any LED itself: the
+# MCU on the board does that, ESPHome talks to it over a serial line and
+# exchanges datapoints (DPs). See lib/features/tuya_mcu/hub.yaml for the
+# connection.
+#
+# Every datapoint the device definition sets enables a part of this folder,
+# a datapoint set to NONE leaves it out:
+#
+#   device_tuya_dp_switch             on / off                      datapoints/switch.yaml
+#   device_tuya_dp_brightness         brightness                    datapoints/brightness.yaml
+#   device_tuya_dp_color_temperature  white tone, warm <-> cold     datapoints/color_temperature.yaml
+#   device_tuya_dp_color              colour (HSV or RGB string)    datapoints/color.yaml
+#   device_tuya_dp_scene              the MCU's scenes (raw)        datapoints/scene.yaml
+#   device_tuya_dp_work_mode          white / colour / scene / ...  work_modes.yaml
+#   device_tuya_dp_colour_channel  \  separate on/off for the       channel_switches.yaml
+#   device_tuya_dp_white_channel   /  colour and the white LEDs
+#
+# The defaults are the Tuya standard for lights. Most devices follow it, but
+# not all: check the numbers against the log of your device (hub.yaml tells
+# how).
+#
+# ESPHome owns the light. What the MCU reports for on/off, brightness, white
+# tone and colour is dropped: an MCU shows what it remembers after a power
+# cut or a restart of its own (an old colour, a dim white) and reports it,
+# which used to overwrite the state ESPHome had restored. Instead, ESPHome
+# sends the whole light to the MCU every time it shakes hands
+# (handshake.yaml). Nothing else changes these datapoints on its own: the
+# MCU's countdown would, which is why this type leaves it out, the auto-off
+# timer of ESPHome does the same job.
+#
+# Effects: the MCU has its own scenes and modes, a device definition offers
+# them as effects with effects/scene.yaml and effects/mode.yaml, and can add
+# effects/scene_explorer.yaml to try unknown scene values. ESPHome's own
+# effects and the UDP sync are left out on purpose: ESPHome would have to fade
+# the colours itself, and every step of that is a serial command.
+
+substitutions:
+  device_tuya_dp_switch: 20
+  device_tuya_dp_brightness: 22
+  device_tuya_dp_color_temperature: 23
+  device_tuya_dp_color: 24
+  device_tuya_dp_scene: NONE
+  device_tuya_dp_work_mode: NONE
+  device_tuya_dp_colour_channel: NONE
+  device_tuya_dp_white_channel: NONE
+
+  # Time the MCU needs after switching to scene mode before it takes a scene.
+  device_tuya_scene_settle_time: 350ms
+
+  # The MCU does the fading, so ESPHome must not step through transitions.
+  light_transition_length: 0s
+
+  # The MCU usually brings the light back on its own after a power cut. Starting
+  # it off first (like the other light types do) would make it flicker.
+  light_restore_mode: RESTORE_DEFAULT_ON
+
+  # A colour or white tone picked in Home Assistant ends a running scene, the
+  # work mode then follows the light (work_modes.yaml).
+  light_color_change_stops_effect: "1"
+
+packages:
+  hub: !include ../../features/tuya_mcu/hub.yaml
+  base: !include ../shared/base.yaml
+  handshake: !include handshake.yaml
+
+  switch: !include >-
+    ${ 'datapoints/switch.yaml' if device_tuya_dp_switch != 'NONE' else '../../features/none.yaml' }
+  brightness: !include >-
+    ${ 'datapoints/brightness.yaml' if device_tuya_dp_brightness != 'NONE' else '../../features/none.yaml' }
+  color_temperature: !include >-
+    ${ 'datapoints/color_temperature.yaml' if device_tuya_dp_color_temperature != 'NONE' else '../../features/none.yaml' }
+  color: !include >-
+    ${ 'datapoints/color.yaml' if device_tuya_dp_color != 'NONE' else '../../features/none.yaml' }
+  scene: !include >-
+    ${ 'datapoints/scene.yaml' if device_tuya_dp_scene != 'NONE' else '../../features/none.yaml' }
+  work_modes: !include >-
+    ${ 'work_modes.yaml' if device_tuya_dp_work_mode != 'NONE' else '../../features/none.yaml' }
+  channel_switches: !include >-
+    ${ 'channel_switches.yaml' if device_tuya_dp_colour_channel != 'NONE' else '../../features/none.yaml' }
+
+tuya:
+  # See "ESPHome owns the light" above.
+  ignore_mcu_update_on_datapoints: >-
+    ${ [device_tuya_dp_switch, device_tuya_dp_brightness, device_tuya_dp_color_temperature, device_tuya_dp_color]
+       | reject('equalto', 'NONE') | map('int') | list }
+
+light:
+  - platform: tuya
+    <<: !include ../shared/body.yaml

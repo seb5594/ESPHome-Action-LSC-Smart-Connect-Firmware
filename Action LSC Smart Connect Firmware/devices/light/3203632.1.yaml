@@ -1,0 +1,35 @@
+# LSC Smart Connect LED Strip 5 m, RGBIC + CCTIC (Action 3203632.1)
+# RGB and white ICs take turns on one data line, microphone, IR remote and
+# three buttons, BK7231N.
+#
+# 50 ICs: RGB at the even addresses, white at the odd ones, a white IC with
+# its warm LED on the red and its cold LED on the blue channel.
+#
+# Research: twoenter, https://devices.esphome.io/devices/LSC-ledstrip-rgbic-cctic/ (with a flashing guide),
+# and BasvanderHelm, https://github.com/BasvanderHelm/LSC-in-ESP-Home
+#
+# Which of the three buttons does what is not documented: P9 switches the
+# light here, P24 and P28 are free for your own automations.
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/addressable/led_strip.yaml
+
+substitutions:
+  device_product_name: LED Strip (5 m)
+  device_product_id: 3203632.1
+  device_researched_by: twoenter, BasvanderHelm
+  device_reference:     https://devices.esphome.io/devices/LSC-ledstrip-rgbic-cctic/
+
+  device_led_driver: rgb_cct
+  device_led_count: 50
+  device_led_channel_colors: BRG
+  device_led_cold_white_channel: blue
+  device_led_warm_white_channel: red
+
+  device_pin_power_supply: P8
+  device_pin_power_button: P9
+  device_pin_microphone: P23
+  device_pin_ir_receiver: P26

@@ -1,0 +1,7 @@
+# White LEDs on white ICs that take turns with the RGB ICs (../rgb_cct.yaml).
+
+light:
+  - id: !extend main_light
+    white_ics: ${device_led_white_ics}
+    cold_white_channel: ${device_led_cold_white_channel}
+    warm_white_channel: ${device_led_warm_white_channel}

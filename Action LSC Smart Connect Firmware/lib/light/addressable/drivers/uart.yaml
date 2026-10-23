@@ -1,0 +1,46 @@
+# LED driver: TX pin of a hardware UART, inverted on its way to the strip.
+# Uses the project's own component, see components/uart_led_strip/.
+#
+# For boards that put the data line on a UART pin and an inverter or NOR gate
+# in between, like the Eurodomest HDMI Sync Box (UART2 TX = P0, NOR gate with
+# P8). Every LED bit is one UART frame at 6.5 Mbaud, values from the original
+# firmware of that box.
+#
+# Required in the device definition:
+#   device_led_inhibit_pin   pin that holds the data line low while high
+
+substitutions:
+  device_led_uart_tx_pin: P0
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [uart_led_strip]
+
+uart:
+  - id: led_uart
+    tx_pin: ${device_led_uart_tx_pin}
+    baud_rate: 6500000
+    data_bits: 6
+    parity: NONE
+    stop_bits: 1
+
+# P0 is UART2, which is also where the BK7231N sends its serial log by
+# default. Every log line would end up as random colours on the strip, so the
+# logs of ESPHome and LibreTiny go to UART1 (P11, the flashing header) and
+# the chatty SDK stays quiet.
+logger:
+  hardware_uart: UART1
+
+bk72xx:
+  framework:
+    uart_port: 1
+    sdk_silent: all
+
+light:
+  - platform: uart_led_strip
+    uart_id: led_uart
+    num_leds: ${device_led_count}
+    channel_colors: ${device_led_channel_colors}
+    color_correct: ${ device_led_color_correct.split() }
+    inhibit_pin: ${device_led_inhibit_pin}
+    <<: !include ../../shared/body.yaml

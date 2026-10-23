@@ -1,0 +1,16 @@
+# Realtek RTL8710BN (Tuya WR2, WR3, ...)
+#
+# Good to know:
+#   - PA30 (TX2) / PA29 (RX2) are used for flashing and the serial log.
+#   - Pulling PA30 low during boot enters download mode.
+
+packages:
+  libretiny: !include libretiny.yaml
+
+substitutions:
+  board_chip: rtl8710bn
+
+rtl87xx:
+  board: generic-${board_chip}-2mb-788k
+  framework:
+    version: ${board_framework_version}

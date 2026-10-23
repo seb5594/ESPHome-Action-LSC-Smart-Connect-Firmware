@@ -1,0 +1,29 @@
+# LSC Smart Connect Ceiling Light v2 (Action 3007213.2)
+# RGB + CCT ceiling light, BK7231N, five PWM channels.
+# Pinout: https://openbekeniot.github.io/webapp/devices/Action_3007213_2.html
+#
+# Research: samurai1201 (pins of this revision),
+# https://www.elektroda.com/rtvforum/topic4036246.html
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/pwm/rgbww.yaml
+
+substitutions:
+  device_product_name: Ceiling Light
+  device_product_id: 3007213.2
+  device_firmware_build: 3
+  device_researched_by: samurai1201, seb5594
+  device_reference:     https://www.elektroda.com/rtvforum/topic4036246.html
+
+  device_pin_red: P06
+  device_pin_green: P07
+  device_pin_blue: P08
+  device_pin_cold_white: P24
+  device_pin_warm_white: P26
+
+  # Below 25 % the LEDs stay dark, above 94 % the supply sags and the light
+  # reboots. 4 kHz keeps the driver quiet (no coil whine).
+  device_pwm_min_power: "0.25"
+  device_pwm_max_power: "0.94"
+  device_pwm_frequency: 4000Hz

@@ -1,0 +1,6 @@
+# Intentionally empty.
+#
+# Optional parts that are not enabled include this file instead of their real
+# one (see lib/light/shared/optional_hardware.yaml for the idea), so an
+# `!include` always has something to point at.
+{}

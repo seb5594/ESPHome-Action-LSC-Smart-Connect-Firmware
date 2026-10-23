@@ -1,0 +1,10 @@
+# PWM output for a single white channel (RGBW lights).
+
+output:
+  - platform: libretiny_pwm
+    id: output_white
+    pin: ${device_pin_white}
+    frequency: ${device_pwm_frequency}
+    min_power: ${device_pwm_min_power}
+    max_power: ${device_pwm_max_power}
+    zero_means_zero: true

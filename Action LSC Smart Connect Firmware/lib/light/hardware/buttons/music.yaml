@@ -1,0 +1,9 @@
+binary_sensor:
+  - platform: gpio
+    id: music_button
+    pin:
+      number: ${device_pin_music_button}
+      mode: INPUT_PULLUP
+      inverted: true
+    on_press:
+      - switch.toggle: light_music_mode

@@ -1,0 +1,21 @@
+# An effect that hands the light over to one of the MCU's own work modes, e.g.
+# its music mode. Include it once per mode, after the light type:
+#
+#   effect_music: !include
+#     file: ../lib/light/tuya_mcu/effects/mode.yaml
+#     vars:
+#       effect_name: ${lang_key_tuya_mode_music}
+#       mode: ${lang_key_tuya_mode_music}
+#
+# `mode` is one of the names in device_tuya_work_modes (../work_modes.yaml).
+
+light:
+  - id: !extend main_light
+    effects:
+      - automation:
+          name: ${effect_name}
+          sequence:
+            - script.execute: light_before_effect_mode
+            - select.set: { id: light_work_mode, option: "${mode}" }
+            - script.execute: light_effect_hold
+            - script.wait: light_effect_hold

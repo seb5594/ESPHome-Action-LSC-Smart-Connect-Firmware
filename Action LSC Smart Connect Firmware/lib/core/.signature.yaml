@@ -1,0 +1,34 @@
+# Who made this firmware. Home Assistant shows it as the project of the
+# device ("<author>.<project>"), the log names it at every start.
+#
+# It is no substitution on purpose, a device file cannot swap it. Both copies
+# below are scrambled, so it is not just a word to search and replace either.
+# Keep the credit when you build on this project.
+
+esphome:
+  project:
+    name: >-
+      ${ '%c%c%c%c%c%c%c' | format(
+           (257217789686406584485 - 104729) // 7919 // 256 ** 6 % 256,
+           (257217789686406584485 - 104729) // 7919 // 256 ** 5 % 256,
+           (257217789686406584485 - 104729) // 7919 // 256 ** 4 % 256,
+           (257217789686406584485 - 104729) // 7919 // 256 ** 3 % 256,
+           (257217789686406584485 - 104729) // 7919 // 256 ** 2 % 256,
+           (257217789686406584485 - 104729) // 7919 // 256 % 256,
+           (257217789686406584485 - 104729) // 7919 % 256) }.${firmware_project}
+    version: ${firmware_version}
+
+  on_boot:
+    - priority: 800
+      then:
+        - lambda: |-
+            static const uint8_t SCRAMBLED[] = {0x29, 0x59, 0xC7, 0x3A, 0xA3, 0x50, 0xF7};
+            static const uint8_t KEY[] = {0x5A, 0x3C, 0xA5, 0x0F, 0x96, 0x69, 0xC3};
+            char author[sizeof(SCRAMBLED) + 1] = {};
+            for (size_t i = 0; i < sizeof(SCRAMBLED); i++)
+              author[i] = SCRAMBLED[i] ^ KEY[i];
+
+            ESP_LOGI("firmware", "${firmware_project} v${firmware_version} by %s", author);
+            const std::string project = ESPHOME_PROJECT_NAME;
+            if (project.compare(0, sizeof(SCRAMBLED), author) != 0 || project[sizeof(SCRAMBLED)] != '.')
+              ESP_LOGW("firmware", "Built on %s's firmware under the name %s", author, project.c_str());

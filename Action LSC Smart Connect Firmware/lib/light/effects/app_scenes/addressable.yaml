@@ -1,0 +1,271 @@
+# Re-creations of the scenes the LSC / Tuya app offers for its LED strips.
+# Names are kept as they appear in the app.
+
+light:
+  - id: !extend main_light
+    effects:
+      # --- blue and aqua -------------------------------------------------------
+      - addressable_lambda:
+          name: Iceland blue
+          update_interval: 30ms
+          lambda: |-
+            // Soft waves of light cyan, ice blue and cool white
+            static float phase = 0.0f;
+            phase += 0.02f;
+            for (int i = 0; i < it.size(); i++) {
+              const float wave = sinf(phase + i * 0.25f);
+              it[i] = Color(30 * (1.0f + wave), 150 + 50 * wave, 255);
+            }
+
+      - addressable_lambda:
+          name: Glacier express
+          update_interval: 20ms
+          lambda: |-
+            // Deep blue sea with bright, icy flashes passing by
+            static float phase = 0.0f;
+            phase += 0.05f;
+            for (int i = 0; i < it.size(); i++) {
+              const float wave = sinf(phase - i * 0.15f);
+              if (wave > 0.85f)
+                it[i] = Color(220, 240, 255);
+              else
+                it[i] = Color(0, 20, 100 + wave * 50);
+            }
+
+      - addressable_lambda:
+          name: Sea of clouds
+          update_interval: 40ms
+          lambda: |-
+            // Slowly drifting pastel blue and white
+            static float phase = 0.0f;
+            phase += 0.01f;
+            for (int i = 0; i < it.size(); i++) {
+              const float noise = sinf(phase + i * 0.1f) * cosf(phase * 0.7f - i * 0.15f);
+              it[i] = Color(140 + 50 * noise, 180 + 40 * noise, 255);
+            }
+
+      - addressable_lambda:
+          name: Fireworks at sea
+          update_interval: 33ms
+          lambda: |-
+            // Dark sea with random white / cyan sparks
+            const int size = it.size();
+            for (int i = 0; i < size; i++)
+              it[i] = Color(0, 10, 60);
+            if (random_float() < 0.08f) {
+              const int spark = random_uint32() % size;
+              it[spark] = Color(255, 255, 255);
+              if (spark > 0) it[spark - 1] = Color(0, 200, 255);
+              if (spark < size - 1) it[spark + 1] = Color(0, 200, 255);
+            }
+
+      - addressable_lambda:
+          name: Dream sea
+          update_interval: 25ms
+          lambda: |-
+            // Deep blue, aqua and a touch of violet
+            static float phase = 0.0f;
+            phase += 0.015f;
+            for (int i = 0; i < it.size(); i++) {
+              const float wave = sinf(phase + i * 0.2f);
+              it[i] = Color(40 + 40 * wave, 100 + 80 * wave, 200 + 55 * sinf(phase * 1.5f));
+            }
+
+      - addressable_lambda:
+          name: Dream of the sea
+          update_interval: 35ms
+          lambda: |-
+            static float phase = 0.0f;
+            phase += 0.015f;
+            for (int i = 0; i < it.size(); i++) {
+              const float wave = sinf(phase - i * 0.08f);
+              it[i] = Color(0, 60 + 40 * wave, 130 + 60 * wave);
+            }
+
+      - addressable_lambda:
+          name: Spring fishing
+          update_interval: 40ms
+          lambda: |-
+            static float phase = 0.0f;
+            phase += 0.02f;
+            for (int i = 0; i < it.size(); i++) {
+              const float wave = sinf(phase + i * 0.3f);
+              it[i] = Color(0, 180 + 50 * wave, 150 + 40 * wave);
+            }
+
+      - addressable_lambda:
+          name: Neon world
+          update_interval: 20ms
+          lambda: |-
+            // Fast changes between electric cyan and neon pink
+            static float phase = 0.0f;
+            phase += 0.04f;
+            for (int i = 0; i < it.size(); i++)
+              it[i] = sinf(phase + i * 0.3f) > 0.0f ? Color(0, 255, 255) : Color(255, 0, 128);
+
+      - addressable_lambda:
+          name: Planet journey
+          update_interval: 30ms
+          lambda: |-
+            // A small group of planets bouncing through dark space
+            static int position = 0;
+            static int direction = 1;
+            const int size = it.size();
+            for (int i = 0; i < size; i++)
+              it[i] = Color(5, 5, 30);
+            if (position >= size)
+              position = size - 1;
+            it[position] = Color(255, 100, 255);
+            if (position > 0) it[position - 1] = Color(0, 150, 255);
+            if (position < size - 1) it[position + 1] = Color(0, 150, 255);
+            position += direction;
+            if (position <= 0 || position >= size - 1) {
+              position = std::max(0, std::min(position, size - 1));
+              direction = -direction;
+            }
+
+      # --- nature and mood -------------------------------------------------------
+      - addressable_lambda:
+          name: Forest day
+          update_interval: 50ms
+          lambda: |-
+            // Fresh greens and yellows like sun through leaves
+            static float phase = 0.0f;
+            phase += 0.02f;
+            for (int i = 0; i < it.size(); i++) {
+              const float wave = sinf(phase + i * 0.4f);
+              it[i] = Color(80 + 60 * wave, 180 + 75 * wave, 20);
+            }
+
+      - addressable_lambda:
+          name: Hut in the snow
+          update_interval: 40ms
+          lambda: |-
+            // Wintry blue with a few glowing fire places
+            static float phase = 0.0f;
+            phase += 0.03f;
+            for (int i = 0; i < it.size(); i++) {
+              if (i % 7 == 0)
+                it[i] = Color(240, 110 + sinf(phase * 4 + i) * 15, 25);
+              else
+                it[i] = Color(20, 40, 80);
+            }
+
+      - addressable_lambda:
+          name: Firefly night
+          update_interval: 30ms
+          lambda: |-
+            static float phase = 0.0f;
+            phase += 0.02f;
+            for (int i = 0; i < it.size(); i++) {
+              const float flash = sinf(phase + i * 0.6f) * cosf(phase * 0.4f + i * 0.3f);
+              it[i] = flash > 0.65f ? Color(140, 240, 10) : Color(2, 12, 4);
+            }
+
+      - addressable_lambda:
+          name: City lights
+          update_interval: 50ms
+          lambda: |-
+            // Colourful, slowly changing lights of a skyline
+            for (int i = 0; i < it.size(); i++) {
+              if (random_float() < 0.15f)
+                it[i] = Color(random_uint32() % 180, random_uint32() % 180, random_uint32() % 255);
+            }
+
+      - addressable_lambda:
+          name: Wind chime
+          update_interval: 35ms
+          lambda: |-
+            // Single soft pulses, as if moved by the wind
+            for (int i = 0; i < it.size(); i++) {
+              const Color current = it[i].get();
+              it[i] = Color(current.r * 0.85f, current.g * 0.9f, current.b * 0.92f);
+            }
+            if (random_float() < 0.05f)
+              it[random_uint32() % it.size()] = Color(150, 240, 255);
+
+      - addressable_lambda:
+          name: Meditation
+          update_interval: 50ms
+          lambda: |-
+            // Very slow breathing in a warm, dimmed gold
+            static float phase = 0.0f;
+            phase += 0.01f;
+            const float level = (sinf(phase) + 1.0f) / 2.0f;
+            for (int i = 0; i < it.size(); i++)
+              it[i] = Color(120 * level, 60 * level, 10 * level);
+
+      # --- seasons and parties ---------------------------------------------------
+      - addressable_lambda:
+          name: Early spring
+          update_interval: 40ms
+          lambda: |-
+            static float phase = 0.0f;
+            phase += 0.02f;
+            for (int i = 0; i < it.size(); i++) {
+              const float wave = sinf(phase + i * 0.2f);
+              it[i] = Color(130 + 40 * wave, 200 + 45 * wave, 110 + 30 * wave);
+            }
+
+      - addressable_lambda:
+          name: Christmas
+          update_interval: 30ms
+          lambda: |-
+            static float phase = 0.0f;
+            phase += 0.03f;
+            for (int i = 0; i < it.size(); i++)
+              it[i] = sinf(phase + i * 0.5f) > 0.0f ? Color(220, 0, 0) : Color(0, 180, 20);
+
+      - addressable_lambda:
+          name: Halloween
+          update_interval: 35ms
+          lambda: |-
+            static float phase = 0.0f;
+            phase += 0.04f;
+            for (int i = 0; i < it.size(); i++) {
+              const float wave = sinf(phase + i * 0.4f);
+              if (wave > 0.2f)
+                it[i] = Color(240, 80, 0);
+              else if (wave < -0.2f)
+                it[i] = Color(110, 0, 180);
+              else
+                it[i] = Color(10, 10, 10);
+            }
+
+      - addressable_lambda:
+          name: Valentines Day
+          update_interval: 40ms
+          lambda: |-
+            static float phase = 0.0f;
+            phase += 0.02f;
+            for (int i = 0; i < it.size(); i++) {
+              const float wave = sinf(phase + i * 0.25f);
+              it[i] = Color(255, 40 + 40 * wave, 100 + 50 * wave);
+            }
+
+      - addressable_lambda:
+          name: Party / Game
+          update_interval: 15ms
+          lambda: |-
+            // Whole strip runs through the colour wheel
+            static float hue = 0.0f;
+            hue += 0.05f;
+            if (hue > 1.0f) hue = 0.0f;
+            float red, green, blue;
+            hsv_to_rgb(hue * 360, 1.0f, 1.0f, red, green, blue);
+            const Color color(red * 255, green * 255, blue * 255);
+            for (int i = 0; i < it.size(); i++)
+              it[i] = color;
+
+      - addressable_lambda:
+          name: Party Strobe Mix
+          update_interval: 15ms
+          lambda: |-
+            static float hue = 0.0f;
+            hue += 0.04f;
+            if (hue > 1.0f) hue = 0.0f;
+            float red, green, blue;
+            hsv_to_rgb(hue * 360, 1.0f, 1.0f, red, green, blue);
+            const Color color(red * 255, green * 255, blue * 255);
+            for (int i = 0; i < it.size(); i++)
+              it[i] = color;

@@ -1,0 +1,36 @@
+# Light type: RGB + one white on four PWM channels (RGBW)
+#
+# Device definitions set device_pin_red, device_pin_green, device_pin_blue
+# and device_pin_white. PWM limits: see settings.yaml, optional hardware:
+# see ../shared/optional_hardware.yaml.
+
+substitutions:
+  # Sync (../sync/receiver.yaml): a stream drives these outputs.
+  light_sync_outputs: red green blue white
+
+packages:
+  base: !include ../shared/base.yaml
+  sync: !include ../sync/receiver.yaml
+  outputs_rgb: !include outputs/rgb.yaml
+  outputs_white: !include outputs/white.yaml
+  outputs_settings: !include settings.yaml
+
+  # Effects extend the light below, their order is the order in Home Assistant.
+  hardware: !include ../shared/optional_hardware.yaml
+  effects_app_scenes_color: !include ../effects/app_scenes/color.yaml
+  effects_native: !include ../effects/native/generic.yaml
+  effects_ambient: !include ../effects/ambient.yaml
+
+light:
+  - platform: rgbw
+    red: output_red
+    green: output_green
+    blue: output_blue
+    white: output_white
+
+    # Either the RGB or the white LEDs are on, never both (like the Tuya app).
+    color_interlock: true
+
+    # Smoother dimming at the low end.
+    gamma_correct: 2.8
+    <<: !include ../shared/body.yaml

@@ -1,0 +1,5 @@
+# Datapoint that switches the light on and off (bool).
+
+light:
+  - id: !extend main_light
+    switch_datapoint: ${device_tuya_dp_switch}

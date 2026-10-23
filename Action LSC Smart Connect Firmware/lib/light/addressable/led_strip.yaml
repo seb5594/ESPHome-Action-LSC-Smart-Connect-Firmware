@@ -1,0 +1,45 @@
+# Light type: addressable LED strip (WS2811 / WS2812 / SM16703 / SK6812).
+#
+# Device definitions set at least `device_led_count` and, if needed,
+# `device_led_channel_colors`. Buttons, IR, microphone and power supply: see
+# ../shared/optional_hardware.yaml.
+#
+# The driver decides how the colours get onto the data line:
+#   beken_spi   SPI peripheral of the BK72xx chips, data on P16 (default)
+#   rgb_cct     the same for strips with cold and warm white LEDs, one light
+#               with a colour and a white mode, e.g. the XXL LED Strips
+#               (drivers/rgb_cct.yaml)
+#   uart        TX pin of a hardware UART behind an inverter, e.g. the HDMI
+#               Sync Box (drivers/uart.yaml)
+
+substitutions:
+  device_led_driver: beken_spi
+  device_led_count: 1
+
+  # Order of the colour channels on the wire, e.g. GRB, RGB, BRG, RGBW
+  device_led_channel_colors: GRB
+
+  # Maximum per channel (red green blue [white]). Separated by spaces, not a
+  # YAML list: lists are joined across packages, a device could not replace it.
+  device_led_color_correct: 100% 75% 75%
+
+  # NONE, or the default of a "LED Power Limit" select in percent (100, 75,
+  # 50 or 25) for devices that get too warm at full brightness.
+  device_led_power_limit: NONE
+
+  light_default_effect: Iceland blue
+  light_color_change_stops_effect: "1"
+
+packages:
+  # Defines the light `main_light` itself.
+  driver: !include drivers/${device_led_driver}.yaml
+
+  base: !include ../shared/base.yaml
+  sync: !include ../sync/receiver.yaml
+  power_limit: !include >-
+    ${ 'power_limit.yaml' if device_led_power_limit != 'NONE' else '../../features/none.yaml' }
+
+  # Effects extend the light, their order is the order in Home Assistant.
+  effects_app_scenes: !include ../effects/app_scenes/addressable.yaml
+  effects_native: !include ../effects/native/addressable.yaml
+  hardware: !include ../shared/optional_hardware.yaml

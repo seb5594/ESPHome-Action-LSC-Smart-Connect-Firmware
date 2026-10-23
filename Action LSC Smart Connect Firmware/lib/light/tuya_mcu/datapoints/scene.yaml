@@ -1,0 +1,32 @@
+# Datapoint with the scene (raw, 2 bytes), e.g. 64 on the Skyscape light.
+#
+# The scene effects (../effects/scene.yaml, ../effects/scene_explorer.yaml)
+# send their value with light_send_scene: work mode "scene" first, then the
+# value as the Tuya app writes it. ESPHome has no YAML action for raw
+# datapoints, hence the lambda.
+
+script:
+  - id: light_send_scene
+    mode: restart
+    parameters:
+      value: int
+    then:
+      - script.execute: light_before_effect_mode
+      - if:
+          condition:
+            not:
+              select.is: { id: light_work_mode, options: ["${lang_key_tuya_mode_scene}"] }
+          then:
+            - select.set: { id: light_work_mode, option: "${lang_key_tuya_mode_scene}" }
+      - wait_until:
+          condition:
+            select.is: { id: light_work_mode, options: ["${lang_key_tuya_mode_scene}"] }
+          timeout: 3s
+
+      # The MCU ignores a scene that arrives right after the mode change.
+      - delay: ${device_tuya_scene_settle_time}
+
+      # Sent even when the MCU reports the same scene: it may show something
+      # else after a mode change.
+      - lambda: |-
+          id(tuya_mcu)->force_set_raw_datapoint_value(${device_tuya_dp_scene}, {uint8_t(value >> 8), uint8_t(value & 0xFF)});

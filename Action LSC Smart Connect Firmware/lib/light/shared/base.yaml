@@ -1,0 +1,63 @@
+# Logic shared by all light types. Every light type defines exactly one light
+# with the id `main_light`; everything in here works with that id.
+#
+#   - resume the last used effect when the light is turned on again
+#   - auto-off timer
+#   - power-on behaviour after a power cut (lib/features/power_on)
+#
+# Sync (../sync/receiver.yaml) is not part of this file, the light types that
+# can use it include it themselves.
+
+packages:
+  auto_off_timer: !include
+    file: ../../features/auto_off_timer.yaml
+    vars:
+      timer_id: light
+      timer_index: 0
+      timer_action:
+        light.turn_off: main_light
+
+  # "Last state" by default. On the very first start the light counts as on,
+  # so it lights up like a normal lamp when it is switched on at the wall.
+  # People who use a wall switch all the time pick "On".
+  power_on_behaviour: !include ../../features/power_on/behaviour.yaml
+  power_on: !include
+    file: ../../features/power_on/target.yaml
+    vars:
+      target: main_light
+      target_domain: light
+      first_start_on: true
+
+substitutions:
+  # The light keeps its colour and brightness over a power cut but starts off,
+  # the power-on behaviour switches it on when needed. Starting off avoids a
+  # flash when the behaviour is "Off".
+  light_restore_mode: RESTORE_AND_OFF
+  light_transition_length: 250ms
+
+  # Effect used the very first time the light is turned on (empty = none).
+  light_default_effect: ""
+
+  # "1": changing the colour or the white tone while an effect runs stops the
+  # effect. Makes sense for addressable strips and Tuya MCU lights, the PWM
+  # scenes change the colour themselves.
+  light_color_change_stops_effect: "0"
+
+globals:
+  # Index of the last effect (0 = none). An index instead of the name keeps it
+  # independent of the firmware language. UINT32_MAX = never set.
+  - id: light_last_effect_index
+    type: uint32_t
+    restore_value: true
+    initial_value: UINT32_MAX
+
+switch:
+  # On while a sync stream (../sync/receiver.yaml) feeds the LEDs. The effect
+  # memory in body.yaml leaves the light alone during that time. It is a
+  # switch only because that is what YAML can ask with `switch.is_on`, nobody
+  # outside the firmware sees it.
+  - platform: template
+    id: light_streaming
+    internal: true
+    optimistic: true
+    restore_mode: ALWAYS_OFF

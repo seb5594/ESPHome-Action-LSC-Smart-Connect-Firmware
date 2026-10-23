@@ -1,0 +1,34 @@
+# Power-on behaviour: what the lights and sockets of a device do when power
+# comes back after an outage. One select for the whole device:
+#
+#   Off          everything stays off
+#   On           everything comes on
+#   Last state   everything comes back the way it was (default)
+#
+# Each light or socket joins in with target.yaml, which adds its own
+# step to the power_on_restore script below.
+
+select:
+  - platform: template
+    id: power_on_behaviour
+    name: ${lang_key_power_on_behaviour}
+    icon: mdi:power-settings
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options:
+      - ${lang_key_off}
+      - ${lang_key_on}
+      - ${lang_key_last_state}
+    initial_option: ${lang_key_last_state}
+
+script:
+  # Starts empty, every target.yaml adds a step.
+  - id: power_on_restore
+    then: []
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - script.execute: power_on_restore

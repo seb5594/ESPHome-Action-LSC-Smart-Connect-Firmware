@@ -1,0 +1,170 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, to notice when a new ESPHome release breaks something.
+    - cron: "17 4 * * 1"
+
+env:
+  FIRMWARE: Action LSC Smart Connect Firmware
+
+jobs:
+  tests:
+    name: scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Run the tests
+        run: python -m unittest discover -s tests -v
+
+      # README.md and docs/devices.md are generated from the device files.
+      - name: Device overview up to date
+        run: python scripts/devices.py docs --check
+
+      # install.sh runs in the busybox shell of the Home Assistant Terminal app.
+      - name: Check install.sh
+        run: shellcheck --shell=sh install.sh
+
+  devices:
+    # Every file in devices/ is a device, unfinished ones included: they are
+    # the users of some parts (Tuya MCU hub, LN882H board). New devices need no
+    # change here.
+    name: list the devices
+    runs-on: ubuntu-latest
+    outputs:
+      all: ${{ steps.list.outputs.all }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: list
+        run: |
+          echo "all=$(find "$FIRMWARE/devices" -name '*.yaml' -printf '%P\n' | sort | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  config:
+    name: ${{ matrix.device }} (${{ matrix.language }})
+    needs: devices
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, de]
+        device: ${{ fromJSON(needs.devices.outputs.all) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ESPHome
+        run: pip install esphome
+
+      - name: Write a device file like a user would
+        run: |
+          cat > ci-test.yaml <<EOF
+          packages:
+            device: !include $FIRMWARE/devices/${{ matrix.device }}
+          substitutions:
+            device_hostname: ci-test
+            language: ${{ matrix.language }}
+            firmware_components_source: $FIRMWARE/components
+          wifi:
+            ssid: ci-network
+            password: ci-password
+          EOF
+
+      - name: Validate
+        run: esphome config ci-test.yaml
+
+  minimum-version:
+    # Every device against the oldest ESPHome release that lib/core/core.yaml
+    # promises (min_version), so that promise stays true.
+    name: oldest supported ESPHome
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the ESPHome release from min_version
+        run: |
+          version="$(sed -n 's/^ *min_version: *//p' "$FIRMWARE/lib/core/core.yaml")"
+          echo "min_version: $version"
+          pip install "esphome==$version"
+
+      - name: Validate all devices
+        run: |
+          failed=0
+          while read -r device; do
+            printf 'packages:\n  device: !include %s\nsubstitutions:\n  device_hostname: ci-test\n  firmware_components_source: %s/components\nwifi:\n  ssid: ci-network\n  password: ci-password\n' \
+              "$FIRMWARE/devices/$device" "$FIRMWARE" > ci-test.yaml
+            if esphome config ci-test.yaml > /dev/null 2> ci-error.txt; then
+              echo "ok      $device"
+            else
+              echo "FAILED  $device"; cat ci-error.txt; failed=1
+            fi
+          done < <(find "$FIRMWARE/devices" -name '*.yaml' -printf '%P\n' | sort)
+          exit $failed
+
+  compile:
+    # One build per kind of device is enough to catch C++ errors in the
+    # lambdas and in the project's own components.
+    name: compile ${{ matrix.device }}
+    needs: config
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        device:
+          - light/3207958.yaml      # addressable strip, buttons, microphone
+          - light/3202086.3.yaml    # RGB + CCT strip, white ICs
+          - light/3202086.yaml      # RGB + CCT strip, white on PWM
+          - light/3007213.2.yaml    # PWM RGBCCT
+          - light/3224757.yaml      # Tuya MCU light, BK7238
+          - light/3017060.yaml      # UART LED driver, TV backlight
+          - socket/3211131.yaml     # power strip with energy monitoring
+          - socket/2578685.yaml     # plug, BK7231T
+          - siren/970772.yaml       # siren, RTL8710BN
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ matrix.device }}
+
+      - name: Install ESPHome
+        run: pip install esphome
+
+      - name: Write a device file like a user would
+        run: |
+          cat > ci-test.yaml <<EOF
+          packages:
+            device: !include $FIRMWARE/devices/${{ matrix.device }}
+          substitutions:
+            device_hostname: ci-test
+            firmware_components_source: $FIRMWARE/components
+          wifi:
+            ssid: ci-network
+            password: ci-password
+          EOF
+
+      - name: Compile
+        run: esphome compile ci-test.yaml
