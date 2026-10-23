@@ -1,0 +1,32 @@
+# GPIO probe for BK7231N devices
+#
+# Finding the pin of a button on an unknown board: add this file to the
+# packages of the device, flash it and press the buttons. Every pin shows up as
+# a binary sensor in Home Assistant / the web server, the one that changes is
+# your button.
+#
+#   packages:
+#     probe: !include Action LSC Smart Connect Firmware/tools/gpio_probe_bk7231n.yaml
+#
+# Remove pins that the device already uses for something else, ESPHome
+# refuses to use a pin twice. P0/P1 are the debug UART.
+
+binary_sensor:
+  - { platform: gpio, name: GPIO P0, pin: { number: P0, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P1, pin: { number: P1, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P6, pin: { number: P6, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P7, pin: { number: P7, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P8, pin: { number: P8, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P9, pin: { number: P9, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P10, pin: { number: P10, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P11, pin: { number: P11, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P14, pin: { number: P14, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P16, pin: { number: P16, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P17, pin: { number: P17, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P20, pin: { number: P20, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P21, pin: { number: P21, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P22, pin: { number: P22, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P23, pin: { number: P23, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P24, pin: { number: P24, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P26, pin: { number: P26, mode: INPUT_PULLUP, inverted: true } }
+  - { platform: gpio, name: GPIO P28, pin: { number: P28, mode: INPUT_PULLUP, inverted: true } }

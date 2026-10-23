@@ -1,0 +1,55 @@
+# ESPHome's built-in effects with a few useful parameter sets.
+# https://esphome.io/components/light/#light-effects
+
+light:
+  - id: !extend main_light
+    effects:
+      - random:
+          name: ${lang_key_effect_random}
+      - random:
+          name: ${lang_key_effect_random_slow}
+          transition_length: 30s
+          update_interval: 30s
+      - random:
+          name: ${lang_key_effect_random_fast}
+          transition_length: 4s
+          update_interval: 5s
+
+      - pulse:
+          name: ${lang_key_effect_pulse_default}
+      - pulse:
+          name: ${lang_key_effect_pulse_fast}
+          transition_length: 500ms
+          update_interval: 500ms
+          min_brightness: 0%
+          max_brightness: 100%
+      - pulse:
+          name: ${lang_key_effect_pulse_slow}
+          transition_length: 500ms
+          update_interval: 2s
+      - pulse:
+          name: ${lang_key_effect_pulse_asymmetric}
+          transition_length:
+            on_length: 1s
+            off_length: 500ms
+          update_interval: 1.5s
+
+      - strobe:
+          name: ${lang_key_effect_strobe}
+      - strobe:
+          name: ${lang_key_effect_strobe_custom}
+          colors:
+            - state: true
+              brightness: 100%
+              red: 100%
+              green: 90%
+              blue: 0%
+              duration: 500ms
+            - state: false
+              duration: 250ms
+            - state: true
+              brightness: 100%
+              red: 0%
+              green: 100%
+              blue: 0%
+              duration: 500ms

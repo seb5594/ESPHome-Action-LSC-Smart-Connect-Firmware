@@ -1,0 +1,9 @@
+# Defaults for all PWM outputs. Override them in the device definition.
+
+substitutions:
+  device_pwm_frequency: 1000Hz
+
+  # Raise min_power if the LEDs flicker or stay dark at low brightness,
+  # lower max_power if the device reboots at full brightness (weak supply).
+  device_pwm_min_power: "0.0"
+  device_pwm_max_power: "1.0"

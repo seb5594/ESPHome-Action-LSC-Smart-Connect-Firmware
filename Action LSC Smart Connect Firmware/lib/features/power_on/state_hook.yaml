@@ -1,0 +1,10 @@
+# Part of target.yaml: keeps ${target}_was_on up to date. A file of
+# its own because `${target_domain}:` can be `switch:`, which the switch that
+# holds the state already uses.
+
+${target_domain}:
+  - id: !extend ${target}
+    on_turn_on:
+      - switch.turn_on: ${target}_was_on
+    on_turn_off:
+      - switch.turn_off: ${target}_was_on

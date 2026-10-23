@@ -1,0 +1,93 @@
+# Tuya MCU hub
+#
+# For devices where the WiFi module only handles the network side. The actual
+# hardware is run by a Tuya MCU (a co-processor on the same board) which talks
+# to the module over a serial line, the Tuya serial protocol. ESPHome reads and
+# writes the MCU's datapoints (DPs) instead of switching pins itself.
+#
+# This file is the base every such device needs:
+#
+#   - the UART to the MCU
+#   - the `tuya` hub that all `platform: tuya` entities attach to
+#   - logging that stays quiet in normal operation and shows the complete
+#     serial traffic while `debug: true` (see debug.yaml)
+#
+# It defines no entities. A light on top of it: lib/light/tuya_mcu/light.yaml,
+# anything else (switch, select, number, sensor, ...) is a `platform: tuya`
+# entity in the device definition.
+#
+# Settings:
+#
+#   device_pin_mcu_tx / device_pin_mcu_rx   default: UART of the board file
+#   device_mcu_baud_rate                    9600 for nearly every Tuya MCU
+#   device_mcu_rx_buffer_size               raise it if the MCU sends big frames
+#
+# Chips whose board file has no default (RTL8710BN, LN882H) need both pins.
+#
+# Finding out which datapoints a device has: set `debug: true`, flash it and
+# read the log. The MCU reports all of its datapoints once the handshake is
+# done, ESPHome lists them in a "Tuya:" block.
+
+substitutions:
+  # Same definition as in lib/core/core.yaml. The include path below is resolved
+  # before ESPHome has seen the substitutions of core.yaml, so this file needs
+  # its own copy. A `debug` set in the device definition still wins.
+  debug: false
+  debug_enabled: ${ (debug | string | lower) in ['true', '1', 'yes', 'on'] }
+
+  device_pin_mcu_tx: ${board_pin_mcu_tx}
+  device_pin_mcu_rx: ${board_pin_mcu_rx}
+  device_mcu_baud_rate: 9600
+  device_mcu_rx_buffer_size: 512
+
+packages:
+  # Serial traffic and verbose Tuya logs, only while `debug: true`.
+  debug_extras: !include >-
+    ${ 'debug.yaml' if debug_enabled else '../none.yaml' }
+
+logger:
+  # The serial port is the MCU's, so the log is only available over WiFi.
+  baud_rate: 0
+
+  # The hub warns about every datapoint it has not seen in a report, and the
+  # light type drops the reports of its datapoints on purpose
+  # (lib/light/tuya_mcu/light.yaml). Outside debug only errors are shown.
+  logs:
+    tuya: ${ 'VERBOSE' if debug_enabled else 'ERROR' }
+
+uart:
+  - id: mcu_uart
+    tx_pin: ${device_pin_mcu_tx}
+    rx_pin: ${device_pin_mcu_rx}
+    baud_rate: ${device_mcu_baud_rate}
+    data_bits: 8
+    parity: NONE
+    stop_bits: 1
+    rx_buffer_size: ${device_mcu_rx_buffer_size}
+
+tuya:
+  id: tuya_mcu
+  uart_id: mcu_uart
+
+  # The MCU asks for the time, e.g. for schedules and countdowns.
+  time_id: hass_time
+
+interval:
+  # Gets the handshake going again after the MCU restarted on its own. Part of
+  # the handshake is the WiFi state, which ESPHome only sends when it changed,
+  # so the second time round the MCU waits for it forever: no status report,
+  # and nothing learns that the MCU is back. Sent here instead, the MCU
+  # answers and the handshake goes on.
+  - interval: 2s
+    then:
+      - if:
+          condition:
+            lambda: return id(tuya_mcu)->get_init_state() == tuya::TuyaInitState::INIT_WIFI;
+          then:
+            - uart.write:
+                id: mcu_uart
+                data: !lambda |-
+                  // 55 aa 00 03 00 01 <state> <checksum>, state 3 = connected
+                  // to the router, 2 = not connected.
+                  const uint8_t state = network::is_connected() ? 0x03 : 0x02;
+                  return std::vector<uint8_t>{0x55, 0xAA, 0x00, 0x03, 0x00, 0x01, state, uint8_t(0x03 + state)};

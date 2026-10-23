@@ -1,0 +1,21 @@
+# Firmware that can be shared as a file: the release builds of this project.
+#
+# Nothing personal is compiled in. The device opens its WiFi hotspot
+# (<hostname>-fallback, password in ../core/network.yaml) and asks for the
+# network there, ESPHome stores it in the flash. Because no network is
+# compiled in, ESPHome keeps the stored one under a fixed key, so it survives
+# when another of these files is flashed: e.g. the same device in another
+# language.
+#
+# Updates and a change of language: upload the other file on the web page of
+# the device (Firmware Update / OTA), or from the ESPHome dashboard.
+#
+# Used by .github/workflows/release.yml, not meant for your own device file:
+# with your own file ESPHome builds exactly what you need anyway.
+
+esphome:
+  # Several devices of the same kind in one network keep apart.
+  name_add_mac_suffix: true
+
+ota:
+  - platform: web_server

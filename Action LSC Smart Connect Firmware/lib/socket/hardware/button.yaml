@@ -1,0 +1,38 @@
+# Physical button: a short press toggles all sockets (unless the child lock is
+# on), holding it for 5 seconds reboots the device.
+
+switch:
+  - platform: template
+    id: child_lock
+    name: ${lang_key_child_lock}
+    icon: mdi:lock
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+binary_sensor:
+  - platform: gpio
+    id: socket_button
+    pin:
+      number: ${device_pin_button}
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 25ms
+    on_click:
+      - min_length: 25ms
+        max_length: 1s
+        then:
+          - if:
+              condition:
+                switch.is_off: child_lock
+              then:
+                - script.execute: socket_toggle_all
+              else:
+                - logger.log: Child lock is on, button ignored.
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - logger.log: Button held for 5 seconds, rebooting.
+          - button.press: restart_button

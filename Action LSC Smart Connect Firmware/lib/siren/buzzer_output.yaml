@@ -1,0 +1,62 @@
+# The piezo buzzer and its volume.
+#
+# A piezo on a PWM pin is loudest at 50 % duty cycle: the square wave then
+# has its strongest fundamental. Towards 100 % it gets quieter again, at 100 %
+# it is plain DC and silent. The strength of the fundamental follows
+# sin(pi * duty), so 50 %, 10 % and 3 % are steps of about 10 dB each.
+#
+# The volume is the maximum power of the output: every sound plays at
+# "100 %", which the output turns into the duty cycle of the volume picked.
+# Melodies (melodies.yaml) go through the same output and get the same
+# volume.
+
+substitutions:
+  device_siren_frequency: 2600Hz
+
+output:
+  - platform: libretiny_pwm
+    id: siren_buzzer
+    pin: ${device_pin_buzzer}
+    frequency: ${device_siren_frequency}
+
+select:
+  - platform: template
+    id: siren_volume
+    name: ${lang_key_siren_volume}
+    icon: mdi:volume-high
+    optimistic: true
+    restore_value: true
+
+    # New options go to the end: the select remembers its position.
+    options:
+      - ${lang_key_volume_low}
+      - ${lang_key_volume_medium}
+      - ${lang_key_volume_high}
+      - ${lang_key_off}
+    initial_option: ${lang_key_volume_high}
+    on_value:
+      - script.execute: siren_apply_volume
+
+script:
+  - id: siren_apply_volume
+    then:
+      - if:
+          condition:
+            select.is: { id: siren_volume, options: ["${lang_key_volume_low}"] }
+          then:
+            - output.set_max_power: { id: siren_buzzer, max_power: 3% }
+      - if:
+          condition:
+            select.is: { id: siren_volume, options: ["${lang_key_volume_medium}"] }
+          then:
+            - output.set_max_power: { id: siren_buzzer, max_power: 10% }
+      - if:
+          condition:
+            select.is: { id: siren_volume, options: ["${lang_key_volume_high}"] }
+          then:
+            - output.set_max_power: { id: siren_buzzer, max_power: 50% }
+      - if:
+          condition:
+            select.is: { id: siren_volume, options: ["${lang_key_off}"] }
+          then:
+            - output.set_max_power: { id: siren_buzzer, max_power: 0% }

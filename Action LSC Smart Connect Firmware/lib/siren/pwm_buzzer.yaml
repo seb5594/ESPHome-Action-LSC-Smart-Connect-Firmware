@@ -1,0 +1,39 @@
+# Device type: siren with a piezo buzzer on a PWM pin and a flashing light.
+#
+# Device definitions set:
+#   device_pin_buzzer        PWM pin of the piezo
+#   device_pin_siren_light   GPIO of the light
+#   device_pin_pair_button   pairing button (stops a running alarm)
+#
+# What you get:
+#   - eight alarm sounds: steady, pulse, two-tone, wail, yelp, fire alarm
+#     (ISO 8201 temporal-three), CO alarm (temporal-four) and SOS
+#   - volume low / medium / high / off, light mode flash / steady / off,
+#     so "off" + "flash" is a silent alarm that only flashes
+#   - alarm duration: the siren stops by itself after 3 minutes (adjustable)
+#   - doorbell, test chime and arm / disarm chirps as buttons, for alarm panel
+#     automations in Home Assistant
+#   - a Home Assistant action that plays any RTTTL melody
+#   - the button on the device silences a running alarm
+#
+#   buzzer_output.yaml    the piezo and its volume
+#   controls.yaml   what you operate: switches, selects, buttons
+#   sounds.yaml     the alarm sounds and short signals
+#   melodies.yaml   melodies (RTTTL): doorbell and the melody action
+
+packages:
+  buzzer_output: !include buzzer_output.yaml
+  controls: !include controls.yaml
+  sounds: !include sounds.yaml
+  melodies: !include melodies.yaml
+
+  # The alarm stops by itself, also when Home Assistant is not around.
+  alarm_duration: !include
+    file: ../features/auto_off_timer.yaml
+    vars:
+      timer_id: siren
+      timer_index: 0
+      timer_name: ${lang_key_siren_duration}
+      timer_minutes: 3
+      timer_action:
+        switch.turn_off: siren

@@ -1,0 +1,46 @@
+# One light or switch that follows the power-on behaviour of the device
+# (power_on_behaviour.yaml).
+#
+# Include it once per target with these variables:
+#
+#   target          id of the light or switch
+#   target_domain   `light` or `switch`
+#   first_start_on  true: on the very first start, before the target was ever
+#                   switched, "Last state" counts as on (default false)
+#
+# Whether the target was on is kept in an internal switch that survives the
+# outage. The target itself should start off (restore_mode ALWAYS_OFF for
+# relays, RESTORE_AND_OFF for lights), the restore step switches it on when
+# needed, so a relay never clicks on just to be switched off again.
+
+defaults:
+  first_start_on: false
+
+packages:
+  remember_state: !include
+    file: state_hook.yaml
+    vars:
+      target: ${target}
+      target_domain: ${target_domain}
+
+switch:
+  - platform: template
+    id: ${target}_was_on
+    internal: true
+    optimistic: true
+    restore_mode: ${ 'RESTORE_DEFAULT_ON' if first_start_on else 'RESTORE_DEFAULT_OFF' }
+
+script:
+  - id: !extend power_on_restore
+    then:
+      - if:
+          condition:
+            or:
+              - select.is: { id: power_on_behaviour, options: ["${lang_key_on}"] }
+              - and:
+                  - select.is: { id: power_on_behaviour, options: ["${lang_key_last_state}"] }
+                  - switch.is_on: ${target}_was_on
+          then:
+            - ${target_domain}.turn_on: ${target}
+          else:
+            - ${target_domain}.turn_off: ${target}

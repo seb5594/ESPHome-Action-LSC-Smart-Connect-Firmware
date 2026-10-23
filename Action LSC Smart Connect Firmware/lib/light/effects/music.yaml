@@ -1,0 +1,224 @@
+# Sound reactive effects of the light, added after its other effects by
+# hardware/microphone.yaml. They read `microphone_level`, roughly 0..100 with
+# silence around 50. Their names start with "Music:", that is how music mode
+# tells them apart from the other effects.
+#
+# This file is a plain effect list, it is included directly as `effects:`.
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: Beat Wave"
+    update_interval: 20ms
+    lambda: |-
+      // Smoothed loudness grows a wave from the middle of the strip
+      static float volume = 50.0f;
+      static float peak = 0.0f;
+      const float raw = id(microphone_level).state;
+      const float deviation = std::isnan(raw) ? 0.0f : std::abs(raw - 50.0f);
+      volume = volume * 0.7f + deviation * 0.3f;
+      peak = volume > peak ? volume : peak * 0.92f;
+
+      const int center = it.size() / 2;
+      const int width = std::min((int) (peak * 1.8f), center);
+      for (int i = 0; i < it.size(); i++) {
+        const int distance = std::abs(i - center);
+        if (distance <= width) {
+          const float intensity = 1.0f - (float) distance / (width + 1);
+          it[i] = Color(10 * intensity, 200 * intensity, 255 * intensity);
+        } else {
+          const Color current = it[i].get();
+          it[i] = Color(current.r * 0.7f, current.g * 0.7f, current.b * 0.7f);
+        }
+      }
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: VU Meter"
+    update_interval: 16ms
+    lambda: |-
+      float level = id(microphone_level).state;
+      if (std::isnan(level) || level < 0.0f) level = 0.0f;
+
+      const int size = it.size();
+      const int active = std::min((int) (level / 100.0f * size), size);
+      for (int i = 0; i < size; i++) {
+        if (i >= active) {
+          it[i].fade_to_black(25);
+          continue;
+        }
+        const float progress = (float) i / size;
+        if (progress < 0.6f)
+          it[i] = Color(0, 255, 0);
+        else if (progress < 0.85f)
+          it[i] = Color(255, 255, 0);
+        else
+          it[i] = Color(255, 0, 0);
+      }
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: Center Pulse"
+    update_interval: 20ms
+    lambda: |-
+      float level = id(microphone_level).state;
+      if (std::isnan(level) || level < 0.0f) level = 0.0f;
+
+      const int size = it.size();
+      const int center = size / 2;
+      const int width = std::min((int) (level / 100.0f * center), center);
+      for (int i = 0; i < size; i++)
+        it[i].fade_to_black(40);
+
+      float red, green, blue;
+      hsv_to_rgb(level * 2.5f, 1.0f, 1.0f, red, green, blue);
+      const Color color(red * 255, green * 255, blue * 255);
+      for (int i = 0; i <= width; i++) {
+        if (center + i < size) it[center + i] = color;
+        if (center - i >= 0) it[center - i] = color;
+      }
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: Beat Wave Sine"
+    update_interval: 16ms
+    lambda: |-
+      static float phase = 0.0f;
+      float level = id(microphone_level).state;
+      if (std::isnan(level) || level < 0.0f) level = 0.0f;
+      phase += 0.04f + level * 0.006f;
+
+      for (int i = 0; i < it.size(); i++) {
+        const float sine = sinf(i * 0.2f + phase);
+        if (sine > 0.0f) {
+          const uint8_t brightness = std::min(sine * (130.0f + level * 1.2f), 255.0f);
+          it[i] = Color(0, brightness / 3, brightness);
+        } else {
+          it[i].fade_to_black(20);
+        }
+      }
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: Ocean Wave Center"
+    update_interval: 20ms
+    lambda: |-
+      static float volume = 50.0f;
+      static float peak = 0.0f;
+      float raw = id(microphone_level).state;
+      if (std::isnan(raw) || raw < 0.0f) raw = 50.0f;
+      volume = volume * 0.6f + std::abs(raw - 50.0f) * 0.4f;
+      peak = volume > peak ? volume : peak * 0.94f;
+
+      const int center = it.size() / 2;
+      const int width = std::min((int) (peak * 2.0f), center);
+      for (int i = 0; i < it.size(); i++) {
+        const int distance = std::abs(i - center);
+        if (distance <= width) {
+          const float intensity = 1.0f - (float) distance / (width + 1);
+          it[i] = Color(5 * intensity, 200 * intensity, 255 * intensity);
+        } else {
+          it[i].fade_to_black(15);
+        }
+      }
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: Ice VU Meter"
+    update_interval: 16ms
+    lambda: |-
+      float level = id(microphone_level).state;
+      if (std::isnan(level) || level < 0.0f) level = 0.0f;
+
+      const int size = it.size();
+      const int active = std::min((int) (level / 100.0f * size), size);
+      for (int i = 0; i < size; i++) {
+        if (i >= active) {
+          it[i].fade_to_black(20);
+          continue;
+        }
+        const float progress = (float) i / size;
+        if (progress < 0.5f)
+          it[i] = Color(0, 30, 255);
+        else if (progress < 0.85f)
+          it[i] = Color(0, 200, 255);
+        else
+          it[i] = Color(220, 245, 255);
+      }
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: Blue Pulse Wheel"
+    update_interval: 20ms
+    lambda: |-
+      float level = id(microphone_level).state;
+      if (std::isnan(level) || level < 0.0f) level = 0.0f;
+
+      const int size = it.size();
+      const int center = size / 2;
+      const int width = std::min((int) (level / 100.0f * center), center);
+      for (int i = 0; i < size; i++)
+        it[i].fade_to_black(30);
+
+      // Hue stays between cyan (190°) and blue (250°)
+      float red, green, blue;
+      hsv_to_rgb(190.0f + level / 100.0f * 60.0f, 1.0f, 1.0f, red, green, blue);
+      const Color color(red * 255, green * 255, blue * 255);
+      for (int i = 0; i <= width; i++) {
+        if (center + i < size) it[center + i] = color;
+        if (center - i >= 0) it[center - i] = color;
+      }
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: Tidal Sine Ripple"
+    update_interval: 16ms
+    lambda: |-
+      static float phase = 0.0f;
+      float level = id(microphone_level).state;
+      if (std::isnan(level) || level < 0.0f) level = 0.0f;
+      phase += 0.03f + level * 0.008f;
+
+      const int size = it.size();
+      const float frequency = 15.0f / size;
+      for (int i = 0; i < size; i++) {
+        const float sine = sinf(i * frequency + phase);
+        if (sine > 0.0f) {
+          const uint8_t brightness = std::min(sine * (100.0f + level * 1.5f), 255.0f);
+          it[i] = Color(0, brightness / 2, brightness);
+        } else {
+          it[i].fade_to_black(15);
+        }
+      }
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: Bioluminescent Sparks"
+    update_interval: 25ms
+    lambda: |-
+      float level = id(microphone_level).state;
+      if (std::isnan(level) || level < 0.0f) level = 0.0f;
+
+      const int size = it.size();
+      for (int i = 0; i < size; i++) {
+        if (it[i].get().b < 20)
+          it[i] = Color(0, 2, 20);
+        else
+          it[i].fade_to_black(12);
+      }
+
+      // Louder music spawns more sparks
+      if (random_float() < level / 100.0f * 0.4f) {
+        const int spark = random_uint32() % size;
+        it[spark] = Color(150, 230, 255);
+        if (spark > 0) it[spark - 1] = Color(0, 150, 255);
+        if (spark < size - 1) it[spark + 1] = Color(0, 150, 255);
+      }
+
+- addressable_lambda:
+    name: "${lang_key_music_effect}: Cyberpunk Tracer"
+    update_interval: 20ms
+    lambda: |-
+      float level = id(microphone_level).state;
+      if (std::isnan(level) || level < 0.0f) level = 0.0f;
+
+      // Shift everything one LED further, the first LED shows the current beat
+      for (int i = it.size() - 1; i > 0; i--)
+        it[i] = it[i - 1].get();
+
+      if (level > 25.0f) {
+        const float intensity = std::min((level - 25.0f) / 75.0f, 1.0f);
+        it[0] = Color(120 * intensity, 200 * intensity, 255);
+      } else {
+        it[0] = Color(0, 5, 40);
+      }

@@ -1,0 +1,145 @@
+name: Release
+
+# A version tag (v2.0.0, ...) publishes a GitHub release with
+#   - Action-LSC-Smart-Connect-Firmware.zip: the firmware folder and the
+#     example device files, ready to unpack into the ESPHome folder (install.sh
+#     downloads exactly this file),
+#   - ready-made firmware for every finished device, every variant and every
+#     language, see "Ready-made firmware" in the README.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FIRMWARE: Action LSC Smart Connect Firmware
+
+jobs:
+  archive:
+    name: firmware folder and examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Inside the archive the components come from the folder itself, so a
+      # local copy builds without GitHub. Same rewrite as in install.sh.
+      - name: Pack the archive
+        run: |
+          mkdir -p out/package
+          cp -r "$FIRMWARE" out/package/
+          cp examples/*.yaml README.md LICENSE out/package/
+          awk -v folder="$FIRMWARE" '
+            /^  firmware_components_source:/ { print "  firmware_components_source: " folder "/components"; skip = 1; next }
+            skip && /^    / { next }
+            { skip = 0; print }
+          ' "$FIRMWARE/lib/core/firmware.yaml" > "out/package/$FIRMWARE/lib/core/firmware.yaml"
+          (cd out/package && zip -qr ../Action-LSC-Smart-Connect-Firmware.zip .)
+          unzip -l out/Action-LSC-Smart-Connect-Firmware.zip | tail -n 1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archive
+          path: out/Action-LSC-Smart-Connect-Firmware.zip
+
+  builds:
+    name: list the builds
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - id: list
+        run: |
+          pip install pyyaml
+          echo "matrix=$(python scripts/devices.py matrix)" >> "$GITHUB_OUTPUT"
+
+  firmware:
+    name: ${{ matrix.build.name }} (${{ matrix.language }})
+    needs: builds
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ${{ fromJSON(needs.builds.outputs.matrix) }}
+        language: [en, de]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-release-${{ matrix.build.device }}
+
+      - name: Install ESPHome
+        run: pip install esphome
+
+      # Hostnames can't hold dots: 3202086.3 becomes lsc-3202086-3.
+      - name: Write the build file
+        env:
+          DEVICE: ${{ matrix.build.device }}
+          VARIANT: ${{ matrix.build.variant }}
+          NAME: ${{ matrix.build.name }}
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          {
+            echo "packages:"
+            echo "  device: !include $DEVICE"
+            echo "  prebuilt: !include $FIRMWARE/lib/features/prebuilt_firmware.yaml"
+            echo "substitutions:"
+            echo "  device_hostname: lsc-${NAME//./-}"
+            echo "  language: $LANGUAGE"
+            echo "  firmware_components_source: $FIRMWARE/components"
+            if [ -n "$VARIANT" ]; then echo "  device_variant: \"$VARIANT\""; fi
+          } > release.yaml
+          cat release.yaml
+
+      - name: Compile
+        run: esphome compile release.yaml
+
+      # LibreTiny builds a .uf2 (ltchiptool and OTA), ESP chips a factory .bin.
+      - name: Collect the firmware
+        env:
+          NAME: ${{ matrix.build.name }}
+          FILE: lsc-${{ matrix.build.name }}-${{ matrix.language }}
+        run: |
+          mkdir -p out
+          build=".esphome/build/lsc-${NAME//./-}"
+          find "$build" -name 'firmware.uf2' -exec cp {} "out/$FILE.uf2" \; -quit
+          find "$build" -name 'firmware.factory.bin' -exec cp {} "out/$FILE.factory.bin" \; -quit
+          find "$build" -name 'firmware.ota.bin' -exec cp {} "out/$FILE.ota.bin" \; -quit
+          ls -l out
+          test -n "$(ls out)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsc-${{ matrix.build.name }}-${{ matrix.language }}
+          path: out/*
+
+  release:
+    name: attach to the release
+    needs: [archive, firmware]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: files/*
+          generate_release_notes: true

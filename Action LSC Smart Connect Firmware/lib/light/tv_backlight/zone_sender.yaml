@@ -1,0 +1,159 @@
+# Wall washer sync, sending side: shares the colours of the strip as nine
+# colour zones with lights next to the TV (receiving side:
+# ../sync/protocols/hdmi_sync_box.yaml, e.g. the LSC Smart Wall Washer Light).
+#
+#   left of the TV     left side of the strip: bottom, middle, top third
+#   right of the TV    right side of the strip: bottom, middle, top third
+#   in the middle      bottom centre, the whole strip, top centre
+#
+# Where the sides are comes from layout.yaml. A zone is the average colour
+# of its segments at the brightness of the light, without the colour
+# correction, power limit and gamma of the strip: every receiver applies its
+# own.
+#
+# The zones travel with ESPHome's packet transport over UDP broadcast, so
+# there are no IP addresses to set up. Each zone is one sensor with the
+# colour as 0xRRGGBB. Only zones that changed are sent, and nothing at all
+# while "Wall Washer Sync" is off.
+
+udp:
+  - id: tv_zone_udp
+
+packet_transport:
+  - platform: udp
+    id: tv_zone_transport
+    udp_id: tv_zone_udp
+
+    # All zones again every few seconds, for receivers that start later.
+    update_interval: 5s
+    sensors:
+      - tv_zone_left_bottom
+      - tv_zone_left_middle
+      - tv_zone_left_top
+      - tv_zone_right_bottom
+      - tv_zone_right_middle
+      - tv_zone_right_top
+      - tv_zone_centre_bottom
+      - tv_zone_centre_middle
+      - tv_zone_centre_top
+
+sensor:
+  - { platform: template, id: tv_zone_left_bottom, internal: true, update_interval: never }
+  - { platform: template, id: tv_zone_left_middle, internal: true, update_interval: never }
+  - { platform: template, id: tv_zone_left_top, internal: true, update_interval: never }
+  - { platform: template, id: tv_zone_right_bottom, internal: true, update_interval: never }
+  - { platform: template, id: tv_zone_right_middle, internal: true, update_interval: never }
+  - { platform: template, id: tv_zone_right_top, internal: true, update_interval: never }
+  - { platform: template, id: tv_zone_centre_bottom, internal: true, update_interval: never }
+  - { platform: template, id: tv_zone_centre_middle, internal: true, update_interval: never }
+  - { platform: template, id: tv_zone_centre_top, internal: true, update_interval: never }
+
+switch:
+  - platform: template
+    id: tv_zone_sync
+    name: ${lang_key_wall_washer_sync}
+    icon: mdi:wall-sconce-flat-variant
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - component.resume: tv_zone_transport
+      - component.resume: tv_zone_poll
+      - component.update: tv_zone_transport
+
+    # The receivers go dark with a last round of black zones.
+    on_turn_off:
+      - component.suspend: tv_zone_poll
+      - lambda: |-
+          for (auto *zone : {id(tv_zone_left_bottom), id(tv_zone_left_middle), id(tv_zone_left_top),
+                             id(tv_zone_right_bottom), id(tv_zone_right_middle), id(tv_zone_right_top),
+                             id(tv_zone_centre_bottom), id(tv_zone_centre_middle), id(tv_zone_centre_top)})
+            zone->publish_state(0);
+      - delay: 500ms
+      - component.suspend: tv_zone_transport
+
+interval:
+  # 20 times a second is smooth enough for light on a wall.
+  - id: tv_zone_poll
+    interval: 50ms
+    then:
+      - lambda: |-
+          auto *light = id(main_light);
+          auto *strip = static_cast<light::AddressableLight *>(light->get_output());
+          const int l = id(tv_segments_left).state, t = id(tv_segments_top).state,
+                    r = id(tv_segments_right).state, b = id(tv_segments_bottom).state;
+          const float brightness = light->current_values.get_brightness() * light->current_values.get_state();
+
+          // Average colour of `count` segments from `first` on.
+          auto average = [&](int first, int count) {
+            uint32_t sum[3] = {0, 0, 0};
+            int used = 0;
+            for (int i = first; i < first + count && i < strip->size(); i++, used++) {
+              const Color colour = (*strip)[i].get();
+              sum[0] += colour.r;
+              sum[1] += colour.g;
+              sum[2] += colour.b;
+            }
+            if (used == 0)
+              return Color::BLACK;
+            return Color(sum[0] * brightness / used, sum[1] * brightness / used, sum[2] * brightness / used);
+          };
+
+          // A third of a side (0 = bottom, 1 = middle, 2 = top). `upwards`:
+          // the segments of this side count from the bottom up. Sides with
+          // fewer than three segments give their whole length.
+          auto third = [&](int first, int count, bool upwards, int part) {
+            if (count < 3)
+              return average(first, count);
+            int from = count * part / 3, to = count * (part + 1) / 3;
+            if (!upwards) {
+              const int flipped = count - to;
+              to = count - from;
+              from = flipped;
+            }
+            return average(first + from, to - from);
+          };
+
+          // From its start the strip runs up the near side, along the top,
+          // down the far side and back along the bottom.
+          const bool from_right = id(tv_strip_start).active_index().value_or(0) == 1;
+          const int left_first = from_right ? r + t : 0;
+          const int right_first = from_right ? 0 : l + t;
+          const bool left_upwards = !from_right;
+          const bool right_upwards = from_right;
+          const int top_first = from_right ? r : l;
+          const int bottom_first = l + t + r;
+
+          auto publish = [](sensor::Sensor *zone, Color colour) {
+            const float value = (colour.r << 16) | (colour.g << 8) | colour.b;
+            if (zone->state != value)
+              zone->publish_state(value);
+          };
+          for (int part = 0; part < 3; part++) {
+            sensor::Sensor *left[3] = {id(tv_zone_left_bottom), id(tv_zone_left_middle), id(tv_zone_left_top)};
+            sensor::Sensor *right[3] = {id(tv_zone_right_bottom), id(tv_zone_right_middle), id(tv_zone_right_top)};
+            publish(left[part], third(left_first, l, left_upwards, part));
+            publish(right[part], third(right_first, r, right_upwards, part));
+          }
+
+          // Without a strip under the TV the lower ends of both sides stand in.
+          const Color left_low = third(left_first, l, left_upwards, 0);
+          const Color right_low = third(right_first, r, right_upwards, 0);
+          const Color bottom_centre = b > 0 ? third(bottom_first, b, true, 1)
+                                            : Color((left_low.r + right_low.r) / 2, (left_low.g + right_low.g) / 2,
+                                                    (left_low.b + right_low.b) / 2);
+          publish(id(tv_zone_centre_bottom), bottom_centre);
+          publish(id(tv_zone_centre_middle), average(0, l + t + r + b));
+          publish(id(tv_zone_centre_top), third(top_first, t, true, 1));
+
+esphome:
+  on_boot:
+    # Asleep until "Wall Washer Sync" is switched on.
+    - priority: -100
+      then:
+        - if:
+            condition:
+              switch.is_off: tv_zone_sync
+            then:
+              - component.suspend: tv_zone_poll
+              - component.suspend: tv_zone_transport

@@ -1,0 +1,57 @@
+# White scenes of the LSC ceiling lights (Tuya app: Night, Read, Working,
+# Free-Time). Needs a light with colour temperature (cwww, rgbww).
+#
+# A scene sets a fixed state once, when it is picked, and then waits:
+# ESPHome starts the sequence of an automation effect again as soon as it
+# ends, which would set the same state again and again.
+
+light:
+  - id: !extend main_light
+    effects:
+      - automation:
+          name: ${lang_key_light_scene_night}
+          sequence:
+            - light.turn_on:
+                id: main_light
+                color_temperature: 370 mireds
+                brightness: 5%
+                transition_length: 1s
+            - wait_until:
+                condition:
+                  lambda: return false;
+
+      - automation:
+          name: ${lang_key_light_scene_read}
+          sequence:
+            - light.turn_on:
+                id: main_light
+                color_temperature: 250 mireds
+                brightness: 88%
+                transition_length: 0s
+            - wait_until:
+                condition:
+                  lambda: return false;
+
+      - automation:
+          name: ${lang_key_light_scene_working}
+          sequence:
+            - light.turn_on:
+                id: main_light
+                color_temperature: 153 mireds
+                brightness: 100%
+                transition_length: 0s
+            - wait_until:
+                condition:
+                  lambda: return false;
+
+      - automation:
+          name: ${lang_key_light_scene_freetime}
+          sequence:
+            - light.turn_on:
+                id: main_light
+                color_temperature: 300 mireds
+                brightness: 60%
+                transition_length: 0s
+            - wait_until:
+                condition:
+                  lambda: return false;

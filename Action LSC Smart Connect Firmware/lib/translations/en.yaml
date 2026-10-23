@@ -1,0 +1,163 @@
+# English strings.
+#
+# This file is ALWAYS loaded, underneath the selected language. Any key that is
+# missing in a translation falls back to the text below, so a new key only has
+# to be added here to be usable everywhere.
+#
+# Keep the values free of double quotes and backslashes: some of them end up
+# inside C++ string literals.
+
+substitutions:
+  # Every text is a substitution named lang_key_<what it is>, used as
+  # ${lang_key_...} anywhere in the project.
+
+  # --- diagnostics ----------------------------------------------------------
+  lang_key_status: Status
+  lang_key_wifi_signal: WiFi Signal
+  lang_key_uptime: Uptime
+  lang_key_days: days
+  lang_key_hours: hours
+  lang_key_minutes: minutes
+  lang_key_ip_address: IP Address
+  lang_key_mac_address: MAC Address
+  lang_key_ssid: SSID
+  lang_key_esphome_version: ESPHome Version
+  lang_key_libretiny_version: LibreTiny Version
+  lang_key_reboot: Reboot
+  lang_key_safe_mode: Safe Mode
+  lang_key_factory_reset: Factory Reset
+
+  # --- generic words / select options ----------------------------------------
+  lang_key_none: None
+  lang_key_default: Default
+  lang_key_invert: Invert
+  lang_key_off: "Off"
+  lang_key_on: "On"
+  lang_key_last_state: Last State
+  lang_key_stream: Stream
+
+  # --- lights ----------------------------------------------------------------
+  lang_key_sync_protocol: Sync Protocol
+  lang_key_auto_off_timer: Auto-Off Timer
+  lang_key_music_mode: Music Mode
+  lang_key_music_effect: Music
+  lang_key_led_power_limit: LED Power Limit
+
+  # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
+  lang_key_light_scene_night: Night
+  lang_key_light_scene_read: Read
+  lang_key_light_scene_working: Working
+  lang_key_light_scene_freetime: Free-Time
+  lang_key_light_scene_soft: Rainbow (Soft)
+  lang_key_light_scene_colorful: Colorful
+  lang_key_light_scene_dazzling: Dazzling
+  lang_key_light_scene_gorgeous: Gorgeous
+  lang_key_light_scene_music: Music
+  lang_key_light_scene_candlelight: Candlelight
+  lang_key_light_scene_rainbow_fade: Rainbow Fade
+  lang_key_light_scene_pulse: Pulse
+
+  # ESPHome built-in effects (whole phrases, word order differs per language)
+  lang_key_effect_random: Random Effect
+  lang_key_effect_random_slow: Slow Random Effect
+  lang_key_effect_random_fast: Fast Random Effect
+  lang_key_effect_pulse_default: Pulse (Default)
+  lang_key_effect_pulse_fast: Fast Pulse
+  lang_key_effect_pulse_slow: Slow Pulse
+  lang_key_effect_pulse_asymmetric: Asymmetrical Pulse
+  lang_key_effect_strobe: Strobe Effect
+  lang_key_effect_strobe_custom: Strobe Effect (Custom Values)
+
+  # --- sockets / power strips -------------------------------------------------
+  lang_key_socket: Plug
+  lang_key_power_strip: Power Strip
+  lang_key_child_lock: Child Lock
+  lang_key_overload_protection: Overload Protection
+  lang_key_current: Current
+  lang_key_voltage: Voltage
+  lang_key_power: Power
+  lang_key_energy: Energy
+  lang_key_status_led_mode: Status LED Mode
+  lang_key_power_on_behaviour: Power-On Behaviour
+
+  # --- siren -------------------------------------------------------------------
+  lang_key_siren: Siren
+  lang_key_siren_light: Siren Light
+  lang_key_siren_sound: Siren Sound
+  lang_key_siren_steady: Steady
+  lang_key_siren_pulse: Pulse
+  lang_key_siren_two_tone: Two-Tone
+  lang_key_siren_wail: Wail
+  lang_key_siren_yelp: Yelp
+  lang_key_siren_fire_alarm: Fire Alarm
+  lang_key_siren_co_alarm: CO Alarm
+  lang_key_siren_sos: SOS
+  lang_key_siren_duration: Alarm Duration
+  lang_key_siren_light_mode: Siren Light Mode
+  lang_key_siren_light_flash: Flash
+  lang_key_siren_light_steady: Steady
+  lang_key_siren_doorbell: Doorbell
+  lang_key_siren_arm_chirp: Arm Chirp
+  lang_key_siren_disarm_chirp: Disarm Chirp
+  lang_key_siren_volume: Siren Volume
+  lang_key_volume_low: Low
+  lang_key_volume_medium: Medium
+  lang_key_volume_high: High
+  lang_key_siren_test_chime: Test Chime
+  lang_key_pair_button: Pair Button
+
+  # --- Tuya MCU devices ---------------------------------------------------------
+  lang_key_tuya_work_mode: Work Mode
+  lang_key_tuya_mode_white: White
+  lang_key_tuya_mode_colour: Colour
+  lang_key_tuya_mode_scene: Scene
+  lang_key_tuya_mode_music: Music
+
+  # Scenes of the MCU lights, names as in the LSC Smart Connect app
+  lang_key_scene_rainbow: Rainbow
+  lang_key_scene_party_1: Party 1
+  lang_key_scene_party_2: Party 2
+  lang_key_scene_color_fade: Color Fade
+
+  # The four sky scenes of the Skyscape light, named after the pictures on its
+  # box, shown as "Skyscape: <name>"
+  lang_key_skyscape: Skyscape
+  lang_key_sky_blue_clouds: Blue Sky with Clouds
+  lang_key_sky_golden_sun: Golden Sun over the Sea
+  lang_key_sky_sunset: Orange Sunset
+  lang_key_sky_dusk: Pink & Purple Dusk
+
+  # Guessed scenes and the scene explorer (tuya_mcu/effects/scene_explorer.yaml)
+  lang_key_scene: Scene
+  lang_key_untested: untested
+  lang_key_scene_test: Scene Test
+  lang_key_scene_test_value: Scene Test Value
+
+  # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
+  lang_key_tv_size: TV Size
+  lang_key_custom: Custom
+  lang_key_tv_mounting: TV Mounting
+  lang_key_tv_mounting_stand: "On a stand (left, top, right)"
+  lang_key_tv_mounting_wall: "On the wall (all around)"
+  lang_key_strip_start: Strip Start
+  lang_key_strip_start_left: Bottom left
+  lang_key_strip_start_right: Bottom right
+  lang_key_segments_left: Segments Left
+  lang_key_segments_top: Segments Top
+  lang_key_segments_right: Segments Right
+  lang_key_segments_bottom: Segments Bottom
+  lang_key_led_layout: LED Layout
+  lang_key_show_led_layout: Show LED Layout
+  lang_key_side_left: left
+  lang_key_side_top: top
+  lang_key_side_right: right
+  lang_key_side_bottom: bottom
+  lang_key_of: of
+  lang_key_too_many: too many
+  lang_key_wall_washer_sync: Wall Washer Sync
+  lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_tv_position: Position at the TV
+  lang_key_tv_position_left: Left
+  lang_key_tv_position_centre: Centre
+  lang_key_tv_position_right: Right
+  lang_key_flip_zones: Flip Zones

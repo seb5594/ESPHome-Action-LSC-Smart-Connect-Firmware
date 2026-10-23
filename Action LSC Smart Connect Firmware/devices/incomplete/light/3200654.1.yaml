@@ -1,0 +1,130 @@
+# LSC Smart Connect Neon LED Strip (Action 3200654.1)
+#
+# STATUS: incomplete. Only the base firmware (WiFi, OTA, web server) is active,
+# the light itself is not working yet.
+#
+# Teardown: https://www.elektroda.com/rtvforum/topic4083817.html
+#
+# Hardware (LN882HKI):
+#   P6  (A6)   WS2811 style data line of the colour zones (SPI MOSI)
+#   P7  (A7)   PWM of the white channel
+#   P11 (A11)  hardware mode switch between colour and white LEDs
+#   P21 (B5)   IR receiver
+#   36 colour zones with 6 LEDs each, colour order GRB, driver SM16703
+#
+# Pin config from the Tuya firmware:
+#   "pins": { "1": "PWM;4", "4": "PWM;5", "5": "PWM;1", "6": "PWM;2", "7": "PWM;3" }
+#
+# How the original firmware switches modes:
+#   colour mode   white PWM (P7) at 100 %, P11 high impedance (input)
+#   white mode    P11 output high, P7 dims the white LEDs
+#   off           P11 output low
+#
+# Original remote (NEC, address 0xEF00):
+#   0x0003 on   0x0002 off   0x0004 red   0x0005 green   0x0006 blue   0x0007 white
+#
+# Blockers: `spi_led_strip` does not work with the LN882H (yet),
+# `beken_spi_led_strip` is BK72xx only and libretiny_pwm is not available on
+# this chip family either.
+
+packages:
+  board: !include ../../../lib/boards/ln882hki.yaml
+
+substitutions:
+  device_product_name: Neon LED Strip
+  device_product_id: 3200654.1
+  device_researched_by: elektroda.com community, seb5594
+  device_reference:     https://www.elektroda.com/rtvforum/topic4083817.html
+  debug: true
+
+  device_led_count: 36
+  device_led_chipset: SM16703
+  device_pin_led_data: P6
+
+  # unused pin, only there because the SPI bus wants a clock pin
+  device_pin_led_clock: P12
+  device_pin_white: P7
+  device_pin_mode_switch: P11
+  device_pin_ir_receiver: P21
+
+# --- Intended setup, kept for when the drivers exist ---------------------------
+#
+# spi:
+#   id: led_spi_bus
+#   mosi_pin: ${device_pin_led_data}
+#   clk_pin: ${device_pin_led_clock}
+#
+# output:
+#   - platform: libretiny_pwm
+#     id: output_white
+#     pin: ${device_pin_white}
+#     frequency: 4000Hz          # against coil whine
+#
+# light:
+#   # Colour zones
+#   - platform: spi_led_strip
+#     spi_id: led_spi_bus
+#     id: neon_color
+#     name: RGB
+#     num_leds: ${device_led_count}
+#     on_turn_on:
+#       - light.turn_off: neon_white
+#       # colour mode: white PWM fully on, mode switch high impedance
+#       - output.set_level: { id: output_white, level: 100% }
+#       - lambda: pinMode(11, INPUT);
+#
+#   # White channel
+#   - platform: monochromatic
+#     id: neon_white
+#     name: White
+#     output: output_white
+#     on_turn_on:
+#       - light.turn_off: neon_color
+#       - lambda: |-
+#           pinMode(11, OUTPUT);
+#           digitalWrite(11, HIGH);
+#     on_turn_off:
+#       - lambda: |-
+#           pinMode(11, OUTPUT);
+#           digitalWrite(11, LOW);
+#
+# remote_receiver:
+#   pin: ${device_pin_ir_receiver}
+#   dump: nec
+#
+# binary_sensor:
+#   - platform: remote_receiver
+#     id: remote_on
+#     nec: { address: 0xEF00, command: 0x0003 }
+#     on_press:
+#       - light.turn_on: neon_color
+#   - platform: remote_receiver
+#     id: remote_off
+#     nec: { address: 0xEF00, command: 0x0002 }
+#     on_press:
+#       - light.turn_off: neon_color
+#       - light.turn_off: neon_white
+#   - platform: remote_receiver
+#     id: remote_red
+#     nec: { address: 0xEF00, command: 0x0004 }
+#     on_press:
+#       - light.turn_on: { id: neon_color, red: 100%, green: 0%, blue: 0% }
+#   - platform: remote_receiver
+#     id: remote_green
+#     nec: { address: 0xEF00, command: 0x0005 }
+#     on_press:
+#       - light.turn_on: { id: neon_color, red: 0%, green: 100%, blue: 0% }
+#   - platform: remote_receiver
+#     id: remote_blue
+#     nec: { address: 0xEF00, command: 0x0006 }
+#     on_press:
+#       - light.turn_on: { id: neon_color, red: 0%, green: 0%, blue: 100% }
+#   - platform: remote_receiver
+#     id: remote_white
+#     nec: { address: 0xEF00, command: 0x0007 }
+#     on_press:
+#       - light.turn_on: neon_white
+#
+# Other ideas that were tried: driving the zones through an `sm16703p` output
+# component (3 channels, 1 chip), and an `rgbww` light with the white PWM
+# outputs on P7 (cold) and A4 (warm).

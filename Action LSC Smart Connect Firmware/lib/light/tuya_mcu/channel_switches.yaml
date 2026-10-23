@@ -1,0 +1,47 @@
+# Separate on/off datapoints for the colour and the white LEDs (bool), e.g. 54
+# and 63 on the Skyscape light. Colour mode switches the colour LEDs on and the
+# white ones off, white mode the other way round (see work_modes.yaml).
+
+substitutions:
+  device_tuya_dp_white_channel: NONE
+
+switch:
+  - platform: tuya
+    id: light_colour_channel
+    internal: true
+    switch_datapoint: ${device_tuya_dp_colour_channel}
+    restore_mode: DISABLED
+
+  - platform: tuya
+    id: light_white_channel
+    internal: true
+    switch_datapoint: ${device_tuya_dp_white_channel}
+    restore_mode: DISABLED
+
+# Only what is not right yet is sent, these run on every colour change.
+script:
+  - id: !extend light_before_colour_mode
+    then:
+      - if:
+          condition:
+            switch.is_off: light_colour_channel
+          then:
+            - switch.turn_on: light_colour_channel
+      - if:
+          condition:
+            switch.is_on: light_white_channel
+          then:
+            - switch.turn_off: light_white_channel
+
+  - id: !extend light_before_white_mode
+    then:
+      - if:
+          condition:
+            switch.is_on: light_colour_channel
+          then:
+            - switch.turn_off: light_colour_channel
+      - if:
+          condition:
+            switch.is_off: light_white_channel
+          then:
+            - switch.turn_on: light_white_channel

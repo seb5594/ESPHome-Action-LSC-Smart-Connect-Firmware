@@ -1,0 +1,45 @@
+# Device type: smart plug or power strip with any number of sockets (1..12)
+#
+# Device definitions list one relay pin and one status LED pin per socket.
+# The number of sockets follows from the list length:
+#
+#   device_pin_socket_relays: [P07, P06, P24]
+#   device_pin_socket_leds:   [P26, P08, P23]
+#
+# Power strips without an LED per socket leave out device_pin_socket_leds.
+#
+# Optional hardware (button, network status LED, energy monitoring) is
+# described in optional_hardware.yaml.
+#
+# What you get:
+#   - one switch per socket, plus a master switch on power strips
+#   - auto-off timer per socket (and for the whole strip)
+#   - status LED mode: follow relay / inverted / off
+#   - power-on behaviour after a power cut: off / on / last state
+#   - child lock for the physical button (if there is one)
+#   - energy monitoring with overload protection (if the device has a BL0937)
+#
+# The scripts that act on all sockets start empty, each socket adds its own
+# part (socket.yaml). That is how they work for any number of sockets without
+# a line of C++.
+
+substitutions:
+  device_pin_socket_relays: []
+  device_pin_socket_leds: []
+
+  # Most LEDs light up when the pin is pulled low.
+  device_socket_leds_inverted: true
+
+  socket_count: ${ device_pin_socket_relays | length }
+
+packages:
+  power_on_behaviour: !include ../features/power_on/behaviour.yaml
+  scripts: !include scripts.yaml
+  status_led_mode: !include >-
+    ${ 'status_led_mode.yaml' if device_pin_socket_leds | length > 0 else '../features/none.yaml' }
+
+  # sockets/3.yaml creates socket 1 to 3, and so on.
+  sockets: !include sockets/${socket_count}.yaml
+  master_switch: !include >-
+    ${ 'master_switch.yaml' if socket_count > 1 else '../features/none.yaml' }
+  hardware: !include optional_hardware.yaml

@@ -1,0 +1,60 @@
+# LED driver: an addressable RGB strip with cold and warm white LEDs, on the
+# SPI peripheral of the BK72xx chips like beken_spi.yaml. Uses the project's
+# own component, see components/rgb_cct_strip/.
+#
+# The light gets a colour and a white mode: its pixels are the RGB ICs, so
+# effects, music and sync work as on any strip, and the white LEDs show the
+# white tone. Where the white LEDs are:
+#
+#   on white ICs   "RGBIC + CCTIC" strips, white ICs take turns with the RGB
+#                  ICs (e.g. XXL LED Strip 3202086.3). Driven as plain pixels,
+#                  every second LED shows white. Set:
+#                    device_led_count                all ICs, both kinds
+#                    device_led_white_ics            odd (1, 3, 5, ...) or even
+#                    device_led_cold_white_channel   the channel of a white IC
+#                    device_led_warm_white_channel   with that LED: red, green
+#                                                    or blue
+#   on PWM pins    two pins of their own (e.g. the first XXL LED Strips
+#                  3202086). Set device_pin_cold_white and
+#                  device_pin_warm_white, PWM limits as in ../../pwm/settings.yaml.
+#
+# Cold and warm white the wrong way round? Swap the two channels or pins.
+
+substitutions:
+  device_led_pin: P16
+  device_led_chipset: SM16703
+  device_led_white_ics: odd
+  device_led_cold_white_channel: red
+  device_led_warm_white_channel: green
+  device_pin_cold_white: NONE
+  device_pin_warm_white: NONE
+  device_cold_white_temperature: 6500K
+  device_warm_white_temperature: 2700K
+
+packages:
+  whites: !include >-
+    ${ 'rgb_cct/pwm.yaml' if device_pin_cold_white != 'NONE' else 'rgb_cct/ics.yaml' }
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [rgb_cct_strip]
+
+light:
+  # The whole chain. Only main_light below drives it.
+  - platform: beken_spi_led_strip
+    id: led_strip_ics
+    name: LED ICs
+    internal: true
+    pin: ${device_led_pin}
+    chipset: ${device_led_chipset}
+    num_leds: ${device_led_count}
+    channel_colors: ${device_led_channel_colors}
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
+
+  - platform: rgb_cct_strip
+    strip: led_strip_ics
+    cold_white_color_temperature: ${device_cold_white_temperature}
+    warm_white_color_temperature: ${device_warm_white_temperature}
+    color_correct: ${ device_led_color_correct.split() }
+    <<: !include ../../shared/body.yaml

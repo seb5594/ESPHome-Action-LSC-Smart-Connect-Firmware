@@ -1,0 +1,74 @@
+# Language selection
+#
+# Entity names, select options and effect names are baked into the firmware at
+# compile time, so the language has to be known while ESPHome reads the YAML.
+# It is taken from the machine that builds the firmware, in this order:
+#
+#   1. `language` substitution, e.g. `language: de` in your device file or
+#      `esphome -s language de run ...`                       (explicit choice)
+#   2. time zone of the ESPHome server: TZ                     (Europe/Berlin -> de)
+#      The Home Assistant ESPHome app always gets the HA time zone as TZ, so
+#      the language follows the time zone set in Home Assistant.
+#   3. locale of the build host: LC_ALL, LC_MESSAGES, LANG     (de_DE.UTF-8 -> de)
+#      For builds outside Home Assistant without a TZ variable.
+#   4. English
+#
+# English is always loaded underneath the selected language, so a missing key
+# in a translation silently falls back to English.
+#
+# Adding a language: copy translations/en.yaml to translations/<code>.yaml,
+# translate it, add the code to `translation_languages` and its time zones to
+# `translation_timezones` below.
+
+substitutions:
+  language: auto
+
+  translation_languages: [en, de]
+  translation_timezones:
+    Europe/Berlin: de
+    Europe/Busingen: de
+    Europe/Vaduz: de
+    Europe/Vienna: de
+    Europe/Zurich: de
+
+  # Raw values from the build environment ("unset" if the variable is missing).
+  build_env_lc_all: !env_var LC_ALL unset
+  build_env_lc_messages: !env_var LC_MESSAGES unset
+  build_env_lang: !env_var LANG unset
+  build_env_tz: !env_var TZ unset
+
+  # The folded blocks (>-) below are joined into one line by YAML, they are
+  # only split up for readability.
+
+  # "de_DE.UTF-8" -> "de", "C.UTF-8" -> "c" (not a known language, ignored)
+  translation_locale: >-
+    ${ build_env_lc_all if build_env_lc_all not in ['', 'unset']
+    else build_env_lc_messages if build_env_lc_messages not in ['', 'unset']
+    else build_env_lang }
+  translation_locale_language: >-
+    ${ (translation_locale.split('.')[0].split('@')[0].split('_')[0]) | lower }
+  translation_timezone_language: >-
+    ${ translation_timezones[build_env_tz] if build_env_tz in translation_timezones else 'unset' }
+
+  translation_language: >-
+    ${ language if language in translation_languages
+    else translation_timezone_language if translation_timezone_language in translation_languages
+    else translation_locale_language if translation_locale_language in translation_languages
+    else 'en' }
+  translation_language_source: >-
+    ${ 'substitution' if language in translation_languages
+    else 'time zone ' ~ build_env_tz if translation_timezone_language in translation_languages
+    else 'locale ' ~ translation_locale if translation_locale_language in translation_languages
+    else 'fallback' }
+
+packages:
+  # Declaration order matters: the later package wins, the earlier one only
+  # fills the gaps. So English goes first.
+  fallback_strings: !include ../translations/en.yaml
+  strings: !include ../translations/${translation_language}.yaml
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - logger.log: "Firmware language: ${translation_language} (${translation_language_source})"

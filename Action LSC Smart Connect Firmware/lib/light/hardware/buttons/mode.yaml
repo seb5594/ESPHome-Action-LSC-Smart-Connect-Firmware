@@ -1,0 +1,16 @@
+binary_sensor:
+  - platform: gpio
+    id: mode_button
+    pin:
+      number: ${device_pin_mode_button}
+      mode: INPUT_PULLUP
+      inverted: true
+    on_press:
+      - lambda: |-
+          // Step to the next effect, wrap around after the last one.
+          auto *light = id(main_light);
+          const uint32_t count = light->get_effect_count();
+          if (count == 0)
+            return;
+          const uint32_t next = light->get_current_effect_index() % count + 1;
+          light->turn_on().set_effect(next).perform();

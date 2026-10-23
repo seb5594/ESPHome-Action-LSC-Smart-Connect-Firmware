@@ -1,0 +1,64 @@
+# Common part of every `main_light`, merged into the platform specific light
+# definitions (platforms/light_*.yaml) with `<<: !include body.yaml`.
+
+id: main_light
+
+# The light takes the device name in Home Assistant.
+name: None
+restore_mode: ${light_restore_mode}
+default_transition_length: ${light_transition_length}
+
+on_turn_on:
+  - lambda: |-
+      // Continue with the effect that was running before the light was turned
+      // off. Skipped while a sync stream feeds the LEDs, and when the
+      // turn-on brings an effect of its own (e.g. music mode).
+      auto *light = id(main_light);
+      if (id(light_streaming).state || light->get_current_effect_index() != 0)
+        return;
+
+      uint32_t effect = id(light_last_effect_index);
+      if (effect == UINT32_MAX)
+        effect = light->get_effect_index("${light_default_effect}");
+      if (effect == 0 || effect > light->get_effect_count())
+        return;
+
+      light->make_call().set_effect(effect).perform();
+  - script.execute: light_auto_off_timer
+
+on_turn_off:
+  - script.stop: light_auto_off_timer
+
+on_state:
+  - lambda: |-
+      auto *light = id(main_light);
+      if (!light->remote_values.is_on() || id(light_streaming).state)
+        return;
+
+      const uint32_t effect = light->get_current_effect_index();
+      id(light_last_effect_index) = effect;
+
+      #if ${light_color_change_stops_effect}
+      // A colour or white tone picked by hand ends the running effect. The
+      // colour mode counts as well: the white tone picked may be the one the
+      // light had already (e.g. the coldest white, ESPHome's default).
+      static float last_red = -1.0f, last_green = -1.0f, last_blue = -1.0f, last_temperature = -1.0f;
+      static light::ColorMode last_mode = light::ColorMode::UNKNOWN;
+      const float red = light->remote_values.get_red();
+      const float green = light->remote_values.get_green();
+      const float blue = light->remote_values.get_blue();
+      const float temperature = light->remote_values.get_color_temperature();
+      const light::ColorMode mode = light->remote_values.get_color_mode();
+      const bool color_changed = last_red >= 0.0f && (red != last_red || green != last_green || blue != last_blue ||
+                                                      temperature != last_temperature || mode != last_mode);
+      last_red = red;
+      last_green = green;
+      last_blue = blue;
+      last_temperature = temperature;
+      last_mode = mode;
+
+      if (effect != 0 && color_changed) {
+        const uint32_t no_effect = 0;
+        light->make_call().set_effect(no_effect).perform();
+      }
+      #endif

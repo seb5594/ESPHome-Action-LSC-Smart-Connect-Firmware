@@ -1,0 +1,105 @@
+# The work mode of the MCU (enum datapoint): which of its modes it shows, e.g.
+# plain white light, colour or one of its own scenes.
+#
+# ESPHome keeps the work mode in line with the light: picking a colour in Home
+# Assistant switches the MCU to its colour mode, picking a white tone to its
+# white mode. The effects in effects/ switch to their mode themselves. Before
+# a mode is set, the before_* scripts run, so other parts can add what the MCU
+# needs on top (channel_switches.yaml).
+#
+# The device definition lists its modes in device_tuya_work_modes as
+# `enum value: name`, with the lang_key_tuya_mode_* texts as names (this file
+# looks for them). There is no default on purpose: ESPHome merges a list like this
+# with a default instead of replacing it. The Tuya standard order is
+#
+#   device_tuya_work_modes:
+#     0: ${lang_key_tuya_mode_white}
+#     1: ${lang_key_tuya_mode_colour}
+#     2: ${lang_key_tuya_mode_scene}
+#     3: ${lang_key_tuya_mode_music}
+#
+# but not every device follows it, the Skyscape light uses 0 = scene,
+# 2 = white, 3 = colour.
+
+select:
+  # Switched automatically. Visible as a diagnostic entity, to see what the MCU
+  # is doing.
+  - platform: tuya
+    id: light_work_mode
+    name: ${lang_key_tuya_work_mode}
+    icon: mdi:palette
+    entity_category: diagnostic
+    disabled_by_default: true
+    enum_datapoint: ${device_tuya_dp_work_mode}
+    options: ${device_tuya_work_modes}
+
+light:
+  - id: !extend main_light
+    on_state:
+      - script.execute: light_mode_sync
+
+script:
+  # Runs right away, while the light is still about to send its new values:
+  # the mode and the LED channels go out to the MCU before the colour or the
+  # white tone. The Skyscape MCU ignores a colour that arrives in white mode.
+  - id: light_mode_sync
+    mode: restart
+    then:
+      # The MCU reports its mode once it is ready, nothing to decide before.
+      - wait_until:
+          condition:
+            select.is:
+              id: light_work_mode
+              options: ${ device_tuya_work_modes.values() | list }
+          timeout: 10s
+      - if:
+          condition:
+            and:
+              - light.is_on: main_light
+
+              # An effect brings its own mode. ESPHome has no YAML condition
+              # for this or for the colour mode, hence the two lambdas.
+              - lambda: return id(main_light).get_current_effect_index() == 0;
+          then:
+            - if:
+                condition:
+                  lambda: return static_cast<bool>(id(main_light).remote_values.get_color_mode() & light::ColorCapability::RGB);
+                then:
+                  - script.execute: light_enter_colour_mode
+                else:
+                  - script.execute: light_enter_white_mode
+
+  # The mode is only sent when the MCU is not in it already, so changing the
+  # brightness or the colour does not send it again. The before_* scripts run
+  # every time: the MCU may have changed its mode by itself (e.g. from a scene
+  # to colour), their parts only send what is not right yet.
+  - id: light_enter_colour_mode
+    then:
+      - script.execute: light_before_colour_mode
+      - if:
+          condition:
+            not:
+              select.is: { id: light_work_mode, options: ["${lang_key_tuya_mode_colour}"] }
+          then:
+            - select.set: { id: light_work_mode, option: "${lang_key_tuya_mode_colour}" }
+
+  - id: light_enter_white_mode
+    then:
+      - script.execute: light_before_white_mode
+      - if:
+          condition:
+            not:
+              select.is: { id: light_work_mode, options: ["${lang_key_tuya_mode_white}"] }
+          then:
+            - select.set: { id: light_work_mode, option: "${lang_key_tuya_mode_white}" }
+
+  # Called by the effects (effects/, datapoints/scene.yaml) before they set
+  # their mode.
+  - id: light_before_effect_mode
+    then: []
+
+  - id: light_before_colour_mode
+    then: []
+
+  - id: light_before_white_mode
+    then: []

@@ -1,0 +1,31 @@
+# Light type: tunable white (cold + warm white) on two PWM channels
+#
+# Device definitions set device_pin_cold_white and device_pin_warm_white.
+
+substitutions:
+  device_cold_white_temperature: 6500K
+  device_warm_white_temperature: 2700K
+
+  # Sync (../sync/receiver.yaml): a stream drives these outputs.
+  light_sync_outputs: cold_white warm_white
+
+packages:
+  base: !include ../shared/base.yaml
+  sync: !include ../sync/receiver.yaml
+  outputs_white: !include outputs/cwww.yaml
+  outputs_settings: !include settings.yaml
+
+  # Effects extend the light below, their order is the order in Home Assistant.
+  effects_app_scenes_white: !include ../effects/app_scenes/white.yaml
+  effects_ambient: !include ../effects/ambient.yaml
+  hardware: !include ../shared/optional_hardware.yaml
+
+light:
+  - platform: cwww
+    cold_white: output_cold_white
+    warm_white: output_warm_white
+    cold_white_color_temperature: ${device_cold_white_temperature}
+    warm_white_color_temperature: ${device_warm_white_temperature}
+    constant_brightness: true
+    gamma_correct: 2.8
+    <<: !include ../shared/body.yaml

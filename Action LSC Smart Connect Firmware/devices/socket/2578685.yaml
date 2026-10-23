@@ -1,0 +1,36 @@
+# LSC Smart Connect Smart Plug without energy monitoring (Action 2578685)
+#
+# Three boards are sold under this number. The label of the module tells them
+# apart, set yours in your device file (`device_variant`):
+#
+#   variant   module             relay  relay LED  button  network LED
+#   bk7231t   CB2S with BK7231T  P8     P6         P7      P26  (default)
+#   bk7231n   CB2S with BK7231N  P6     P8         P7      P26
+#   wb2s      WB2S (BK7231T)     P24    P7         P6      P8
+#
+# Research: marcelolcosta, https://devices.esphome.io/devices/LSC-Plug-2578685/
+# (bk7231t, bk7231n) and the OpenBeken device list,
+# https://www.elektroda.com/rtvforum/topic3944507.html (wb2s).
+# Implemented from these sources, not tested with this project yet: tell us
+# how it goes.
+
+packages:
+  board: !include ../../lib/boards/${ device_variants[device_variant].chip }.yaml
+  socket: !include ../../lib/socket/power_socket.yaml
+
+substitutions:
+  device_product_name: Smart Plug
+  device_product_id: 2578685
+  device_researched_by: marcelolcosta, elektroda.com community
+  device_reference:     https://devices.esphome.io/devices/LSC-Plug-2578685/
+
+  device_variant: bk7231t
+  device_variants:
+    bk7231t: { chip: bk7231t, relay: P8, relay_led: P6, button: P7, network_led: P26 }
+    bk7231n: { chip: bk7231n, relay: P6, relay_led: P8, button: P7, network_led: P26 }
+    wb2s: { chip: bk7231t, relay: P24, relay_led: P7, button: P6, network_led: P8 }
+
+  device_pin_socket_relays: ["${ device_variants[device_variant].relay }"]
+  device_pin_socket_leds: ["${ device_variants[device_variant].relay_led }"]
+  device_pin_button: ${ device_variants[device_variant].button }
+  device_pin_status_led: ${ device_variants[device_variant].network_led }

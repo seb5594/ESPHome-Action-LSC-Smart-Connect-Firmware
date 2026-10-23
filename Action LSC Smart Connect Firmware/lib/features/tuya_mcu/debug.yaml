@@ -1,0 +1,25 @@
+# Debug extras of the Tuya MCU hub, only included while `debug: true`.
+#
+# A finished device should not spam its log with every serial frame, that is
+# why this lives in its own file instead of hub.yaml.
+
+logger:
+  level: VERBOSE
+
+  # One serial frame per log line needs room.
+  tx_buffer_size: 1024
+  logs:
+    tuya.light: DEBUG
+    uart: DEBUG
+
+uart:
+  - id: !extend mcu_uart
+    debug:
+      direction: BOTH
+      dummy_receiver: false
+      after:
+        timeout: 50ms
+        bytes: 128
+
+      # Without a sequence ESPHome uses its built-in hex output.
+      # Set the log view to DEBUG/VERBOSE: >>> = TX, <<< = RX.

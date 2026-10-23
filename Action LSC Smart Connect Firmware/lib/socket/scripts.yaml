@@ -1,0 +1,52 @@
+# Scripts that act on all sockets at once. Most of them start empty: every
+# socket adds its own step in socket.yaml.
+
+script:
+  # Called whenever a socket switches.
+  - id: socket_state_changed
+    then:
+      - script.execute: socket_update_leds
+
+  # Sets each status LED according to its relay and the status LED mode.
+  - id: socket_update_leds
+    then: []
+
+  - id: socket_turn_all_on
+    then: []
+
+  - id: socket_turn_all_off
+    then: []
+
+  # Leaves socket_any_on on if at least one socket is on.
+  - id: socket_check_any_on
+    then:
+      - switch.turn_off: socket_any_on
+
+  # Everything off if anything is on, otherwise everything on.
+  - id: socket_toggle_all
+    then:
+      - script.execute: socket_check_any_on
+      - if:
+          condition:
+            switch.is_on: socket_any_on
+          then:
+            - script.execute: socket_turn_all_off
+          else:
+            - script.execute: socket_turn_all_on
+
+switch:
+  # The answer of socket_check_any_on. A switch only because YAML can ask a
+  # switch, nobody outside the firmware sees it.
+  - platform: template
+    id: socket_any_on
+    internal: true
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+
+esphome:
+  on_boot:
+    # After the power-on behaviour (priority -100): the LEDs of sockets that
+    # stayed off need their first update too.
+    - priority: -200
+      then:
+        - script.execute: socket_update_leds

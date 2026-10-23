@@ -1,0 +1,19 @@
+# Espressif ESP8266 with 1 MB flash (Tuya TYWE3S, TYWE2S, ...)
+#
+# Some older LSC devices still ship with these modules, mostly the battery
+# powered ones that talk to a separate Tuya MCU.
+
+packages:
+  core: !include ../core/core.yaml
+
+substitutions:
+  board_chip: esp8266
+
+  # UART0, where a Tuya MCU is connected (lib/features/tuya_mcu/hub.yaml).
+  board_pin_mcu_tx: GPIO1
+  board_pin_mcu_rx: GPIO3
+
+esp8266:
+  board: esp01_1m
+  framework:
+    version: recommended

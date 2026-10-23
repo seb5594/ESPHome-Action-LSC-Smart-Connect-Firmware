@@ -1,0 +1,27 @@
+# Optional hardware of plugs and power strips. Each part switches itself on as
+# soon as its pins are set in the device definition.
+#
+#   device_pin_button        button that toggles all sockets,
+#                            hold it for 5 seconds to reboot
+#   device_pin_status_led    network status LED (blinks while not connected)
+#   device_pin_bl0937_sel    \
+#   device_pin_bl0937_cf      > BL0937 energy monitoring chip
+#   device_pin_bl0937_cf1    /
+#
+# The parts live in hardware/. Without a pin the empty lib/features/none.yaml is
+# included instead.
+
+substitutions:
+  device_pin_button: NONE
+  device_pin_status_led: NONE
+  device_pin_bl0937_sel: NONE
+  device_pin_bl0937_cf: NONE
+  device_pin_bl0937_cf1: NONE
+
+packages:
+  button: !include >-
+    ${ 'hardware/button.yaml' if device_pin_button != 'NONE' else '../features/none.yaml' }
+  status_led: !include >-
+    ${ 'hardware/status_led.yaml' if device_pin_status_led != 'NONE' else '../features/none.yaml' }
+  energy_monitoring: !include >-
+    ${ 'hardware/energy_bl0937.yaml' if 'NONE' not in [device_pin_bl0937_sel, device_pin_bl0937_cf, device_pin_bl0937_cf1] else '../features/none.yaml' }

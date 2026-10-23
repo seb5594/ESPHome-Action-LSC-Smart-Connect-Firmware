@@ -1,0 +1,58 @@
+# WLED realtime: UDP on port 21324, as sent by Hyperion, LedFx, Prismatik or
+# another WLED ("Sync" -> "Send realtime"). Every packet starts with its
+# format and a timeout:
+#
+#   1  WARLS    index, red, green, blue per pixel
+#   2  DRGB     red, green, blue per pixel, from the first one
+#   3  DRGBW    red, green, blue, white per pixel, from the first one
+#   4  DNRGB    start index (2 bytes), then red, green, blue per pixel
+#
+# The timeout is not used: the light shows the last frame until the source
+# is set back to "None".
+
+substitutions:
+  light_sync_wled_option: "[UDP-Port: 21324] WLED-${lang_key_stream}"
+
+udp:
+  - id: light_sync_wled
+    port: 21324
+    on_receive:
+      - lambda: |-
+          if (data.size() < 2)
+            return;
+          const uint8_t format = data[0];
+          if (format == 1) {
+            for (size_t i = 2; i + 4 <= data.size(); i += 4)
+              id(light_sync_show).execute(data[i], std::vector<int>{int((uint32_t(data[i + 1]) << 16) | (data[i + 2] << 8) | data[i + 3])});
+            return;
+          }
+          if (format < 2 || format > 4)
+            return;
+
+          const size_t start = format == 4 ? 4 : 2;
+          if (data.size() < start)
+            return;
+          const size_t first = format == 4 ? (data[2] << 8) | data[3] : 0;
+          const size_t channels = format == 3 ? 4 : 3;
+          std::vector<int> colors((data.size() - start) / channels);
+          for (size_t i = 0; i < colors.size(); i++) {
+            const uint8_t *pixel = &data[start + i * channels];
+            colors[i] = (channels == 4 ? uint32_t(pixel[3]) << 24 : 0) | (uint32_t(pixel[0]) << 16) | (pixel[1] << 8) | pixel[2];
+          }
+          id(light_sync_show).execute(first, colors);
+
+select:
+  - id: !extend light_sync_protocol
+    options:
+      - ${light_sync_wled_option}
+
+script:
+  - id: !extend light_sync_listen
+    then:
+      - if:
+          condition:
+            select.is: { id: light_sync_protocol, options: ["${light_sync_wled_option}"] }
+          then:
+            - lambda: id(light_sync_wled)->enable_loop();
+          else:
+            - lambda: id(light_sync_wled)->disable_loop();

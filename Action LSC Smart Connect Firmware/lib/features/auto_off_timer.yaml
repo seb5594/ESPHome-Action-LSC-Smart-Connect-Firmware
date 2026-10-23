@@ -1,0 +1,57 @@
+# Auto-off timer
+#
+# Adds a duration setting (hh:mm:ss) and a script that turns something off once
+# that time has passed. 00:00:00 disables the timer.
+#
+# The owner of the timer starts the script when it turns on and stops it when
+# it turns off:
+#
+#   on_turn_on:
+#     - script.execute: <timer_id>_auto_off_timer
+#   on_turn_off:
+#     - script.stop: <timer_id>_auto_off_timer
+#
+# Used by lights, sockets and the siren.
+#
+# Variables (pass them with `vars:` when including this file):
+#   timer_id        prefix for the generated ids, e.g. `light` or `socket_2`
+#   timer_index     number shown behind the entity name, 0 for none
+#   timer_action    the action that turns the target off,
+#                   e.g. `{ light.turn_off: main_light }`
+#   timer_name      entity name (default: the "Auto-Off Timer" text)
+#   timer_minutes   preset for a new device in minutes (default 0 = off)
+
+defaults:
+  timer_name: ${lang_key_auto_off_timer}
+  timer_minutes: 0
+
+datetime:
+  - platform: template
+    id: ${timer_id}_auto_off_duration
+    name: ${timer_name}${ '' if timer_index == 0 else ' ' ~ timer_index }
+    type: time
+    icon: mdi:timer-cog-outline
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value:
+      hour: ${ timer_minutes // 60 }
+      minute: ${ timer_minutes % 60 }
+      second: 0
+
+script:
+  - id: ${timer_id}_auto_off_timer
+
+    # Turning the target on again restarts the countdown.
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: |-
+              const auto *duration = id(${timer_id}_auto_off_duration);
+              return duration->hour + duration->minute + duration->second > 0;
+          then:
+            - delay: !lambda |-
+                const auto *duration = id(${timer_id}_auto_off_duration);
+                return (duration->hour * 3600u + duration->minute * 60u + duration->second) * 1000u;
+            - ${timer_action}

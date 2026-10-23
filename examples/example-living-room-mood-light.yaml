@@ -1,0 +1,22 @@
+# Example device file for a local copy of the firmware, next to this file:
+#
+#   esphome/
+#   ├── secrets.yaml
+#   ├── example-living-room-mood-light.yaml        <- this file
+#   └── Action LSC Smart Connect Firmware/
+#
+# install.sh, or the release archive, puts the folder there.
+
+packages:
+  device: !include Action LSC Smart Connect Firmware/devices/light/3004154.yaml
+
+substitutions:
+  device_hostname: living-room-mood-light
+  device_friendly_name: Living Room Mood Light
+
+  # Optional, normally picked from the time zone of Home Assistant:
+  # language: de
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password

@@ -1,0 +1,10 @@
+# White LEDs on two PWM pins of their own (../rgb_cct.yaml).
+
+packages:
+  settings: !include ../../../pwm/settings.yaml
+  outputs: !include ../../../pwm/outputs/cwww.yaml
+
+light:
+  - id: !extend main_light
+    cold_white: output_cold_white
+    warm_white: output_warm_white

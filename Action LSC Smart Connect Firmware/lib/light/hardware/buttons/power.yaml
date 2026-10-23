@@ -1,0 +1,9 @@
+binary_sensor:
+  - platform: gpio
+    id: power_button
+    pin:
+      number: ${device_pin_power_button}
+      mode: INPUT_PULLUP
+      inverted: true
+    on_press:
+      - light.toggle: main_light

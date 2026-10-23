@@ -1,0 +1,30 @@
+# Home Assistant dashboard card that draws the LED layout of the HDMI Sync Box
+# (lib/light/tv_backlight/layout.yaml): one dot per segment around the TV,
+# the start of the strip as a ring.
+#
+# Add a "Manual" card to a dashboard and paste this. Change the four entity
+# ids at the top to the ones of your box (Settings > Devices > your box), they
+# depend on the device name and the language of the firmware.
+
+type: markdown
+title: LED Layout
+content: |
+  {%- set left = states('number.tv_light_segments_left') | int(0) -%}
+  {%- set top = states('number.tv_light_segments_top') | int(0) -%}
+  {%- set right = states('number.tv_light_segments_right') | int(0) -%}
+  {%- set bottom = states('number.tv_light_segments_bottom') | int(0) -%}
+  {%- set start = states('select.tv_light_strip_start') | lower -%}
+  {%- set from_right = 'right' in start or 'rechts' in start -%}
+  {%- set width = [top, bottom, 4] | max -%}
+  {%- set rows = [left, right] | max %}
+  ```
+    {{ '● ' * top }}
+  {% for row in range(rows) -%}
+  {%- set level = rows - row -%}
+  {%- set l = ('◎' if level == 1 and not from_right else '●') if level <= left else ' ' -%}
+  {%- set r = ('◎' if level == 1 and from_right else '●') if level <= right else ' ' -%}
+  {{ l ~ (' ' * (width * 2 + 1)) ~ r }}
+  {% endfor -%}
+  {{ '  ' ~ ('● ' * bottom if bottom > 0 else '─ ' * width) }}
+  ```
+  {{ left }} + {{ top }} + {{ right }} + {{ bottom }} = {{ left + top + right + bottom }} segments

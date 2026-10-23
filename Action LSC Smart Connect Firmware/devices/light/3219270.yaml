@@ -1,0 +1,12 @@
+# LSC Smart Connect LED Strip 20 m, RGBIC + CCTIC (Action 3219270)
+# The same strip as 3218153 under a newer number.
+#
+# Research: BasvanderHelm, https://github.com/BasvanderHelm/LSC-in-ESP-Home
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  same_as: !include 3218153.yaml
+
+substitutions:
+  device_product_id: 3219270

@@ -1,0 +1,39 @@
+# LSC Smart Connect Panel Lights (Action 3216802, controller revision 10/2025)
+# Wall panels with addressable LEDs, BK7231N (CBU module).
+#
+# From the Tuya config dump of the controller:
+#   cmod: rgbc     addressable RGB LEDs plus a separate cold white channel
+#   LedNum: 12     12 addressable LEDs
+#   mosi: 16       LED data on P16 (SPI MOSI, as usual on Beken chips)
+#   c_pin: 24      PWM pin of the cold white channel
+#   irpin: 26      IR receiver
+#   key_pin: 28    button, active low (key_lv: 0)
+#   irfunset       Tuya has IR codes mapped, most likely NEC
+#
+# Not wired up yet: the separate cold white channel on P24. The LEDs are
+# configured as RGBW for now. Adding the white channel would look like this:
+#
+#   output:
+#     - platform: libretiny_pwm
+#       id: output_cold_white
+#       pin: P24
+#   light:
+#     - platform: monochromatic
+#       id: panel_white
+#       name: White
+#       output: output_cold_white
+
+packages:
+  board: !include ../../lib/boards/bk7231n.yaml
+  light: !include ../../lib/light/addressable/led_strip.yaml
+
+substitutions:
+  device_product_name: Panel Lights
+  device_product_id: 3216802 [08/25]
+  device_firmware_build: 2
+  device_researched_by: seb5594
+
+  device_led_count: 12
+  device_led_channel_colors: RGBW
+  device_pin_ir_receiver: P26
+  device_pin_power_button: P28

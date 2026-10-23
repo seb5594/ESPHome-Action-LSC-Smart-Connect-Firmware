@@ -1,0 +1,24 @@
+# One of the MCU's own scenes as an effect of the light. Include it once per
+# scene, after the light type:
+#
+#   scene_rainbow: !include
+#     file: ../lib/light/tuya_mcu/effects/scene.yaml
+#     vars:
+#       scene_name: ${lang_key_scene_rainbow}
+#       scene_value: 0x0011
+#
+# scene_value is the raw value the Tuya app writes to the scene datapoint
+# (device_tuya_dp_scene, see ../datapoints/scene.yaml), two bytes.
+
+light:
+  - id: !extend main_light
+    effects:
+      - automation:
+          name: ${scene_name}
+          sequence:
+            - script.execute:
+                id: light_send_scene
+                value: ${scene_value}
+            - script.wait: light_send_scene
+            - script.execute: light_effect_hold
+            - script.wait: light_effect_hold

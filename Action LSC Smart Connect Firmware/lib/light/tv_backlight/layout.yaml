@@ -1,0 +1,301 @@
+# Where the LED strip sits on the back of a TV: how many segments run along
+# each side. The wall washer sync (zone_sender.yaml) needs it, and it is
+# what tools like HyperHDR ask for when they stream to the strip.
+#
+# In Home Assistant:
+#
+#   TV Size         preset by screen diagonal, or "Custom" to set the
+#                   segment numbers by hand
+#   TV Mounting     on a stand: left, top, right (nothing under the TV)
+#                   on the wall: all the way round
+#   Strip Start     the corner where the strip begins (its cable end)
+#   Segments ...    one number per side, filled in by the presets
+#   LED Layout      the result in one line, with a warning if the numbers
+#                   need more segments than the strip has
+#   Show LED Layout lights every side in its own colour for 30 seconds:
+#                   left red, top green, right blue, bottom yellow, the
+#                   first segment white. Compare with the TV and correct
+#                   the numbers or the strip start.
+#
+# The presets assume a 16:9 TV and the strip about 4 cm inside the edges. A
+# strip that is too short to go the whole way round goes round a smaller
+# rectangle in the middle of the back, the numbers then say how.
+#
+# The strip runs from its start up the near side, along the top, down the far
+# side and, on the wall, back along the bottom.
+
+substitutions:
+  # Length of the whole strip, for the presets.
+  device_led_strip_length_cm: "260"
+
+globals:
+  # Segments per side (left, top, right, bottom) of the chosen preset.
+  - id: tv_layout_preset
+    type: std::array<int, 4>
+    initial_value: "{7, 14, 7, 0}"
+
+  # Set while a preset fills in the numbers, so that this does not count as
+  # a change by hand.
+  - id: tv_layout_applying
+    type: bool
+    initial_value: "false"
+
+  # What "Show LED Layout" returns to: effect index (0 = plain colour), or
+  # UINT32_MAX when the light was off.
+  - id: tv_layout_return
+    type: uint32_t
+    initial_value: UINT32_MAX
+
+select:
+  - platform: template
+    id: tv_size
+    name: ${lang_key_tv_size}
+    icon: mdi:television
+    entity_category: config
+    optimistic: true
+    restore_value: true
+
+    # The presets read the inches from the text of the option.
+    options: ['32"', '40"', '43"', '50"', '55"', '65"', "${lang_key_custom}"]
+    initial_option: '65"'
+    on_value:
+      - script.execute: tv_layout_apply_preset
+
+  - platform: template
+    id: tv_mounting
+    name: ${lang_key_tv_mounting}
+    icon: mdi:television-ambient-light
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options: ["${lang_key_tv_mounting_stand}", "${lang_key_tv_mounting_wall}"]
+    initial_option: "${lang_key_tv_mounting_stand}"
+    on_value:
+      - script.execute: tv_layout_apply_preset
+
+  - platform: template
+    id: tv_strip_start
+    name: ${lang_key_strip_start}
+    icon: mdi:ray-start-arrow
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options: ["${lang_key_strip_start_left}", "${lang_key_strip_start_right}"]
+    initial_option: "${lang_key_strip_start_left}"
+
+number:
+  - platform: template
+    id: tv_segments_left
+    name: ${lang_key_segments_left}
+    icon: mdi:border-left-variant
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: ${device_led_count}
+    step: 1
+    initial_value: 7
+    mode: box
+    on_value:
+      - script.execute: tv_layout_changed
+
+  - platform: template
+    id: tv_segments_top
+    name: ${lang_key_segments_top}
+    icon: mdi:border-top-variant
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: ${device_led_count}
+    step: 1
+    initial_value: 14
+    mode: box
+    on_value:
+      - script.execute: tv_layout_changed
+
+  - platform: template
+    id: tv_segments_right
+    name: ${lang_key_segments_right}
+    icon: mdi:border-right-variant
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: ${device_led_count}
+    step: 1
+    initial_value: 7
+    mode: box
+    on_value:
+      - script.execute: tv_layout_changed
+
+  - platform: template
+    id: tv_segments_bottom
+    name: ${lang_key_segments_bottom}
+    icon: mdi:border-bottom-variant
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: ${device_led_count}
+    step: 1
+    initial_value: 0
+    mode: box
+    on_value:
+      - script.execute: tv_layout_changed
+
+text_sensor:
+  - platform: template
+    id: tv_layout_summary
+    name: ${lang_key_led_layout}
+    icon: mdi:television-guide
+    entity_category: diagnostic
+
+button:
+  - platform: template
+    id: tv_layout_show
+    name: ${lang_key_show_led_layout}
+    icon: mdi:eye-outline
+    entity_category: config
+    on_press:
+      - script.execute: tv_layout_show_pattern
+
+light:
+  - id: !extend main_light
+    effects:
+      # The test pattern of "Show LED Layout", also usable on its own.
+      - addressable_lambda:
+          name: ${lang_key_led_layout}
+          update_interval: 100ms
+          lambda: |-
+            const int sides[4] = {(int) id(tv_segments_left).state, (int) id(tv_segments_top).state,
+                                  (int) id(tv_segments_right).state, (int) id(tv_segments_bottom).state};
+            const Color colours[4] = {Color(255, 0, 0), Color(0, 255, 0), Color(0, 0, 255), Color(255, 160, 0)};
+            int pixel = 0;
+            for (int side = 0; side < 4; side++) {
+              for (int i = 0; i < sides[side] && pixel < it.size(); i++, pixel++)
+                it[pixel] = colours[side];
+            }
+            for (; pixel < it.size(); pixel++)
+              it[pixel] = Color::BLACK;
+
+            // The first segment blinks white: that is where the strip starts.
+            if (it.size() > 0 && (millis() / 500) % 2 == 0)
+              it[0] = Color(255, 255, 255);
+
+script:
+  # Works out the segments per side for the chosen TV size and mounting.
+  - id: tv_layout_compute_preset
+    then:
+      - lambda: |-
+          const float inches = atoi(id(tv_size).current_option().c_str());
+          const bool wall = id(tv_mounting).active_index().value_or(0) == 1;
+          const int count = ${device_led_count};
+          const float segment_cm = ${device_led_strip_length_cm} / float(count);
+          const float inset_cm = 4.0f;
+
+          // 16:9 screen: width and height from the diagonal.
+          float side = (inches * 2.54f * 9.0f / sqrtf(337.0f) - 2 * inset_cm) / segment_cm;
+          float top = (inches * 2.54f * 16.0f / sqrtf(337.0f) - 2 * inset_cm) / segment_cm;
+          float bottom = wall ? top : 0.0f;
+
+          // Too short to go the whole way round: a smaller rectangle.
+          const float needed = 2 * side + top + bottom;
+          if (needed > count) {
+            side *= count / needed;
+            top *= count / needed;
+            bottom *= count / needed;
+          }
+          int s = lroundf(side), t = lroundf(top), b = lroundf(bottom);
+          while (2 * s + t + b > count) {
+            if (b > t)
+              b--;
+            else
+              t--;
+          }
+          id(tv_layout_preset) = {s, t, s, b};
+
+  # Fills in the segment numbers from the preset ("Custom" leaves them).
+  - id: tv_layout_apply_preset
+    then:
+      - if:
+          condition:
+            not:
+              select.is: { id: tv_size, options: ["${lang_key_custom}"] }
+          then:
+            - script.execute: tv_layout_compute_preset
+            - lambda: |-
+                id(tv_layout_applying) = true;
+                id(tv_segments_left).make_call().set_value(id(tv_layout_preset)[0]).perform();
+                id(tv_segments_top).make_call().set_value(id(tv_layout_preset)[1]).perform();
+                id(tv_segments_right).make_call().set_value(id(tv_layout_preset)[2]).perform();
+                id(tv_segments_bottom).make_call().set_value(id(tv_layout_preset)[3]).perform();
+                id(tv_layout_applying) = false;
+      - script.execute: tv_layout_changed
+
+  # A number changed: a change by hand turns the size into "Custom". The
+  # summary is written again in any case.
+  - id: tv_layout_changed
+    mode: queued
+    then:
+      - if:
+          condition:
+            and:
+              - lambda: return !id(tv_layout_applying);
+              - not:
+                  select.is: { id: tv_size, options: ["${lang_key_custom}"] }
+          then:
+            - script.execute: tv_layout_compute_preset
+            - if:
+                condition:
+                  lambda: |-
+                    const auto &preset = id(tv_layout_preset);
+                    return preset[0] != id(tv_segments_left).state || preset[1] != id(tv_segments_top).state ||
+                           preset[2] != id(tv_segments_right).state || preset[3] != id(tv_segments_bottom).state;
+                then:
+                  - select.set: { id: tv_size, option: "${lang_key_custom}" }
+      - text_sensor.template.publish:
+          id: tv_layout_summary
+          state: !lambda |-
+            const int l = id(tv_segments_left).state, t = id(tv_segments_top).state,
+                      r = id(tv_segments_right).state, b = id(tv_segments_bottom).state;
+            const int used = l + t + r + b, count = ${device_led_count};
+            char text[128];
+            snprintf(text, sizeof(text), "%s %d · %s %d · %s %d · %s %d = %d %s %d%s",
+                     "${lang_key_side_left}", l, "${lang_key_side_top}", t, "${lang_key_side_right}", r, "${lang_key_side_bottom}", b,
+                     used, "${lang_key_of}", count, used > count ? " (${lang_key_too_many})" : "");
+            return std::string(text);
+
+  # "Show LED Layout": the test pattern for 30 seconds, then back to what
+  # the light showed before.
+  - id: tv_layout_show_pattern
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: return id(main_light)->get_effect_name() != "${lang_key_led_layout}";
+          then:
+            - lambda: |-
+                auto *light = id(main_light);
+                id(tv_layout_return) = light->remote_values.is_on() ? light->get_current_effect_index() : UINT32_MAX;
+      - light.turn_on: { id: main_light, effect: "${lang_key_led_layout}" }
+      - delay: 30s
+      - if:
+          condition:
+            lambda: return id(main_light)->get_effect_name() == "${lang_key_led_layout}";
+          then:
+            - if:
+                condition:
+                  lambda: return id(tv_layout_return) == UINT32_MAX;
+                then:
+                  - light.turn_off: main_light
+                else:
+                  - light.turn_on:
+                      id: main_light
+                      effect: !lambda return id(main_light)->get_effect_name_by_index(id(tv_layout_return));
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - script.execute: tv_layout_changed

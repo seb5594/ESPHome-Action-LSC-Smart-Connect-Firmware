@@ -1,0 +1,60 @@
+# One socket: relay switch, its status LED (relay_led.yaml, if the device has
+# one per socket), an auto-off timer and its steps in the scripts that act on
+# all sockets (scripts.yaml).
+#
+# Included once per socket by sockets/<n>.yaml with `socket_index` (1..n).
+# Pins are taken from the device_pin_socket_* lists of the device definition.
+
+packages:
+  auto_off_timer: !include
+    file: ../features/auto_off_timer.yaml
+    vars:
+      timer_id: socket_${socket_index}
+
+      # A single plug only has one timer, no need for a number behind it.
+      timer_index: ${ 0 if socket_count == 1 else socket_index }
+      timer_action:
+        switch.turn_off: socket_${socket_index}
+  power_on: !include
+    file: ../features/power_on/target.yaml
+    vars:
+      target: socket_${socket_index}
+      target_domain: switch
+  led: !include >-
+    ${ 'relay_led.yaml' if (device_pin_socket_leds | length) >= socket_index else '../features/none.yaml' }
+
+switch:
+  - platform: gpio
+    id: socket_${socket_index}
+
+    # A single plug takes the device name, power strips number their sockets.
+    name: ${ '' if socket_count == 1 else lang_key_socket ~ ' ' ~ socket_index }
+    icon: mdi:power-socket-de
+    device_class: outlet
+    pin: ${ device_pin_socket_relays[socket_index - 1] }
+
+    # The power-on behaviour decides at boot (lib/features/power_on).
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - script.execute: socket_${socket_index}_auto_off_timer
+      - script.execute: socket_state_changed
+    on_turn_off:
+      - script.stop: socket_${socket_index}_auto_off_timer
+      - script.execute: socket_state_changed
+
+script:
+  - id: !extend socket_turn_all_on
+    then:
+      - switch.turn_on: socket_${socket_index}
+
+  - id: !extend socket_turn_all_off
+    then:
+      - switch.turn_off: socket_${socket_index}
+
+  - id: !extend socket_check_any_on
+    then:
+      - if:
+          condition:
+            switch.is_on: socket_${socket_index}
+          then:
+            - switch.turn_on: socket_any_on

@@ -1,0 +1,37 @@
+# Optional hardware around the light.
+#
+# Every feature switches itself on as soon as the device definition sets its
+# pin, nothing else to do:
+#
+#   device_pin_power_supply   enables the LED supply only while the light is on
+#   device_pin_power_button   button that toggles the light
+#   device_pin_mode_button    button that steps through the effects
+#   device_pin_ir_receiver    IR receiver, logs the codes of the remote
+#   device_pin_microphone     microphone (ADC) + a "Music Mode" light with
+#                             sound reactive effects (addressable lights only)
+#   device_pin_music_button   button that toggles music mode (needs microphone)
+#
+# The parts live in ../hardware/. Without a pin the empty lib/features/none.yaml
+# is included instead.
+
+substitutions:
+  device_pin_power_supply: NONE
+  device_pin_power_button: NONE
+  device_pin_mode_button: NONE
+  device_pin_ir_receiver: NONE
+  device_pin_microphone: NONE
+  device_pin_music_button: NONE
+
+packages:
+  power_supply: !include >-
+    ${ '../hardware/power_supply.yaml' if device_pin_power_supply != 'NONE' else '../../features/none.yaml' }
+  power_button: !include >-
+    ${ '../hardware/buttons/power.yaml' if device_pin_power_button != 'NONE' else '../../features/none.yaml' }
+  mode_button: !include >-
+    ${ '../hardware/buttons/mode.yaml' if device_pin_mode_button != 'NONE' else '../../features/none.yaml' }
+  ir_receiver: !include >-
+    ${ '../hardware/ir_receiver.yaml' if device_pin_ir_receiver != 'NONE' else '../../features/none.yaml' }
+  microphone: !include >-
+    ${ '../hardware/microphone.yaml' if device_pin_microphone != 'NONE' else '../../features/none.yaml' }
+  music_button: !include >-
+    ${ '../hardware/buttons/music.yaml' if device_pin_music_button != 'NONE' and device_pin_microphone != 'NONE' else '../../features/none.yaml' }

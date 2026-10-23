@@ -1,0 +1,79 @@
+# ESPHome's built-in addressable effects with hand tuned parameter sets.
+# https://esphome.io/components/light/#light-effects
+
+light:
+  - id: !extend main_light
+    effects:
+      # --- rainbows ----------------------------------------------------------
+      - addressable_rainbow:
+          name: Rainbow
+          speed: 10
+
+          # one full rainbow over the whole strip
+          width: ${device_led_count}
+      - addressable_rainbow:
+          name: Neon Cyberpunk Fast
+          speed: 35
+          width: 15
+      - addressable_rainbow:
+          name: Slow Zen Wave
+          speed: 2
+          width: 120
+
+      # --- colour wipes --------------------------------------------------------
+      - addressable_color_wipe:
+          name: Color Wipe
+      - addressable_color_wipe:
+          name: Glacier Ice Wipe
+          colors:
+            - { red: 0%, green: 40%, blue: 100%, num_leds: 6 }
+            - { red: 100%, green: 100%, blue: 100%, num_leds: 2 }
+            - { red: 0%, green: 80%, blue: 100%, num_leds: 4 }
+      - addressable_color_wipe:
+          name: Toxic Radiation Wipe
+          add_led_interval: 30ms
+          colors:
+            - { red: 0%, green: 100%, blue: 0%, num_leds: 8 }
+            - { red: 70%, green: 100%, blue: 0%, num_leds: 3 }
+
+      # --- scanners ------------------------------------------------------------
+      - addressable_scan:
+          name: Cylon (Scanner)
+          move_interval: 100ms
+          scan_width: 3
+      - addressable_scan:
+          name: Matrix Tracer Hyper
+          move_interval: 20ms
+          scan_width: 1
+
+      # --- twinkle -------------------------------------------------------------
+      - addressable_twinkle:
+          name: Twinkle
+          twinkle_probability: 5%
+          progress_interval: 30ms
+      - addressable_twinkle:
+          name: Slow Fireflies
+          twinkle_probability: 1%
+          progress_interval: 45ms
+      - addressable_random_twinkle:
+          name: Random Twinkle
+          twinkle_probability: 7%
+          progress_interval: 32ms
+      - addressable_random_twinkle:
+          name: Cosmic Stardust Chaotic
+          twinkle_probability: 14%
+          progress_interval: 15ms
+
+      # --- fireworks -----------------------------------------------------------
+      - addressable_fireworks:
+          name: Fireworks
+          update_interval: 32ms
+          spark_probability: 25%
+          use_random_color: false
+          fade_out_rate: 120
+      - addressable_fireworks:
+          name: Supernova Explosion
+          update_interval: 10ms
+          spark_probability: 45%
+          use_random_color: true
+          fade_out_rate: 65

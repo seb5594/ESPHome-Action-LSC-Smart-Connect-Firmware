@@ -1,0 +1,48 @@
+# E1.31 / sACN: DMX over UDP on port 5568, as sent by OpenRGB, xLights, Jinx!
+# or a Razer Chroma bridge. Send it unicast to the IP of the light.
+#
+# One universe, three channels per pixel (red, green, blue) from channel 1 on.
+# ESPHome takes UDP packets up to 508 bytes, that is 127 pixels, more than
+# any light of this project has.
+
+substitutions:
+  # The universe the light listens to, most programs start with 1.
+  light_sync_e131_universe: 1
+  light_sync_e131_option: "[UDP-Port:  5568] Gaming-Sync (Razer Chroma / OpenRGB) (E1.31)"
+
+udp:
+  - id: light_sync_e131
+    port: 5568
+    on_receive:
+      - lambda: |-
+          // Root layer "ASC-E1.17", start code 0 (dimmer levels) in the DMP layer.
+          static const uint8_t PACKET_ID[] = {'A', 'S', 'C', '-', 'E', '1', '.', '1', '7', 0, 0, 0};
+          if (data.size() < 126 || memcmp(&data[4], PACKET_ID, sizeof(PACKET_ID)) != 0 || data[125] != 0)
+            return;
+          if (((data[113] << 8) | data[114]) != ${light_sync_e131_universe})
+            return;
+
+          // Property value count: the start code plus the DMX channels.
+          const size_t channels = std::min<size_t>(((data[123] << 8) | data[124]) - 1, data.size() - 126);
+          std::vector<int> colors(channels / 3);
+          for (size_t i = 0; i < colors.size(); i++) {
+            const uint8_t *rgb = &data[126 + i * 3];
+            colors[i] = (uint32_t(rgb[0]) << 16) | (rgb[1] << 8) | rgb[2];
+          }
+          id(light_sync_show).execute(0, colors);
+
+select:
+  - id: !extend light_sync_protocol
+    options:
+      - ${light_sync_e131_option}
+
+script:
+  - id: !extend light_sync_listen
+    then:
+      - if:
+          condition:
+            select.is: { id: light_sync_protocol, options: ["${light_sync_e131_option}"] }
+          then:
+            - lambda: id(light_sync_e131)->enable_loop();
+          else:
+            - lambda: id(light_sync_e131)->disable_loop();

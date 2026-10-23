@@ -1,0 +1,27 @@
+# The firmware itself: its name, its version and where the project's own
+# components come from. Part of core.yaml, so of every device.
+#
+# firmware_version_base is the number all devices share, the version of a
+# firmware adds the build of its device (device_firmware_build), e.g.
+# 2.0.0.3. scripts/bump_firmware_version.py counts it up.
+
+packages:
+  signature: !include .signature.yaml
+
+substitutions:
+  firmware_project: esphome-action-lsc-smart-connect-firmware
+  firmware_version_base: 2.0.0
+  firmware_version: ${firmware_version_base}.${device_firmware_build}
+
+  # Where ESPHome gets the project's own components (components/) from: the
+  # firmware folder on GitHub. With a local copy, set the folder relative to
+  # your ESPHome configuration instead:
+  #
+  #   firmware_components_source: Action LSC Smart Connect Firmware/components
+  #
+  # The release archive sets that already.
+  firmware_components_source:
+    type: git
+    url: https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware
+    ref: main
+    path: Action LSC Smart Connect Firmware/components

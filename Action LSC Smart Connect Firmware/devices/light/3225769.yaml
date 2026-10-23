@@ -1,0 +1,31 @@
+# LSC Smart Connect Wall Washer Light (Action 3225769)
+#
+# Light bar that washes a wall with colour: three LED sections, each driven by
+# a WS2811 as one addressable pixel, a touch key (TTP223) and a Tuya T1-U-HL
+# module (BK7238).
+#
+# Pins from the teardown and the original Tuya configuration ("mosi":"16",
+# "key_pin":"6", "colororder":"0" = RGB), checked with OpenBeken:
+# https://www.elektroda.com/rtvforum/topic4184137.html
+# Not flashed with ESPHome yet: tell us how it goes.
+#
+# Next to a TV it can show colour zones of the Eurodomest HDMI Sync Box: set
+# `hdmi_sync_box` in your device file (see
+# lib/light/sync/protocols/hdmi_sync_box.yaml).
+
+packages:
+  board: !include ../../lib/boards/bk7238.yaml
+  light: !include ../../lib/light/addressable/led_strip.yaml
+
+substitutions:
+  device_product_name: Wall Washer Light
+  device_product_id: 3225769
+  device_researched_by: elektroda.com community
+  device_reference:     https://www.elektroda.com/rtvforum/topic4184137.html
+
+  # Three WS2811, one per LED section, data on P16 (SPI MOSI).
+  device_led_count: 3
+  device_led_channel_colors: RGB
+
+  # Touch key, low while touched.
+  device_pin_power_button: P6

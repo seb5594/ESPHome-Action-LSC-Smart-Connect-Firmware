@@ -1,0 +1,10 @@
+# Switch the LED supply off while the light is off (saves standby power,
+# some strips glow faintly otherwise).
+
+power_supply:
+  - id: led_power_supply
+    pin: ${device_pin_power_supply}
+
+light:
+  - id: !extend main_light
+    power_supply: led_power_supply

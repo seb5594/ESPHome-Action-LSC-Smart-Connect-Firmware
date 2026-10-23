@@ -1,0 +1,34 @@
+# The LED of one socket that shows its relay, part of socket.yaml. Power strips
+# without an LED per socket leave device_pin_socket_leds empty.
+
+output:
+  - platform: gpio
+    id: socket_${socket_index}_led
+    pin:
+      number: ${ device_pin_socket_leds[socket_index - 1] }
+      inverted: ${device_socket_leds_inverted}
+
+script:
+  - id: !extend socket_update_leds
+    then:
+      - if:
+          condition:
+            select.is: { id: socket_status_led_mode, options: ["${lang_key_default}"] }
+          then:
+            - if:
+                condition:
+                  switch.is_on: socket_${socket_index}
+                then:
+                  - output.turn_on: socket_${socket_index}_led
+                else:
+                  - output.turn_off: socket_${socket_index}_led
+          else:
+            - if:
+                condition:
+                  and:
+                    - select.is: { id: socket_status_led_mode, options: ["${lang_key_invert}"] }
+                    - switch.is_off: socket_${socket_index}
+                then:
+                  - output.turn_on: socket_${socket_index}_led
+                else:
+                  - output.turn_off: socket_${socket_index}_led

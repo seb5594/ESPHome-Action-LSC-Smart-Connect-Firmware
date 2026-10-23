@@ -1,0 +1,24 @@
+# Beken BK7231T (Tuya WB2S, WB3S, WB2L, WBLC5, ...), the older sibling of the
+# BK7231N, found in LSC devices from before 2023.
+#
+# Good to know:
+#   - P0/P1 are UART2, used for the serial log while `debug: true`.
+#   - P10/P11 are UART1, used for flashing and by Tuya MCU devices.
+#   - P23 is the only ADC pin.
+#   - Many of these devices can be flashed without opening them, with
+#     tuya-cloudcutter.
+
+packages:
+  libretiny: !include libretiny.yaml
+
+substitutions:
+  board_chip: bk7231t
+
+  # UART1, where a Tuya MCU is connected (lib/features/tuya_mcu/hub.yaml).
+  board_pin_mcu_tx: P11
+  board_pin_mcu_rx: P10
+
+bk72xx:
+  board: generic-${board_chip}-qfn32-tuya
+  framework:
+    version: ${board_framework_version}

@@ -1,0 +1,61 @@
+# LED power limit: how bright the strip may get, as a select in Home Assistant.
+#
+# Less light means less current through the device and its power supply, and
+# less heat in small boxes like the HDMI Sync Box: a strip at full white draws
+# a lot more than the electronics around it. The limit scales the colour
+# correction of the strip, so Home Assistant keeps its full brightness range
+# and 100 % simply means "as bright as allowed".
+#
+# Included by led_strip.yaml as soon as the device definition sets
+# `device_led_power_limit` to one of the options below (in percent).
+
+select:
+  - platform: template
+    id: light_power_limit
+    name: ${lang_key_led_power_limit}
+    icon: mdi:flash-triangle-outline
+    entity_category: config
+    optimistic: true
+    restore_value: true
+
+    # The script below reads the number from the text of the option.
+    options: ["100 %", "75 %", "50 %", "25 %"]
+    initial_option: "${device_led_power_limit} %"
+    on_value:
+      - script.execute: light_apply_power_limit
+
+script:
+  - id: light_apply_power_limit
+    then:
+      # The select restores its value before the light is set up, the boot
+      # automation below applies it once the light is ready.
+      - if:
+          condition:
+            lambda: return id(main_light)->is_ready();
+          then:
+            - lambda: |-
+                const float limit = atoi(id(light_power_limit).current_option().c_str()) / 100.0f;
+                auto *strip = static_cast<light::AddressableLight *>(id(main_light)->get_output());
+                strip->set_correction(
+                    ${ (device_led_color_correct.split()[0] | replace('%', '') | float) / 100 } * limit,
+                    ${ (device_led_color_correct.split()[1] | replace('%', '') | float) / 100 } * limit,
+                    ${ (device_led_color_correct.split()[2] | replace('%', '') | float) / 100 } * limit,
+                    ${ (device_led_color_correct.split()[3] | replace('%', '') | float) / 100 if device_led_color_correct.split() | length > 3 else 1.0 } * limit);
+
+            # A plain colour is painted again with the new limit, an effect
+            # or a sync stream picks it up with its next frame. A light
+            # call instead of repainting the pixels directly keeps a fade that
+            # is still running intact (right after boot, for example).
+            - if:
+                condition:
+                  and:
+                    - switch.is_off: light_streaming
+                    - lambda: return id(main_light)->remote_values.is_on() && id(main_light)->get_current_effect_index() == 0;
+                then:
+                  - light.turn_on: main_light
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - script.execute: light_apply_power_limit

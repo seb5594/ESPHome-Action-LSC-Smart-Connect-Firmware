@@ -1,0 +1,6 @@
+packages:
+  previous: !include 6.yaml
+  socket_7: !include
+    file: ../socket.yaml
+    vars:
+      socket_index: 7

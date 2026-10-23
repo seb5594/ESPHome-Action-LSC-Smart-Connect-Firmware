@@ -1,0 +1,104 @@
+# Sync: the light shows the colours that something else streams to it, e.g.
+# the screen of a PC game or of an HDMI Sync Box. The source is picked in
+# Home Assistant ("Sync Protocol"):
+#
+#   protocols/e131.yaml            E1.31 / sACN, UDP port 5568: OpenRGB,
+#                                  xLights, Razer Chroma (through a bridge)
+#   protocols/wled.yaml            WLED realtime, UDP port 21324: Hyperion,
+#                                  LedFx, Prismatik, another WLED
+#   protocols/hdmi_sync_box.yaml   colour zones of an HDMI Sync Box, only on
+#                                  lights with `hdmi_sync_box` set
+#
+# While a source is picked the light is on and shows the stream and nothing
+# else, "None" ends it and switches the light off again. The protocols only
+# listen while they are picked.
+#
+# A protocol decodes its packets into colours (0xWWRRGGBB) and hands them to
+# light_sync_show, which knows how this light shows them:
+#
+#   addressable light   colour n -> LED n (show/strip.yaml, the default)
+#   PWM light           the first colour -> the outputs named in
+#                       light_sync_outputs (show/outputs.yaml)
+#
+# So a light type only says which outputs it has, if it is not addressable,
+# e.g. `light_sync_outputs: red green blue cold_white warm_white`.
+#
+# Not for lights behind a Tuya MCU: every frame would turn into a burst of
+# serial commands that the MCU cannot keep up with.
+
+substitutions:
+  light_sync_outputs: strip
+
+  # NONE, or the device_hostname of an HDMI Sync Box whose colour zones this
+  # light shows, e.g. a wall washer next to the TV.
+  hdmi_sync_box: NONE
+
+packages:
+  # Defines light_sync_show, which puts the colours of one frame on the light.
+  show: !include >-
+    ${ 'show/strip.yaml' if light_sync_outputs == 'strip' else 'show/outputs.yaml' }
+
+  e131: !include protocols/e131.yaml
+  wled: !include protocols/wled.yaml
+  hdmi_sync_box: !include >-
+    ${ 'protocols/hdmi_sync_box.yaml' if hdmi_sync_box != 'NONE' else '../../features/none.yaml' }
+
+select:
+  - platform: template
+    id: light_sync_protocol
+    name: ${lang_key_sync_protocol}
+    icon: mdi:protocol
+    entity_category: config
+    optimistic: true
+    restore_value: true
+
+    # The protocols add their own option behind this one.
+    options:
+      - ${lang_key_none}
+
+    # light_streaming remembers whether a stream was running, so switching
+    # from one source to another leaves the light as it is.
+    on_value:
+      - if:
+          condition:
+            lambda: return id(light_sync_ready);
+          then:
+            - script.execute: light_sync_listen
+      - if:
+          condition:
+            select.is: { id: light_sync_protocol, options: ["${lang_key_none}"] }
+          then:
+            - if:
+                condition:
+                  switch.is_on: light_streaming
+                then:
+                  - switch.turn_off: light_streaming
+                  - light.turn_off: main_light
+          else:
+            - if:
+                condition:
+                  switch.is_off: light_streaming
+                then:
+                  - switch.turn_on: light_streaming
+                  - light.turn_on: { id: main_light, effect: None }
+
+globals:
+  # The listeners can be switched once they are set up. The select restores
+  # its value before that, so its first call is skipped: switching a
+  # listener off that early would keep it from ever being set up.
+  - id: light_sync_ready
+    type: bool
+    initial_value: "false"
+
+script:
+  # Every protocol adds a step that starts or stops its listener, depending
+  # on whether it is the one picked.
+  - id: light_sync_listen
+    then: []
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: id(light_sync_ready) = true;
+        - script.execute: light_sync_listen

@@ -1,0 +1,9 @@
+# Network status LED: blinks while the device is not connected, off otherwise.
+
+substitutions:
+  device_status_led_inverted: true
+
+status_led:
+  pin:
+    number: ${device_pin_status_led}
+    inverted: ${device_status_led_inverted}

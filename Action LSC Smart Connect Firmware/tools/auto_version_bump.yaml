@@ -1,0 +1,39 @@
+# Counts firmware_version_base up after every successful build.
+#
+# firmware_version_base lives in lib/core/firmware.yaml. With this file in
+# your device definition, each build that produces a new firmware raises it
+# by one patch level (2.0.0 -> 2.0.1). The number is baked in while ESPHome reads the YAML,
+# so the build that triggers the change still carries the old number, the
+# next build gets the new one. Builds that fail, or that have nothing new to
+# build, leave the number alone.
+#
+# For whoever builds the firmware, not for everybody who uses it. It needs a
+# local copy of this project, a `github://` package is only a download cache
+# and would lose the change. Add it next to the device:
+#
+#   packages:
+#     device: !include Action LSC Smart Connect Firmware/devices/socket/3202087.2.yaml
+#     version_bump: !include Action LSC Smart Connect Firmware/tools/auto_version_bump.yaml
+#
+# The script is tools/bump_firmware_version.py. It also works on the command
+# line, and setting LSC_SKIP_VERSION_BUMP=1 in the environment switches the
+# build step off. Counting up changes the version inside the firmware, so
+# every build compiles most of ESPHome again instead of just your changes.
+
+substitutions:
+  # The absolute path of the firmware folder on the machine that builds. This
+  # is where the Home Assistant ESPHome app has it, if the folder sits in your
+  # ESPHome folder (install.sh and the release archive put it there). Set the right path in your device file
+  # otherwise: a wrong one stops the build, right after PlatformIO says
+  # "Building in release mode", without further explanation.
+  firmware_project_dir: /config/esphome/Action LSC Smart Connect Firmware
+
+esphome:
+  # PlatformIO runs the script once the firmware is linked ...
+  platformio_options:
+    extra_scripts:
+      - post:${firmware_project_dir}/tools/bump_firmware_version.py
+
+  # ... and the script has to be told which project to change.
+  environment_variables:
+    LSC_PROJECT_DIR: ${firmware_project_dir}

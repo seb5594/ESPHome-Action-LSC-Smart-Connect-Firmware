@@ -1,0 +1,181 @@
+# What you operate: the siren switch, its light, the button on the device, the
+# sound and light selects and the signal buttons. The sounds themselves are in
+# sounds.yaml.
+
+switch:
+  - platform: gpio
+    id: siren_light
+    name: ${lang_key_siren_light}
+    pin: ${device_pin_siren_light}
+
+  - platform: template
+    id: siren
+    name: ${lang_key_siren}
+    icon: mdi:alarm-light
+    optimistic: true
+    turn_on_action:
+      # ESPHome runs this before the switch reports "on". The sounds loop while
+      # the switch is on, so it has to say so first or they stop right away.
+      - switch.template.publish: { id: siren, state: true }
+      - script.execute: siren_run
+      - script.execute: siren_auto_off_timer
+    turn_off_action:
+      - script.stop: siren_auto_off_timer
+      - script.execute: siren_stop_sounds
+
+binary_sensor:
+  - platform: gpio
+    id: siren_pair_button
+    name: ${lang_key_pair_button}
+    pin:
+      number: ${device_pin_pair_button}
+      mode: INPUT
+      inverted: true
+    on_press:
+      - if:
+          condition:
+            switch.is_on: siren
+          then:
+            - switch.turn_off: siren
+            - logger.log: Alarm silenced with the button on the device.
+          else:
+            - script.execute: siren_test_chime
+
+select:
+  # New options go to the end: the select remembers its position.
+  - platform: template
+    id: siren_sound
+    name: ${lang_key_siren_sound}
+    icon: mdi:music-note
+    optimistic: true
+    restore_value: true
+    options:
+      - ${lang_key_siren_steady}
+      - ${lang_key_siren_pulse}
+      - ${lang_key_siren_two_tone}
+      - ${lang_key_siren_wail}
+      - ${lang_key_siren_yelp}
+      - ${lang_key_siren_fire_alarm}
+      - ${lang_key_siren_co_alarm}
+      - ${lang_key_siren_sos}
+
+  - platform: template
+    id: siren_light_mode
+    name: ${lang_key_siren_light_mode}
+    icon: mdi:alarm-light-outline
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options:
+      - ${lang_key_siren_light_flash}
+      - ${lang_key_siren_light_steady}
+      - ${lang_key_off}
+
+button:
+  - platform: template
+    name: ${lang_key_siren_test_chime}
+    icon: mdi:bell-ring
+    on_press:
+      - script.execute: siren_test_chime
+
+  # One chirp when the alarm system arms, two when it disarms.
+  - platform: template
+    name: ${lang_key_siren_arm_chirp}
+    icon: mdi:shield-lock
+    on_press:
+      - script.execute: siren_chirp_once
+
+  - platform: template
+    name: ${lang_key_siren_disarm_chirp}
+    icon: mdi:shield-off
+    on_press:
+      - script.execute: siren_chirp_twice
+
+script:
+  # Starts the sound picked in the select. The steady tone is the one to fall
+  # back on, e.g. while the select has no value yet.
+  - id: siren_run
+    mode: restart
+    then:
+      - script.execute: siren_stop_sounds
+      - if:
+          condition:
+            select.is: { id: siren_light_mode, options: ["${lang_key_siren_light_steady}"] }
+          then:
+            - switch.turn_on: siren_light
+      - if:
+          condition:
+            select.is: { id: siren_sound, options: ["${lang_key_siren_pulse}"] }
+          then:
+            - script.execute: siren_sound_pulse
+      - if:
+          condition:
+            select.is: { id: siren_sound, options: ["${lang_key_siren_two_tone}"] }
+          then:
+            - script.execute: siren_sound_two_tone
+      - if:
+          condition:
+            select.is: { id: siren_sound, options: ["${lang_key_siren_wail}"] }
+          then:
+            - script.execute: siren_sound_wail
+      - if:
+          condition:
+            select.is: { id: siren_sound, options: ["${lang_key_siren_yelp}"] }
+          then:
+            - script.execute: siren_sound_yelp
+      - if:
+          condition:
+            select.is: { id: siren_sound, options: ["${lang_key_siren_fire_alarm}"] }
+          then:
+            - script.execute: siren_sound_fire_alarm
+      - if:
+          condition:
+            select.is: { id: siren_sound, options: ["${lang_key_siren_co_alarm}"] }
+          then:
+            - script.execute: siren_sound_co_alarm
+      - if:
+          condition:
+            select.is: { id: siren_sound, options: ["${lang_key_siren_sos}"] }
+          then:
+            - script.execute: siren_sound_sos
+      - if:
+          condition:
+            not:
+              select.is:
+                id: siren_sound
+                options:
+                  - ${lang_key_siren_pulse}
+                  - ${lang_key_siren_two_tone}
+                  - ${lang_key_siren_wail}
+                  - ${lang_key_siren_yelp}
+                  - ${lang_key_siren_fire_alarm}
+                  - ${lang_key_siren_co_alarm}
+                  - ${lang_key_siren_sos}
+          then:
+            - script.execute: siren_sound_steady
+
+  # The light follows the sound only in light mode "flash". The sounds call
+  # these instead of switching the light themselves.
+  - id: siren_flash_on
+    then:
+      - if:
+          condition:
+            select.is: { id: siren_light_mode, options: ["${lang_key_siren_light_flash}"] }
+          then:
+            - switch.turn_on: siren_light
+
+  - id: siren_flash_off
+    then:
+      - if:
+          condition:
+            select.is: { id: siren_light_mode, options: ["${lang_key_siren_light_flash}"] }
+          then:
+            - switch.turn_off: siren_light
+
+  - id: siren_flash_toggle
+    then:
+      - if:
+          condition:
+            select.is: { id: siren_light_mode, options: ["${lang_key_siren_light_flash}"] }
+          then:
+            - switch.toggle: siren_light

@@ -1,0 +1,28 @@
+# LSC Smart Connect Smart Plug with energy monitoring (Action 3202088)
+# WB2S module (BK7231T), BL0937.
+#
+# Research: OpenBeken device list, https://www.elektroda.com/rtvforum/topic4038087.html
+# Implemented from that source, not tested with this project yet: tell us how
+# it goes.
+
+packages:
+  board: !include ../../lib/boards/bk7231t.yaml
+  socket: !include ../../lib/socket/power_socket.yaml
+
+substitutions:
+  device_product_name: Smart Plug
+  device_product_id: 3202088
+  device_researched_by: elektroda.com community
+  device_reference:     https://www.elektroda.com/rtvforum/topic4038087.html
+
+  device_pin_socket_relays: [P6]
+  device_pin_socket_leds: [P8]
+  device_socket_leds_inverted: false
+  device_pin_button: P7
+  device_pin_status_led: P10
+
+  device_pin_bl0937_sel: P11
+  device_pin_bl0937_cf: P26
+  device_pin_bl0937_cf1: P24
+  device_energy_current_resistor: "0.001"
+  device_energy_voltage_divider: "795"

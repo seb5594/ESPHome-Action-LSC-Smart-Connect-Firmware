@@ -1,0 +1,39 @@
+# Power strips only: one switch for all sockets, with its own auto-off timer.
+# It shows "on" as long as at least one socket is on.
+
+packages:
+  auto_off_timer: !include
+    file: ../features/auto_off_timer.yaml
+    vars:
+      timer_id: socket_master
+      timer_index: 0
+      timer_action:
+        switch.turn_off: socket_master
+
+switch:
+  - platform: template
+    id: socket_master
+    name: ${lang_key_power_strip}
+    icon: mdi:power-socket-de
+    device_class: outlet
+
+    # Its state comes from the sockets, restoring it would switch them all.
+    restore_mode: DISABLED
+    turn_on_action:
+      - script.execute: socket_turn_all_on
+      - script.execute: socket_master_auto_off_timer
+    turn_off_action:
+      - script.stop: socket_master_auto_off_timer
+      - script.execute: socket_turn_all_off
+
+script:
+  - id: !extend socket_state_changed
+    then:
+      - script.execute: socket_check_any_on
+      - if:
+          condition:
+            switch.is_on: socket_any_on
+          then:
+            - switch.template.publish: { id: socket_master, state: true }
+          else:
+            - switch.template.publish: { id: socket_master, state: false }

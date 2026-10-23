@@ -1,0 +1,27 @@
+# PWM outputs for the red, green and blue channel.
+# Pins come from the device definition, limits from ../settings.yaml.
+
+output:
+  - platform: libretiny_pwm
+    id: output_red
+    pin: ${device_pin_red}
+    frequency: ${device_pwm_frequency}
+    min_power: ${device_pwm_min_power}
+    max_power: ${device_pwm_max_power}
+    zero_means_zero: true
+
+  - platform: libretiny_pwm
+    id: output_green
+    pin: ${device_pin_green}
+    frequency: ${device_pwm_frequency}
+    min_power: ${device_pwm_min_power}
+    max_power: ${device_pwm_max_power}
+    zero_means_zero: true
+
+  - platform: libretiny_pwm
+    id: output_blue
+    pin: ${device_pin_blue}
+    frequency: ${device_pwm_frequency}
+    min_power: ${device_pwm_min_power}
+    max_power: ${device_pwm_max_power}
+    zero_means_zero: true

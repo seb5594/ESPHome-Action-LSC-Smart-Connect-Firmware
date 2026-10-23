@@ -1,0 +1,23 @@
+# Example device file for whoever builds the firmware: after every successful
+# build firmware_version_base is counted up (2.0.0 -> 2.0.1). See
+# "Action LSC Smart Connect Firmware/tools/auto_version_bump.yaml" for how it
+# works and what to keep in mind.
+#
+# Needs the local copy of the firmware folder next to this file, like
+# example-living-room-mood-light.yaml.
+
+packages:
+  device: !include Action LSC Smart Connect Firmware/devices/socket/3202087.2.yaml
+  version_bump: !include Action LSC Smart Connect Firmware/tools/auto_version_bump.yaml
+
+substitutions:
+  device_hostname: kitchen-plug
+  device_friendly_name: Kitchen Plug
+
+  # Absolute path of the firmware folder. This is the default, it is only
+  # needed here if the folder lives somewhere else:
+  # firmware_project_dir: /config/esphome/Action LSC Smart Connect Firmware
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
