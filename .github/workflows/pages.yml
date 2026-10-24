@@ -4,8 +4,8 @@ name: Project page
 # flasher loads the firmware from the same address, so the serial images and
 # manifests of the latest release are copied into site/firmware/ here.
 #
-# Needs Pages set to "GitHub Actions" in the repository settings (and a public
-# repository on a free plan).
+# Needs Pages set to "GitHub Actions" in the repository settings and a public
+# repository (on a free plan): while the repository is private, it skips.
 
 on:
   push:
@@ -26,6 +26,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
