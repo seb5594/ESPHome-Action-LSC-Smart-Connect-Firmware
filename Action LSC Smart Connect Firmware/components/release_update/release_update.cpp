@@ -129,13 +129,15 @@ void ReleaseUpdate::perform(bool force) {
   this->defer([this, info]() { this->install_(info); });
 }
 
-void ReleaseUpdate::install_from(const std::string &manifest_url) {
+bool ReleaseUpdate::install_from(const std::string &manifest_url) {
   update::UpdateInfo info;
   if (!this->read_manifest_(manifest_url, info))
-    return;
+    return false;
   this->source_ = manifest_url;
   this->update_info_ = info;
+  this->state_ = update::UPDATE_STATE_INSTALLING;
   this->defer([this, info]() { this->install_(info); });
+  return true;
 }
 
 void ReleaseUpdate::set_progress_(float progress) {

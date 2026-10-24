@@ -22,13 +22,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install PyYAML
-        run: pip install pyyaml
+      # pycryptodome writes the Tuya storage for the device detection tests,
+      # g++ builds the detection around them.
+      - name: Install PyYAML and pycryptodome
+        run: pip install pyyaml pycryptodome
 
       - name: Run the tests
         run: python -m unittest discover -s tests -v
 
-      # README.md and docs/devices.md are generated from the device files.
+      # The web flasher of the project page against a simulated chip.
+      - name: Test the web flasher
+        run: node --test tests/web_flasher/*.test.mjs
+
+      # README.md, docs/devices.md, the device finder, the device list of the
+      # starter and of the project page are generated from the device files.
       - name: Device overview up to date
         run: python scripts/devices.py docs --check
 
@@ -87,6 +94,37 @@ jobs:
       - name: Validate
         run: esphome config ci-test.yaml
 
+  starter:
+    # The starter firmware of every chip, in both languages.
+    name: starter ${{ matrix.chip }} (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chip: [bk7231n, bk7231t, bk7238, rtl8710bn]
+        language: [en, de]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ESPHome
+        run: pip install esphome
+
+      - name: Validate
+        run: |
+          cat > ci-starter.yaml <<EOF
+          packages:
+            starter: !include $FIRMWARE/lib/starter/starter.yaml
+          substitutions:
+            starter_chip: ${{ matrix.chip }}
+            language: ${{ matrix.language }}
+            firmware_components_source: $FIRMWARE/components
+          EOF
+          esphome config ci-starter.yaml
+
   minimum-version:
     # Every device against the oldest ESPHome release that lib/core/core.yaml
     # promises (min_version), so that promise stays true.
@@ -138,6 +176,7 @@ jobs:
           - "socket/3211131 - Power Strip (3 Sockets + 2 USB).yaml"      # power strip with energy monitoring
           - "socket/2578685 - Smart Plug.yaml"                            # plug, BK7231T
           - "siren/970772 - Siren.yaml"                                   # siren, RTL8710BN
+          - "starter bk7238"                                              # starter firmware, device detection
     steps:
       - uses: actions/checkout@v4
 
@@ -154,10 +193,16 @@ jobs:
         run: pip install esphome
 
       - name: Write a device file like a user would
+        env:
+          DEVICE: ${{ matrix.device }}
         run: |
-          cat > ci-test.yaml <<EOF
+          if [ "${DEVICE%% *}" = starter ]; then
+            printf 'packages:\n  starter: !include %s/lib/starter/starter.yaml\nsubstitutions:\n  starter_chip: %s\n  firmware_components_source: %s/components\n' \
+              "$FIRMWARE" "${DEVICE#starter }" "$FIRMWARE" > ci-test.yaml
+          else
+            cat > ci-test.yaml <<EOF
           packages:
-            device: !include "$FIRMWARE/devices/${{ matrix.device }}"
+            device: !include "$FIRMWARE/devices/$DEVICE"
           substitutions:
             device_hostname: ci-test
             firmware_components_source: $FIRMWARE/components
@@ -165,6 +210,7 @@ jobs:
             ssid: ci-network
             password: ci-password
           EOF
+          fi
 
       - name: Compile
         run: esphome compile ci-test.yaml

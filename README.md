@@ -184,10 +184,19 @@ compare the module and the pins with the file before flashing.
 
 ## Getting started
 
-You need a device that already runs ESPHome (or another LibreTiny firmware), or you flash it first. That
-part is not covered here: [ltchiptool](https://github.com/libretiny-eu/ltchiptool) over UART handles the
-Beken, Realtek and LN882H chips, [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter)
-works over the air for many devices with older Tuya firmware.
+You need a device that already runs ESPHome (or another LibreTiny firmware), or you flash it first:
+
+- **In the browser:** the [project page](https://seb5594.github.io/ESPHome-Action-LSC-Smart-Connect-Firmware/)
+  flashes Beken chips (BK7231N, BK7231T, BK7238) over a USB serial adapter, recognises the chip by itself and
+  saves the original firmware first. Chrome or Edge on a computer.
+- **The starter firmware** (`lsc-starter-<chip>-<language>` in every release) is the easy way in: flash it once,
+  join its hotspot, and it finds out which device it runs on, from the configuration the original firmware left
+  in the flash, from a Tuya MCU, or with a question or two ("press the button", "which colour does the light
+  show"). Certain: it installs the firmware of the device by itself. Otherwise it proposes one and waits for a
+  click. Details: [device_detect](Action%20LSC%20Smart%20Connect%20Firmware/components/device_detect/device_detect.md).
+- [ltchiptool](https://github.com/libretiny-eu/ltchiptool) over UART handles every chip here (the RTL8710BN of
+  the siren too), [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter) works over the air
+  for many devices with older Tuya firmware.
 
 ### Quick start with Home Assistant
 
@@ -291,7 +300,7 @@ device or for sharing with someone who doesn't run ESPHome:
 
 Updates come like for any ESPHome device: the "Firmware" entity checks the latest release, Home Assistant offers
 the new version, one click installs it. "Firmware Language" switches the device to the other language the same
-way, over WiFi. The WiFi settings stay. After a change of language Home Assistant sees the entities under their
+way, over WiFi, "Change Device" goes back to the starter firmware to pick another device. The WiFi settings stay. After a change of language Home Assistant sees the entities under their
 new names as new ones, remove the old ones there.
 
 <details>
@@ -302,10 +311,11 @@ runs on the chip it was built for. Within one chip, ESPHome builds every pin, li
 firmware. Switching the language at runtime fails for a similar reason: Home Assistant tells entities apart by
 their names, so new names are new entities either way. Hence one small file per device and language.
 
-The release firmware already installs updates and the other language over WiFi
-([release_update](Action%20LSC%20Smart%20Connect%20Firmware/components/release_update/release_update.md)). A
-small starter firmware per chip that finds out which device it runs on and installs the right firmware is the
-next step: [docs/roadmap.md](docs/roadmap.md).
+What comes close: one **starter firmware per chip** that finds out which device it runs on and installs the
+right firmware over WiFi (see Getting started), and the release firmware installs updates and the other
+language the same way
+([release_update](Action%20LSC%20Smart%20Connect%20Firmware/components/release_update/release_update.md)).
+"Change Device" on a release firmware goes back to the starter.
 
 </details>
 
@@ -383,6 +393,8 @@ shows the first one. Send the stream to the IP of the light, a packet carries up
 | [components/rgb_cct_strip](Action%20LSC%20Smart%20Connect%20Firmware/components/rgb_cct_strip/rgb_cct_strip.md) | the light for strips with white LEDs |
 | [components/uart_led_strip](Action%20LSC%20Smart%20Connect%20Firmware/components/uart_led_strip/uart_led_strip.md) | LED strips behind a UART (HDMI Sync Box) |
 | [components/release_update](Action%20LSC%20Smart%20Connect%20Firmware/components/release_update/release_update.md) | firmware updates from the releases, on Beken, Realtek and LN882H chips |
+| [components/device_detect](Action%20LSC%20Smart%20Connect%20Firmware/components/device_detect/device_detect.md) | the device detection of the starter firmware |
+| [site/](site/) | the project page with the web flasher, published by `.github/workflows/pages.yml` |
 | [docs/roadmap.md](docs/roadmap.md) | what is planned: every Action device, a starter firmware per chip |
 | [CHANGELOG.md](CHANGELOG.md) | what changed, and how to move from 1.x |
 

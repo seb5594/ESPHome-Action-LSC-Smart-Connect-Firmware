@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Device overview of the project, read from the device files.
 
-    python scripts/devices.py docs           update README.md, docs/devices.md and the device
-                                             finder (Action LSC Smart Connect Firmware/device.yaml)
+    python scripts/devices.py docs           update README.md, docs/devices.md, the device finder
+                                             (Action LSC Smart Connect Firmware/device.yaml), the
+                                             device list of the starter firmware (lib/starter/candidates.yaml)
+                                             and of the project page (site/devices.json)
     python scripts/devices.py docs --check   only check that both are up to date (CI)
     python scripts/devices.py matrix         build list for the release firmware as JSON
 
@@ -28,6 +30,9 @@ CATALOG_FILE = ROOT / "docs" / "catalog.yaml"
 README_FILE = ROOT / "README.md"
 DETAILS_FILE = ROOT / "docs" / "devices.md"
 HELPER_FILE = FIRMWARE_DIR / "device.yaml"
+CANDIDATES_FILE = FIRMWARE_DIR / "lib" / "starter" / "candidates.yaml"
+SITE_FILE = ROOT / "site" / "devices.json"
+REPOSITORY = "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware"
 
 DEFAULT_BRAND = "LSC Smart Connect"
 KINDS = {"light": "Lights", "socket": "Plugs and power strips", "siren": "Sirens", "other": "Other"}
@@ -51,6 +56,9 @@ LIGHT_TYPES = {
 TOC_MARKS = ("<!-- toc:begin -->", "<!-- toc:end -->")
 OVERVIEW_MARKS = ("<!-- devices:begin -->", "<!-- devices:end -->")
 NOT_TESTED = "not tested with this project yet"
+
+# ${ device_variants[device_variant].relay } or ${ device_variants[device_variant | string].relay }
+VARIANT_VALUE = re.compile(r"\$\{\s*device_variants\[device_variant(?:\s*\|\s*string)?\]\.(\w+)\s*\}")
 
 
 class TolerantLoader(yaml.SafeLoader):
@@ -135,11 +143,24 @@ class Device:
         return any(value not in ("", "NONE", "[]") for value in self.values(key))
 
     def _resolve(self, text):
-        match = re.fullmatch(r"\$\{\s*device_variants\[device_variant\]\.(\w+)\s*\}", text.strip())
+        match = VARIANT_VALUE.fullmatch(text.strip())
         if not match:
             return [text]
         variants = self.substitutions.get("device_variants", {})
         return [str(variant.get(match.group(1), "NONE")) for variant in variants.values()]
+
+    def value(self, key, variant=None, default="NONE"):
+        """A substitution as one build sees it: the value of its variant, lists stay lists."""
+        value = self.substitutions.get(key, default)
+        if isinstance(value, list):
+            return [self.value_of(item, variant) for item in value]
+        return self.value_of(value, variant)
+
+    def value_of(self, value, variant):
+        match = VARIANT_VALUE.fullmatch(str(value).strip())
+        if not match or variant is None:
+            return str(value)
+        return str(self.substitutions["device_variants"][variant].get(match.group(1), "NONE"))
 
     @property
     def chip(self):
@@ -436,6 +457,39 @@ def replace_between(text, marks, content):
     return pattern.sub(lambda _: f"{begin}\n{content}\n{end}", text)
 
 
+def site_devices(devices, catalog, undocumented):
+    """site/devices.json: what the project page shows and flashes."""
+    builds = {}
+    for device, variant, name in release_builds(devices):
+        builds.setdefault(device.path, []).append({"build": name, "chip": board_of(device, variant), "variant": variant})
+    entries = []
+    for device in devices:
+        info = catalog.get(device.article, {})
+        local = device.substitutions.get("device_product_names") or {}
+        entries.append({
+            "article": device.article,
+            "name": device.name,
+            "names": {language: f"{device.substitutions.get('device_product_brand', DEFAULT_BRAND)} {text}"
+                      for language, text in local.items()},
+            "kind": device.kind,
+            "chip": info.get("chip", device.chip),
+            "module": info.get("module", ""),
+            "since": since_of(device, info),
+            "aliases": [str(alias) for alias in info.get("aliases", [])],
+            "features": device.features,
+            "note": re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", info.get("note", "")),
+            "status": {"◐": "unfinished", "✓": "tested", "○": "untested"}[status_of(device)],
+            "file": f"{REPOSITORY}/blob/main/{device.link}",
+            "builds": builds.get(device.path, []),
+        })
+    others = [
+        {key: str(entry[key]) for key in ("id", "kind", "name", "chip", "source") if key in entry}
+        for entry in undocumented
+    ]
+    data = {"starters": STARTER_CHIPS, "devices": entries, "undocumented": others}
+    return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+
+
 def command_docs(check):
     devices = read_devices()
     catalog, undocumented = read_catalog()
@@ -446,7 +500,13 @@ def command_docs(check):
     readme = README_FILE.read_text(encoding="utf-8")
     readme = replace_between(readme, OVERVIEW_MARKS, overview(devices, catalog, undocumented))
     readme = replace_between(readme, TOC_MARKS, table_of_contents(readme))
-    outputs = {README_FILE: readme, DETAILS_FILE: details(devices, catalog), HELPER_FILE: helper(devices, catalog)}
+    outputs = {
+        README_FILE: readme,
+        DETAILS_FILE: details(devices, catalog),
+        HELPER_FILE: helper(devices, catalog),
+        CANDIDATES_FILE: candidates(devices),
+        SITE_FILE: site_devices(devices, catalog, undocumented),
+    }
 
     stale = [path for path, text in outputs.items() if not path.exists() or path.read_text(encoding="utf-8") != text]
     if check:
@@ -455,6 +515,7 @@ def command_docs(check):
         print("device overview is up to date")
         return
     for path in stale:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(outputs[path], encoding="utf-8")
         print(f"updated {path.relative_to(ROOT).as_posix()}")
     if not stale:
@@ -477,25 +538,143 @@ def board_of(device, variant):
     return ""
 
 
-def command_matrix():
-    """Every finished device, every variant: what the release workflow builds."""
-    base = firmware_version_base()
-    builds = []
-    for device in read_devices():
+def release_builds(devices):
+    """Every finished device, every variant: (device, variant, build name) of what the release workflow builds."""
+    for device in devices:
         if device.incomplete:
             continue
-        build = device.substitutions.get("device_firmware_build", 1)
         for variant in device.variant_names or [None]:
-            name = device.article + (f"-{variant}" if variant else "")
+            yield device, variant, device.article + (f"-{variant}" if variant else "")
+
+
+# The chips that get a starter firmware: those with ready-made firmware that
+# release_update can install.
+STARTER_CHIPS = ["bk7231n", "bk7231t", "bk7238", "rtl8710bn"]
+
+
+def command_matrix(with_starters=False):
+    """The release builds as JSON, for the matrix of the release workflow."""
+    base = firmware_version_base()
+    builds = []
+    if with_starters:
+        for chip in STARTER_CHIPS:
             builds.append({
-                "device": device.relative_path,
-                "variant": "" if variant is None else str(variant),
-                "name": name,
-                "version": f"{base}.{build}",
-                "chip": board_of(device, variant),
-                "title": device.name,
+                "device": "", "variant": "", "starter": chip, "name": f"starter-{chip}",
+                "version": f"{base}.1", "chip": chip, "title": f"Starter {CHIPS[chip]}",
             })
+    for device, variant, name in release_builds(read_devices()):
+        build = device.substitutions.get("device_firmware_build", 1)
+        builds.append({
+            "device": device.relative_path,
+            "variant": "" if variant is None else str(variant),
+            "starter": "",
+            "name": name,
+            "version": f"{base}.{build}",
+            "chip": board_of(device, variant),
+            "title": device.name,
+        })
     print(json.dumps(builds))
+
+
+# What a pin does on a device, by the substitution that names it. The starter
+# firmware compares these roles with the pins of the Tuya configuration.
+PIN_ROLES = {
+    "device_pin_socket_relays": "relay",
+    "device_pin_socket_leds": "led",
+    "device_pin_status_led": "status_led",
+    "device_pin_button": "button",
+    "device_pin_power_button": "button",
+    "device_pin_mode_button": "button",
+    "device_pin_music_button": "button",
+    "device_pin_pair_button": "button",
+    "device_pin_mode_switch": "button",
+    "device_pin_red": "red",
+    "device_pin_green": "green",
+    "device_pin_blue": "blue",
+    "device_pin_cold_white": "cold",
+    "device_pin_warm_white": "warm",
+    "device_pin_white": "white",
+    "device_pin_bl0937_sel": "sel",
+    "device_pin_bl0937_cf": "cf",
+    "device_pin_bl0937_cf1": "cf1",
+    "device_pin_ir_receiver": "ir",
+    "device_pin_microphone": "mic",
+    "device_pin_power_supply": "power",
+    "device_pin_led_clock": "clock",
+    "device_pin_buzzer": "buzzer",
+    "device_pin_siren_light": "light",
+}
+
+# Datapoints of the Tuya MCU light (lib/light/tuya_mcu/light.yaml), with its defaults.
+TUYA_MCU_DATAPOINTS = {
+    "device_tuya_dp_switch": 20,
+    "device_tuya_dp_work_mode": None,
+    "device_tuya_dp_brightness": 22,
+    "device_tuya_dp_color_temperature": 23,
+    "device_tuya_dp_color": 24,
+    "device_tuya_dp_scene": None,
+    "device_tuya_dp_colour_channel": None,
+    "device_tuya_dp_white_channel": None,
+}
+
+
+def pin_number(name):
+    """P08, PA05, GPIO4 -> 8, 5, 4. None for NONE and the like."""
+    match = re.fullmatch(r"(?:P|PA|GPIO)0*(\d+)", str(name).strip().strip('"'))
+    return int(match.group(1)) if match else None
+
+
+def hardware_of(device, variant):
+    """Pins by role and Tuya MCU datapoints of one build."""
+    pins = {}
+    for key, role in PIN_ROLES.items():
+        values = device.value(key, variant)
+        for value in values if isinstance(values, list) else [values]:
+            number = pin_number(value)
+            if number is not None:
+                pins.setdefault(role, []).append(number)
+
+    # The data line of addressable LED strips: SPI (P16) or a UART.
+    if any("addressable/led_strip.yaml" in include for include in device.includes):
+        driver = device.value("device_led_driver", variant, "beken_spi")
+        key, default = ("device_led_uart_tx_pin", "P0") if driver == "uart" else ("device_led_pin", "P16")
+        pins.setdefault("data", []).append(pin_number(device.value(key, variant, default)))
+
+    datapoints = []
+    if any("tuya_mcu" in include for include in device.includes):
+        for key, default in TUYA_MCU_DATAPOINTS.items():
+            value = device.value(key, variant, default)
+            if str(value).isdigit():
+                datapoints.append(int(value))
+    return pins, sorted(set(datapoints))
+
+
+CANDIDATES_HEADER = """\
+# The release builds and their hardware, for the device detection of the
+# starter firmware (components/device_detect). Kind of device, pins by role,
+# the datapoints a Tuya MCU reports, the name shown in the device list.
+#
+# Written by `python scripts/devices.py docs` from the device files, do not
+# edit it by hand.
+
+"""
+
+
+def candidates(devices):
+    """lib/starter/candidates.yaml: every release build with its pins."""
+    lines = []
+    for device, variant, name in release_builds(devices):
+        pins, datapoints = hardware_of(device, variant)
+        roles = ", ".join(f"{role}: [{', '.join(map(str, numbers))}]" for role, numbers in pins.items())
+        title = device.name.removeprefix(DEFAULT_BRAND + " ")
+        entry = (
+            f'- {{ build: "{name}", chip: {board_of(device, variant)}, kind: {device.kind}, name: "{name} {title}", '
+            f"pins: {{ {roles} }}"
+        )
+        if datapoints:
+            entry += f", tuya_mcu: [{', '.join(map(str, datapoints))}]"
+        lines.append(entry + " }")
+    return CANDIDATES_HEADER + "\n".join(lines) + "\n"
 
 
 def main(argv=None):
@@ -503,13 +682,14 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     docs = sub.add_parser("docs", help="update README.md and docs/devices.md")
     docs.add_argument("--check", action="store_true", help="only check, change nothing")
-    sub.add_parser("matrix", help="release builds as JSON")
+    matrix = sub.add_parser("matrix", help="release builds as JSON")
+    matrix.add_argument("--with-starters", action="store_true", help="the starter firmware of every chip as well")
     args = parser.parse_args(argv)
 
     if args.command == "docs":
         command_docs(args.check)
     else:
-        command_matrix()
+        command_matrix(args.with_starters)
 
 
 if __name__ == "__main__":

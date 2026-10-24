@@ -2,8 +2,9 @@
 
 ESPHome's own `update: platform: http_request` does the same on ESP chips, it
 needs the `http_request` component, which does not run on the Beken, Realtek
-and LN882H chips (LibreTiny). This one brings its own download: Arduino's
-HTTPClient on LibreTiny, a plain HTTP client on the host platform for tests.
+and LN882H chips (LibreTiny). This one brings its own download: a small HTTP
+client over WiFiClient / WiFiClientSecure on LibreTiny, over a plain socket on
+the host platform for tests.
 The image goes through ESPHome's OTA backend, like an upload from the
 dashboard: it lands in the second app area, is checked (MD5 from the
 manifest, image format) and only then becomes the running firmware.

@@ -10,6 +10,10 @@ packages:
 substitutions:
   board_chip: rtl8710bn
 
+  # UART0, where Tuya modules (WR2, WR3) talk to a Tuya MCU.
+  board_pin_mcu_tx: PA23
+  board_pin_mcu_rx: PA18
+
 rtl87xx:
   board: generic-${board_chip}-2mb-788k
   framework:

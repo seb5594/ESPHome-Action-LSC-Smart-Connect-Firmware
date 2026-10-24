@@ -211,3 +211,41 @@ substitutions:
   # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
   lang_key_firmware: Firmware
   lang_key_firmware_language: Firmware-Sprache
+  lang_key_firmware_change_device: Gerät wechseln
+
+  # --- starter firmware (starter/starter.yaml) --------------------------------
+  lang_key_detect_status: Geräteerkennung
+  lang_key_detect_device: Gerät
+  lang_key_detect_no_device: "- nicht gewählt -"
+  lang_key_detect_kind: Geräteart
+  lang_key_detect_kind_light: Leuchte
+  lang_key_detect_kind_socket: Steckdose oder Steckdosenleiste
+  lang_key_detect_kind_siren: Sirene
+  lang_key_detect_kind_other: Etwas anderes
+  lang_key_detect_answer: Was siehst du?
+  lang_key_detect_install: Firmware installieren
+  lang_key_detect_skip: Frage überspringen
+  lang_key_detect_restart: Neu erkennen
+  lang_key_detect_auto_install: Automatisch installieren
+  lang_key_detect_answer_none: "-"
+  lang_key_detect_answer_red: Rot
+  lang_key_detect_answer_green: Grün
+  lang_key_detect_answer_blue: Blau
+  lang_key_detect_answer_cold_white: Kaltweiß
+  lang_key_detect_answer_warm_white: Warmweiß
+  lang_key_detect_answer_white: Weiß (nicht unterscheidbar)
+  lang_key_detect_answer_nothing: Keine Änderung
+  lang_key_detect_reading: Lese, was die Originalfirmware im Flash hinterlassen hat...
+  lang_key_detect_asking_mcu: Frage nach einer Tuya-MCU...
+  lang_key_detect_listening: Horche an den Pins...
+  lang_key_detect_which_kind: Was für ein Gerät ist das? Wähle es unter "Geräteart".
+  lang_key_detect_press_button: Drück einmal die Taste am Gerät.
+  lang_key_detect_press_remote: Richte die Fernbedienung auf das Gerät und drück eine beliebige Taste.
+  lang_key_detect_which_colour: Die Leuchte zeigt jetzt eine Farbe. Wähle sie unter "Was siehst du?".
+  lang_key_detect_certain: "Das ist {device}. Die Firmware wird in {seconds} s installiert, \"Automatisch installieren\" ausschalten hält das an."
+  lang_key_detect_likely: "Das ist wahrscheinlich {device}. Drück \"Firmware installieren\" oder wähle unter \"Gerät\" ein anderes."
+  lang_key_detect_several: "Mehrere Geräte passen: {devices}. Wähle deins unter \"Gerät\" nach der Nummer auf dem Etikett."
+  lang_key_detect_none: Keins der bekannten Geräte passt. Wähle deins unter "Gerät" oder erzähl uns auf GitHub davon.
+  lang_key_detect_selected: "{device} gewählt. Drück \"Firmware installieren\"."
+  lang_key_detect_installing: "Installiere {device}... das Gerät startet neu, sobald es fertig ist."
+  lang_key_detect_install_failed: "{device} konnte nicht installiert werden: ist das Gerät im Netz? \"Firmware installieren\" versucht es noch einmal."

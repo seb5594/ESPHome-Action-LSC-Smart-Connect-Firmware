@@ -1,0 +1,1218 @@
+{
+ "starters": [
+  "bk7231n",
+  "bk7231t",
+  "bk7238",
+  "rtl8710bn"
+ ],
+ "devices": [
+  {
+   "article": "3017060",
+   "name": "Eurodomest HDMI Sync Box",
+   "names": {
+    "de": "Eurodomest HDMI-Sync-Box"
+   },
+   "kind": "light",
+   "chip": "BK7231N + ESP32",
+   "module": "CBU",
+   "since": "2025",
+   "aliases": [],
+   "features": [
+    "addressable",
+    "microphone"
+   ],
+   "note": "LED strip around the TV, wall washer zones, no HDMI sync yet",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3017060%20-%20Eurodomest%20HDMI%20Sync%20Box.yaml",
+   "builds": [
+    {
+     "build": "3017060",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3206528",
+   "name": "LSC Battletron Desk LED Strip (3 m)",
+   "names": {
+    "de": "LSC Battletron Schreibtisch-LED-Streifen (3 m)"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "",
+   "since": "2024-12",
+   "aliases": [],
+   "features": [
+    "addressable",
+    "microphone",
+    "IR",
+    "button"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206528%20-%20Battletron%20Desk%20LED%20Strip%20%283%20m%29.yaml",
+   "builds": [
+    {
+     "build": "3206528",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3207958",
+   "name": "LSC Battletron Light Bar",
+   "names": {
+    "de": "LSC Battletron Lichtleiste"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "on PCB",
+   "since": "~2025",
+   "aliases": [],
+   "features": [
+    "addressable",
+    "microphone",
+    "IR",
+    "3 buttons"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3207958%20-%20Battletron%20Light%20Bar.yaml",
+   "builds": [
+    {
+     "build": "3207958",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3218223",
+   "name": "LSC Battletron Monitor LED Strip (90 cm)",
+   "names": {
+    "de": "LSC Battletron Monitor-LED-Streifen (90 cm)"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "",
+   "since": "-",
+   "aliases": [],
+   "features": [
+    "addressable",
+    "IR",
+    "button"
+   ],
+   "note": "LED pin not confirmed",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223%20-%20Battletron%20Monitor%20LED%20Strip%20%2890%20cm%29.yaml",
+   "builds": [
+    {
+     "build": "3218223",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3202653.1",
+   "name": "LSC Battletron Mousepad XXL",
+   "names": {
+    "de": "LSC Battletron Mauspad XXL"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "",
+   "since": "-",
+   "aliases": [],
+   "features": [
+    "addressable",
+    "button"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202653.1%20-%20Battletron%20Mousepad%20XXL.yaml",
+   "builds": [
+    {
+     "build": "3202653.1",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3206306",
+   "name": "LSC Smart Connect Ceiling Lamp 1500 lm",
+   "names": {
+    "de": "LSC Smart Connect Deckenlampe 1500 lm"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "on PCB",
+   "since": "2024-12",
+   "aliases": [],
+   "features": [
+    "addressable RGB + white LEDs"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206306%20-%20Ceiling%20Lamp%201500%20lm.yaml",
+   "builds": [
+    {
+     "build": "3206306",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3007213.2",
+   "name": "LSC Smart Connect Ceiling Light",
+   "names": {
+    "de": "LSC Smart Connect Deckenleuchte"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "CB2S",
+   "since": "~2024",
+   "aliases": [],
+   "features": [
+    "RGB + CCT"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3007213.2%20-%20Ceiling%20Light.yaml",
+   "builds": [
+    {
+     "build": "3007213.2",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3224757",
+   "name": "LSC Smart Connect Ceiling Skyscape Light",
+   "names": {
+    "de": "LSC Smart Connect Deckenleuchte Skyscape"
+   },
+   "kind": "light",
+   "chip": "BK7238 + Tuya MCU",
+   "module": "",
+   "since": "2026-05",
+   "aliases": [],
+   "features": [
+    "RGB + CCT (Tuya MCU)"
+   ],
+   "note": "8 scenes of the app + 5 guessed ones, scene explorer",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3224757%20-%20Ceiling%20Skyscape%20Light.yaml",
+   "builds": [
+    {
+     "build": "3224757",
+     "chip": "bk7238",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3218147",
+   "name": "LSC Smart Connect Frameless Ceiling Light",
+   "names": {
+    "de": "LSC Smart Connect Rahmenlose Deckenleuchte"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "CBU",
+   "since": "~2025",
+   "aliases": [],
+   "features": [
+    "RGB + CCT",
+    "IR"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218147%20-%20Frameless%20Ceiling%20Light.yaml",
+   "builds": [
+    {
+     "build": "3218147",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "970719.1",
+   "name": "LSC Smart Connect LED Bulb A60 RGB + CCT",
+   "names": {
+    "de": "LSC Smart Connect LED-Lampe A60 RGB + CCT"
+   },
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WBLC9",
+   "since": "~2024",
+   "aliases": [],
+   "features": [
+    "RGB + CCT"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/970719.1%20-%20LED%20Bulb%20A60%20RGB%20%2B%20CCT.yaml",
+   "builds": [
+    {
+     "build": "970719.1",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3000272",
+   "name": "LSC Smart Connect LED Bulb White Ambiance",
+   "names": {
+    "de": "LSC Smart Connect LED-Lampe White Ambiance"
+   },
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "on PCB / WB2L",
+   "since": "2020-12",
+   "aliases": [
+    "970715",
+    "970716"
+   ],
+   "features": [
+    "CCT"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000272%20-%20LED%20Bulb%20White%20Ambiance.yaml",
+   "builds": [
+    {
+     "build": "3000272",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3200074",
+   "name": "LSC Smart Connect LED Filament Bulb",
+   "names": {
+    "de": "LSC Smart Connect LED-Filamentlampe"
+   },
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "",
+   "since": "2023-04",
+   "aliases": [],
+   "features": [
+    "CCT"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200074%20-%20LED%20Filament%20Bulb.yaml",
+   "builds": [
+    {
+     "build": "3200074",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3000342",
+   "name": "LSC Smart Connect LED Light Strip RGB + CCT",
+   "names": {
+    "de": "LSC Smart Connect LED-Lichtstreifen RGB + CCT"
+   },
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "on PCB",
+   "since": "~2022",
+   "aliases": [
+    "970752"
+   ],
+   "features": [
+    "RGB + CCT",
+    "IR",
+    "button",
+    "2 variants"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000342%20-%20LED%20Light%20Strip%20RGB%20%2B%20CCT.yaml",
+   "builds": [
+    {
+     "build": "3000342-plain",
+     "chip": "bk7231t",
+     "variant": "plain"
+    },
+    {
+     "build": "3000342-ir_remote",
+     "chip": "bk7231t",
+     "variant": "ir_remote"
+    }
+   ]
+  },
+  {
+   "article": "3218153",
+   "name": "LSC Smart Connect LED Strip (20 m)",
+   "names": {
+    "de": "LSC Smart Connect LED-Streifen (20 m)"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "",
+   "since": "-",
+   "aliases": [],
+   "features": [
+    "RGBIC + CCTIC"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218153%20-%20LED%20Strip%20%2820%20m%29.yaml",
+   "builds": [
+    {
+     "build": "3218153",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3219270",
+   "name": "LSC Smart Connect LED Strip (20 m)",
+   "names": {
+    "de": "LSC Smart Connect LED-Streifen (20 m)"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "",
+   "since": "-",
+   "aliases": [],
+   "features": [
+    "RGBIC + CCTIC"
+   ],
+   "note": "same strip as 3218153",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3219270%20-%20LED%20Strip%20%2820%20m%29.yaml",
+   "builds": [
+    {
+     "build": "3219270",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3203632.1",
+   "name": "LSC Smart Connect LED Strip (5 m)",
+   "names": {
+    "de": "LSC Smart Connect LED-Streifen (5 m)"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "",
+   "since": "2025-09",
+   "aliases": [],
+   "features": [
+    "RGBIC + CCTIC",
+    "microphone",
+    "IR",
+    "button"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3203632.1%20-%20LED%20Strip%20%285%20m%29.yaml",
+   "builds": [
+    {
+     "build": "3203632.1",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3004154",
+   "name": "LSC Smart Connect Mood Light",
+   "names": {
+    "de": "LSC Smart Connect Stimmungslicht"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "CB3S",
+   "since": "2021-11",
+   "aliases": [
+    "970743"
+   ],
+   "features": [
+    "RGB + CCT",
+    "button"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3004154%20-%20Mood%20Light.yaml",
+   "builds": [
+    {
+     "build": "3004154",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3204432",
+   "name": "LSC Smart Connect Mood Light",
+   "names": {
+    "de": "LSC Smart Connect Stimmungslicht"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "on PCB",
+   "since": "~2024",
+   "aliases": [],
+   "features": [
+    "RGBW",
+    "button"
+   ],
+   "note": "newer version of the mood light",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3204432%20-%20Mood%20Light.yaml",
+   "builds": [
+    {
+     "build": "3204432",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3200719",
+   "name": "LSC Smart Connect Outdoor Flood Light RGBW",
+   "names": {
+    "de": "LSC Smart Connect Außenstrahler RGBW"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "CB2L",
+   "since": "~2023",
+   "aliases": [],
+   "features": [
+    "RGBW"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200719%20-%20Outdoor%20Flood%20Light%20RGBW.yaml",
+   "builds": [
+    {
+     "build": "3200719",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3216802",
+   "name": "LSC Smart Connect Panel Lights",
+   "names": {
+    "de": "LSC Smart Connect Lichtpaneele"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "CBU",
+   "since": "2025-08",
+   "aliases": [],
+   "features": [
+    "addressable",
+    "IR",
+    "button"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3216802%20-%20Panel%20Lights.yaml",
+   "builds": [
+    {
+     "build": "3216802",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3225769",
+   "name": "LSC Smart Connect Wall Washer Light",
+   "names": {
+    "de": "LSC Smart Connect Wandfluter"
+   },
+   "kind": "light",
+   "chip": "BK7238",
+   "module": "T1-U-HL",
+   "since": "~2026",
+   "aliases": [],
+   "features": [
+    "addressable",
+    "button"
+   ],
+   "note": "zones of the HDMI Sync Box",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225769%20-%20Wall%20Washer%20Light.yaml",
+   "builds": [
+    {
+     "build": "3225769",
+     "chip": "bk7238",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3202086",
+   "name": "LSC Smart Connect XXL LED Strip (10 m)",
+   "names": {
+    "de": "LSC Smart Connect XXL-LED-Streifen (10 m)"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "",
+   "since": "2024-08",
+   "aliases": [],
+   "features": [
+    "addressable RGB + white LEDs",
+    "IR",
+    "button"
+   ],
+   "note": "first version",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml",
+   "builds": [
+    {
+     "build": "3202086",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3202086.2",
+   "name": "LSC Smart Connect XXL LED Strip (10 m)",
+   "names": {
+    "de": "LSC Smart Connect XXL-LED-Streifen (10 m)"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "",
+   "since": "2025-11",
+   "aliases": [],
+   "features": [
+    "addressable RGB + white LEDs",
+    "microphone",
+    "IR",
+    "button"
+   ],
+   "note": "second version",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.2%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml",
+   "builds": [
+    {
+     "build": "3202086.2",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3202086.3",
+   "name": "LSC Smart Connect XXL LED Strip (10 m)",
+   "names": {
+    "de": "LSC Smart Connect XXL-LED-Streifen (10 m)"
+   },
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "CBU",
+   "since": "2025-11",
+   "aliases": [],
+   "features": [
+    "RGBIC + CCTIC",
+    "microphone",
+    "IR",
+    "button"
+   ],
+   "note": "third version, see docs/devices/3202086.3",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.3%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml",
+   "builds": [
+    {
+     "build": "3202086.3",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3200654.1",
+   "name": "LSC Smart Connect Neon LED Strip",
+   "names": {
+    "de": "LSC Smart Connect Neon-LED-Streifen"
+   },
+   "kind": "light",
+   "chip": "LN882H",
+   "module": "on PCB",
+   "since": "~2024",
+   "aliases": [],
+   "features": [
+    "LED driver missing",
+    "IR"
+   ],
+   "note": "unfinished: ESPHome has no LED driver for the LN882H yet",
+   "status": "unfinished",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/light/3200654.1%20-%20Neon%20LED%20Strip.yaml",
+   "builds": []
+  },
+  {
+   "article": "970762",
+   "name": "LSC Smart Connect Power Plug 2.0",
+   "names": {
+    "de": "LSC Smart Connect Zwischenstecker 2.0"
+   },
+   "kind": "socket",
+   "chip": "BK7231T",
+   "module": "WB2S",
+   "since": "-",
+   "aliases": [],
+   "features": [
+    "1 socket",
+    "button"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/970762%20-%20Power%20Plug%202.0.yaml",
+   "builds": [
+    {
+     "build": "970762",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3202087.2",
+   "name": "LSC Smart Connect Power Plug 20 A with Energy Monitor",
+   "names": {
+    "de": "LSC Smart Connect Zwischenstecker 20 A mit Verbrauchsmessung"
+   },
+   "kind": "socket",
+   "chip": "BK7238",
+   "module": "T1-2S-NL",
+   "since": "2026-06",
+   "aliases": [],
+   "features": [
+    "1 socket",
+    "energy monitoring",
+    "button"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.2%20-%20Power%20Plug%2020%20A%20with%20Energy%20Monitor.yaml",
+   "builds": [
+    {
+     "build": "3202087.2",
+     "chip": "bk7238",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3211131",
+   "name": "LSC Smart Connect Power Strip (3 Sockets + 2 USB)",
+   "names": {
+    "de": "LSC Smart Connect Steckdosenleiste (3 Steckdosen + 2 USB)"
+   },
+   "kind": "socket",
+   "chip": "BK7231N",
+   "module": "",
+   "since": "2025-01",
+   "aliases": [],
+   "features": [
+    "3 sockets",
+    "energy monitoring",
+    "button"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3211131%20-%20Power%20Strip%20%283%20Sockets%20%2B%202%20USB%29.yaml",
+   "builds": [
+    {
+     "build": "3211131",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3202887",
+   "name": "LSC Smart Connect Power Strip 3680 W",
+   "names": {
+    "de": "LSC Smart Connect Steckdosenleiste 3680 W"
+   },
+   "kind": "socket",
+   "chip": "BK7231N",
+   "module": "CB3S",
+   "since": "2024-12",
+   "aliases": [],
+   "features": [
+    "4 sockets",
+    "button"
+   ],
+   "note": "3 sockets + USB, one relay each",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202887%20-%20Power%20Strip%203680%20W.yaml",
+   "builds": [
+    {
+     "build": "3202887",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3202888",
+   "name": "LSC Smart Connect Power Strip 3680 W",
+   "names": {
+    "de": "LSC Smart Connect Steckdosenleiste 3680 W"
+   },
+   "kind": "socket",
+   "chip": "BK7231N",
+   "module": "CB3S",
+   "since": "~2024",
+   "aliases": [],
+   "features": [
+    "4 sockets",
+    "button"
+   ],
+   "note": "3 sockets + USB, one relay each",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202888%20-%20Power%20Strip%203680%20W.yaml",
+   "builds": [
+    {
+     "build": "3202888",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "2578677",
+   "name": "LSC Smart Connect Smart Plug",
+   "names": {
+    "de": "LSC Smart Connect Smarte Steckdose"
+   },
+   "kind": "socket",
+   "chip": "BK7231N",
+   "module": "CB2S",
+   "since": "2021-10",
+   "aliases": [
+    "970764"
+   ],
+   "features": [
+    "1 socket",
+    "button"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578677%20-%20Smart%20Plug.yaml",
+   "builds": [
+    {
+     "build": "2578677",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "2578685",
+   "name": "LSC Smart Connect Smart Plug",
+   "names": {
+    "de": "LSC Smart Connect Smarte Steckdose"
+   },
+   "kind": "socket",
+   "chip": "BK7231T / BK7231N",
+   "module": "CB2S / WB2S",
+   "since": "2022-11",
+   "aliases": [],
+   "features": [
+    "1 socket",
+    "button",
+    "3 variants"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578685%20-%20Smart%20Plug.yaml",
+   "builds": [
+    {
+     "build": "2578685-bk7231t",
+     "chip": "bk7231t",
+     "variant": "bk7231t"
+    },
+    {
+     "build": "2578685-bk7231n",
+     "chip": "bk7231n",
+     "variant": "bk7231n"
+    },
+    {
+     "build": "2578685-wb2s",
+     "chip": "bk7231t",
+     "variant": "wb2s"
+    }
+   ]
+  },
+  {
+   "article": "3202087",
+   "name": "LSC Smart Connect Smart Plug with Energy Monitor",
+   "names": {
+    "de": "LSC Smart Connect Smarte Steckdose mit Verbrauchsmessung"
+   },
+   "kind": "socket",
+   "chip": "BK7231N",
+   "module": "CB2S",
+   "since": "2023-12",
+   "aliases": [],
+   "features": [
+    "1 socket",
+    "energy monitoring",
+    "button"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml",
+   "builds": [
+    {
+     "build": "3202087",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3202087.1",
+   "name": "LSC Smart Connect Smart Plug with Energy Monitor",
+   "names": {
+    "de": "LSC Smart Connect Smarte Steckdose mit Verbrauchsmessung"
+   },
+   "kind": "socket",
+   "chip": "BK7238",
+   "module": "T1-2S-NL",
+   "since": "2025-12",
+   "aliases": [],
+   "features": [
+    "1 socket",
+    "energy monitoring",
+    "button",
+    "2 variants"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.1%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml",
+   "builds": [
+    {
+     "build": "3202087.1-1",
+     "chip": "bk7238",
+     "variant": 1
+    },
+    {
+     "build": "3202087.1-2",
+     "chip": "bk7238",
+     "variant": 2
+    }
+   ]
+  },
+  {
+   "article": "3202088",
+   "name": "LSC Smart Connect Smart Plug with Energy Monitor",
+   "names": {
+    "de": "LSC Smart Connect Smarte Steckdose mit Verbrauchsmessung"
+   },
+   "kind": "socket",
+   "chip": "BK7231T",
+   "module": "WB2S",
+   "since": "~2024",
+   "aliases": [],
+   "features": [
+    "1 socket",
+    "energy monitoring",
+    "button"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202088%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml",
+   "builds": [
+    {
+     "build": "3202088",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "970772",
+   "name": "LSC Smart Connect Siren",
+   "names": {
+    "de": "LSC Smart Connect Sirene"
+   },
+   "kind": "siren",
+   "chip": "RTL8710BN",
+   "module": "",
+   "since": "-",
+   "aliases": [],
+   "features": [
+    "alarm sounds, light, melodies",
+    "button"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/siren/970772%20-%20Siren.yaml",
+   "builds": [
+    {
+     "build": "970772",
+     "chip": "rtl8710bn",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "-",
+   "name": "LSC Smart Connect PIR Sensor",
+   "names": {
+    "de": "LSC Smart Connect Bewegungsmelder"
+   },
+   "kind": "other",
+   "chip": "ESP8266 + Tuya MCU",
+   "module": "",
+   "since": "-",
+   "aliases": [],
+   "features": [],
+   "note": "",
+   "status": "unfinished",
+   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/sensor/PIR%20Sensor.yaml",
+   "builds": []
+  }
+ ],
+ "undocumented": [
+  {
+   "id": "3225778",
+   "kind": "light",
+   "name": "RGBIC + CCTIC LED Strip 10 m (24 W)",
+   "chip": "LN882H",
+   "source": "https://www.elektroda.com/rtvforum/topic4185089.html"
+  },
+  {
+   "id": "3208076.1",
+   "kind": "light",
+   "name": "GU10 LED Bulbs (3 pack)",
+   "chip": "BK7231N",
+   "source": "https://www.elektroda.com/rtvforum/topic4163315.html"
+  },
+  {
+   "id": "3208075",
+   "kind": "light",
+   "name": "E27 LED Bulbs multicolour (3 pack)",
+   "chip": "unknown",
+   "source": "https://www.action.com/de-de/p/3208075/lsc-smart-connect-smarte-led-leuchtmittel/"
+  },
+  {
+   "id": "3218382",
+   "kind": "light",
+   "name": "E27 LED Bulb warm white",
+   "chip": "unknown",
+   "source": "https://www.action.com/de-de/p/3218382/lsc-smart-connect-led-leuchtmittel/"
+  },
+  {
+   "id": "2578539.1",
+   "kind": "light",
+   "name": "LED Bulb A60 E27 RGB",
+   "chip": "BK7231N",
+   "source": "https://www.elektroda.com/rtvforum/topic4166280.html"
+  },
+  {
+   "id": "2578539",
+   "kind": "light",
+   "name": "LED Bulb E27 RGB + CCT 806 lm",
+   "chip": "BK7231T / BK7231N",
+   "source": "https://devices.esphome.io/devices/LSC-Light-White-and-Color-Ambiance-2578539/"
+  },
+  {
+   "id": "3007213",
+   "kind": "light",
+   "name": "Ceiling Light RGB + CCT (first version)",
+   "chip": "BK7231N",
+   "source": "https://www.elektroda.com/rtvforum/topic3909154.html"
+  },
+  {
+   "id": "3008407",
+   "kind": "light",
+   "name": "Digital LED Strip RGB + CCT 2x 5 m",
+   "chip": "BK7231N",
+   "source": "https://www.elektroda.com/rtvforum/topic4090568.html"
+  },
+  {
+   "id": "3004919",
+   "kind": "light",
+   "name": "GU10 LED Spot RGB",
+   "chip": "BK7231T",
+   "source": "https://www.elektroda.com/rtvforum/viewtopic.php?p=20372474#20372474"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "GU10 LED Spot RGB + CCT",
+   "chip": "BK7231T",
+   "source": "https://www.elektroda.com/rtvforum/topic3937272.html"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "Ceiling Lamp RGB + CCT",
+   "chip": "BK7231T",
+   "source": "https://www.elektroda.com/rtvforum/topic3976436.html"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "LED Bulb E27 RGB + CCT 806 lm",
+   "chip": "BK7231T",
+   "source": "https://www.elektroda.com/rtvforum/topic3926917.html"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "Filament LED Bulb extra warm white 350 lm",
+   "chip": "BK7231T",
+   "source": "https://www.elektroda.com/rtvforum/topic3941004.html"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "Outdoor Spotlights (3 pack)",
+   "chip": "BK7231N",
+   "source": "https://www.elektroda.com/rtvforum/topic3941003.html"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "Outdoor Spotlight",
+   "chip": "BK7231T",
+   "source": "https://www.elektroda.com/rtvforum/topic3940938.html"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "Christmas Lights 200 LEDs multicolour",
+   "chip": "BK7231N",
+   "source": "https://www.elektroda.com/rtvforum/topic3933313.html"
+  },
+  {
+   "id": "3006824",
+   "kind": "light",
+   "name": "Christmas Lights multicolour",
+   "chip": "ESP8266",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_3006824.html"
+  },
+  {
+   "id": "3003366",
+   "kind": "light",
+   "name": "LED Flood Light with motion sensor",
+   "chip": "BK7231T",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_3003366.html"
+  },
+  {
+   "id": "3005447",
+   "kind": "light",
+   "name": "Outdoor Wall Light up / down",
+   "chip": "ESP8266",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_3005447.html"
+  },
+  {
+   "id": "3000842",
+   "kind": "light",
+   "name": "Ceiling Light White Ambiance 20 W",
+   "chip": "ESP8266",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_ceiling_light.html"
+  },
+  {
+   "id": "3000273",
+   "kind": "light",
+   "name": "LED Bulb A55 CCT 1400 lm",
+   "chip": "ESP8266",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_3000273.html"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "Filament Bulbs A60",
+   "chip": "ESP8266",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_filament-ST64.html"
+  },
+  {
+   "id": "970720",
+   "kind": "light",
+   "name": "LED Bulb C45 E14 RGBW",
+   "chip": "ESP8266",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_C45.html"
+  },
+  {
+   "id": "970702",
+   "kind": "light",
+   "name": "LED Spot MR16 RGBW",
+   "chip": "ESP8266",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_MR16.html"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "LED Strip RGBW (first generation)",
+   "chip": "ESP8266",
+   "source": "https://devices.esphome.io/devices/LSC-RGBW-LED-Strip/"
+  },
+  {
+   "id": "3004197",
+   "kind": "socket",
+   "name": "Outdoor Plug with two sockets",
+   "chip": "ESP8266",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_3004197.html"
+  },
+  {
+   "id": "3004200",
+   "kind": "socket",
+   "name": "Outdoor Plug with two sockets (newer)",
+   "chip": "unknown",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_3004200.html"
+  },
+  {
+   "id": "-",
+   "kind": "socket",
+   "name": "Smart Plug (first generation)",
+   "chip": "ESP8266",
+   "source": "https://devices.esphome.io/devices/LSC-Smart-Connect-Switch/"
+  },
+  {
+   "id": "3207304",
+   "kind": "other",
+   "name": "Wall Dimmer",
+   "chip": "ECR6600",
+   "source": "https://www.elektroda.com/rtvforum/topic4097544.html"
+  },
+  {
+   "id": "3006033",
+   "kind": "other",
+   "name": "Dimmer Switch",
+   "chip": "BK7231T",
+   "source": "https://www.elektroda.com/rtvforum/topic3926915.html"
+  },
+  {
+   "id": "0742978017955",
+   "kind": "other",
+   "name": "Infrared Panel Heater 500 W",
+   "chip": "RTL8720CF",
+   "source": "https://templates.blakadder.com/lsc_smart_connect_0742978017955.html"
+  }
+ ]
+}

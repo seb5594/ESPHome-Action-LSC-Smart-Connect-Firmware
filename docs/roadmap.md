@@ -75,6 +75,12 @@ the network the whole time.
 1. HTTPS download + install component for LibreTiny: done, `components/release_update`, in the release firmware
    with the language switch. Tested end to end on the host, built for the chips; waits for its first run on
    real hardware.
-2. Device firmware gets the "Firmware" section: update, change language, change device.
-3. Starter firmware per chip with the device list from the catalog (step 4 of recognising).
-4. Recognition from the Tuya configuration and the MCU query (steps 1 and 2), the catalog collects product keys.
+2. Device firmware gets the "Firmware" section: update, change language, change device (back to the starter):
+   done.
+3. Starter firmware per chip with the device list from the device files: done, `lib/starter/starter.yaml`.
+4. Recognition from the Tuya configuration and the MCU query, plus the questions: done,
+   `components/device_detect`. Tested on the host (simulated flash, pins and MCU) and with every device's own
+   pins; waits for its first run on real hardware.
+5. Web flasher on the project page for the Beken chips: done, `site/`. Tested against a simulated bootloader;
+   waits for its first run on a real chip. Next: Realtek (AmebaZ) in the browser.
+6. Product keys of the Tuya MCU devices in the catalog, so an MCU device is certain by its product key too.

@@ -238,6 +238,26 @@ Changed:
   then the locale. English is the fallback for the whole firmware and for single missing texts. All entity
   names are translated.
 
+### Starter firmware and project page
+
+- **Starter firmware** per chip (BK7231N, BK7231T, BK7238, RTL8710BN), in every release as
+  `lsc-starter-<chip>-<language>`: flash it once, it recognises the device and installs its firmware from the
+  latest release (`lib/starter/starter.yaml`, `components/device_detect`). It reads the pin configuration the
+  original Tuya firmware left in the flash (its encrypted key-value storage), asks a Tuya MCU for its
+  datapoints, listens to energy meters, and asks the user where that is not enough: kind of device, the
+  button, the IR remote, the colour a light shows. A certain match installs on its own after 30 s, anything
+  else waits for "Install Firmware". Nothing that could be a relay, buzzer or power supply on one of the
+  possible devices is ever switched.
+- The device list of the starter (`lib/starter/candidates.yaml`) is written from the device files by
+  `scripts/devices.py docs`: a new device file is part of the next starter without further work.
+- Release firmware: "Change Device" goes back to the starter.
+- **Project page** (`site/`, GitHub Pages): Material 3, English and German, every device with its facts, and a
+  **web flasher** for Beken chips over Web Serial (the bootloader protocol of bk7231tools): finds the chip,
+  saves the original firmware, writes the starter or the firmware of a chosen device, checks every sector.
+- Release: the Beken firmware also comes as `.0x011000.bin`, the app image serial flashers write.
+- Tests: the detection decisions and the storage reader (C++, built with g++ in CI), the web flasher against a
+  simulated chip (Node).
+
 ### Build
 
 - `lib/core/firmware.yaml`: `firmware_version_base` 2.0.0, a firmware is `2.0.0.<build of the device>`.

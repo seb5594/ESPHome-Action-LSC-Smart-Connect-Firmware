@@ -1,0 +1,45 @@
+# Starter firmware: one firmware per chip that finds out which device it runs
+# on and installs the firmware of that device by itself.
+#
+# Flash it once (over the air with tuya-cloudcutter, or over serial), join its
+# WiFi hotspot "lsc-starter-xxxxxx-fallback" and enter your network. Then it
+# works through what it can find out (components/device_detect):
+#
+#   1. the Tuya configuration the original firmware left in the flash
+#   2. a Tuya MCU on the UART and its datapoints
+#   3. the pulses of an energy meter
+#   4. questions: light, plug or siren? press the button, press a key on the
+#      remote, which colour does the light show
+#
+# Certain (1 or 2 match exactly one device): it installs the firmware of that
+# device from the latest release after a short countdown. Otherwise it
+# proposes a device or shows the few that are left, and "Install Firmware"
+# installs the one chosen under "Device". All of it on its web page
+# (http://<its address>) or in Home Assistant.
+#
+# Built by .github/workflows/release.yml per chip and language:
+#
+#   packages:
+#     starter: !include Action LSC Smart Connect Firmware/lib/starter/starter.yaml
+#   substitutions:
+#     starter_chip: bk7231n
+#     language: de
+
+packages:
+  board: !include ../boards/${starter_chip}.yaml
+  prebuilt: !include ../features/prebuilt_firmware.yaml
+  detection: !include detection.yaml
+
+substitutions:
+  # The board file: bk7231n, bk7231t, bk7238, rtl8710bn.
+  starter_chip: bk7231n
+
+  device_hostname: lsc-starter
+  device_product_name: Starter
+  device_product_names: { de: Starter }
+  device_product_id: starter
+  prebuilt_build: starter-${starter_chip}
+
+# The starter is where "Change Device" leads, it has its own device choice.
+button:
+  - id: !remove firmware_change_device

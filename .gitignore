@@ -1,3 +1,6 @@
 secrets.yaml
 .esphome/
 __pycache__/
+
+# Filled by the pages workflow from the latest release.
+site/firmware/

@@ -225,3 +225,42 @@ substitutions:
   # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
   lang_key_firmware: Firmware
   lang_key_firmware_language: Firmware Language
+  lang_key_firmware_change_device: Change Device
+
+  # --- starter firmware (starter/starter.yaml) --------------------------------
+  # {device}, {devices} and {seconds} are filled in by the firmware.
+  lang_key_detect_status: Device Detection
+  lang_key_detect_device: Device
+  lang_key_detect_no_device: "- not chosen -"
+  lang_key_detect_kind: Device Type
+  lang_key_detect_kind_light: Light
+  lang_key_detect_kind_socket: Plug or power strip
+  lang_key_detect_kind_siren: Siren
+  lang_key_detect_kind_other: Something else
+  lang_key_detect_answer: What Do You See?
+  lang_key_detect_install: Install Firmware
+  lang_key_detect_skip: Skip Question
+  lang_key_detect_restart: Detect Again
+  lang_key_detect_auto_install: Install Automatically
+  lang_key_detect_answer_none: "-"
+  lang_key_detect_answer_red: Red
+  lang_key_detect_answer_green: Green
+  lang_key_detect_answer_blue: Blue
+  lang_key_detect_answer_cold_white: Cold white
+  lang_key_detect_answer_warm_white: Warm white
+  lang_key_detect_answer_white: White (can't tell)
+  lang_key_detect_answer_nothing: Nothing changed
+  lang_key_detect_reading: Reading what the original firmware left in the flash...
+  lang_key_detect_asking_mcu: Asking for a Tuya MCU...
+  lang_key_detect_listening: Listening on the pins...
+  lang_key_detect_which_kind: What kind of device is this? Pick it under "Device Type".
+  lang_key_detect_press_button: Press the button on the device once.
+  lang_key_detect_press_remote: Point the remote at the device and press any key.
+  lang_key_detect_which_colour: The light shows one colour now. Pick it under "What Do You See?".
+  lang_key_detect_certain: "This is {device}. Installing its firmware in {seconds} s, switch off \"Install Automatically\" to stop."
+  lang_key_detect_likely: "This is probably {device}. Press \"Install Firmware\", or pick another one under \"Device\"."
+  lang_key_detect_several: "Several devices fit: {devices}. Pick yours under \"Device\" by the number on its label."
+  lang_key_detect_none: None of the known devices fits. Pick yours under "Device", or tell us about it on GitHub.
+  lang_key_detect_selected: "{device} chosen. Press \"Install Firmware\"."
+  lang_key_detect_installing: "Installing {device}... the device restarts when it is done."
+  lang_key_detect_install_failed: "Could not install {device}: is the device online? Press \"Install Firmware\" to try again."

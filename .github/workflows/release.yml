@@ -6,7 +6,13 @@ name: Release
 #     downloads exactly this file), builds without GitHub,
 #   - ready-made firmware for every finished device, every variant and every
 #     language, see "Ready-made firmware" in the README, each with a manifest
-#     (lsc-<build>-<language>.json) that the firmware checks for updates.
+#     (lsc-<build>-<language>.json) that the firmware checks for updates,
+#   - the starter firmware of every chip (lsc-starter-<chip>-<language>), which
+#     recognises the device and installs its firmware (lib/starter/starter.yaml).
+#
+# Per firmware: .uf2 (ltchiptool, web page of the device, updates over the
+# air) and on the Beken chips .0x011000.bin, the app image a serial flasher
+# writes at 0x11000 (the web flasher of the project page, bk7231tools).
 
 on:
   push:
@@ -54,7 +60,7 @@ jobs:
       - id: list
         run: |
           pip install pyyaml
-          echo "matrix=$(python scripts/devices.py matrix)" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(python scripts/devices.py matrix --with-starters)" >> "$GITHUB_OUTPUT"
 
   firmware:
     name: ${{ matrix.build.name }} (${{ matrix.language }})
@@ -75,7 +81,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.platformio
-          key: platformio-release-${{ matrix.build.device }}
+          key: platformio-release-${{ matrix.build.chip }}
 
       - name: Install ESPHome
         run: pip install esphome
@@ -85,19 +91,25 @@ jobs:
         env:
           DEVICE: ${{ matrix.build.device }}
           VARIANT: ${{ matrix.build.variant }}
+          STARTER: ${{ matrix.build.starter }}
           NAME: ${{ matrix.build.name }}
           LANGUAGE: ${{ matrix.language }}
         run: |
+          host="lsc-${NAME//./-}"
           {
             echo "packages:"
-            echo "  device: !include \"$DEVICE\""
-            echo "  prebuilt: !include $FIRMWARE/lib/features/prebuilt_firmware.yaml"
+            if [ -n "$STARTER" ]; then
+              echo "  starter: !include $FIRMWARE/lib/starter/starter.yaml"
+            else
+              echo "  device: !include \"$DEVICE\""
+              echo "  prebuilt: !include $FIRMWARE/lib/features/prebuilt_firmware.yaml"
+            fi
             echo "substitutions:"
-            host="lsc-${NAME//./-}"
             echo "  device_hostname: ${host//_/-}"
             echo "  prebuilt_build: \"$NAME\""
             echo "  language: $LANGUAGE"
             echo "  firmware_components_source: $FIRMWARE/components"
+            if [ -n "$STARTER" ]; then echo "  starter_chip: $STARTER"; fi
             if [ -n "$VARIANT" ]; then echo "  device_variant: \"$VARIANT\""; fi
           } > release.yaml
           cat release.yaml
@@ -106,7 +118,8 @@ jobs:
         run: esphome compile release.yaml
 
       # LibreTiny builds a .uf2: for ltchiptool, for uploads on the web page
-      # and for the update entity, which finds it through the manifest.
+      # and for the update entity, which finds it through the manifest. The
+      # Beken chips also get the app image for serial flashers.
       - name: Collect the firmware
         env:
           NAME: ${{ matrix.build.name }}
@@ -120,6 +133,7 @@ jobs:
           build=".esphome/build/${host//_/-}"
           find "$build" -name 'firmware.uf2' -exec cp {} "out/$FILE.uf2" \; -quit
           test -f "out/$FILE.uf2"
+          find "$build" -name 'image_*_app.0x011000.crc' -exec cp {} "out/$FILE.0x011000.bin" \; -quit
           python - <<'EOF'
           import hashlib, json, os
           file = os.environ["FILE"]

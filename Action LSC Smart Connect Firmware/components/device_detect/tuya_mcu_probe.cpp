@@ -1,0 +1,168 @@
+#include "tuya_mcu_probe.h"
+
+#include <algorithm>
+
+#include "esphome/core/hal.h"
+#include "esphome/core/log.h"
+
+namespace esphome::device_detect {
+
+static const char *const TAG = "device_detect";
+
+static const uint32_t BAUD_RATES[] = {9600, 115200};
+
+static const uint8_t COMMAND_HEARTBEAT = 0x00;
+static const uint8_t COMMAND_PRODUCT = 0x01;
+static const uint8_t COMMAND_WORKING_MODE = 0x02;
+static const uint8_t COMMAND_WIFI_STATE = 0x03;
+static const uint8_t COMMAND_DATAPOINT_REPORT = 0x07;
+static const uint8_t COMMAND_DATAPOINT_QUERY = 0x08;
+
+// "Connected to the router", so the MCU starts reporting.
+static const uint8_t WIFI_CONNECTED = 0x04;
+
+static const uint32_t RESEND_MS = 1000;
+static const uint8_t HEARTBEAT_TRIES = 3;
+static const uint32_t STEP_TIMEOUT_MS = 1500;
+
+// The MCU reports all datapoints one after the other, this long after the
+// last one the list is complete.
+static const uint32_t REPORTS_QUIET_MS = 1500;
+
+void TuyaMcuProbe::start(Hardware *hardware) {
+  this->hardware_ = hardware;
+  this->baud_index_ = 0;
+  this->answered_ = false;
+  this->product_.clear();
+  this->datapoints_.clear();
+  this->hardware_->serial_begin(BAUD_RATES[0]);
+  ESP_LOGI(TAG, "Asking for a Tuya MCU at %u baud", BAUD_RATES[0]);
+  this->next_(Step::HEARTBEAT);
+}
+
+bool TuyaMcuProbe::next_baud_rate_() {
+  this->hardware_->serial_end();
+  if (++this->baud_index_ >= sizeof(BAUD_RATES) / sizeof(BAUD_RATES[0]))
+    return false;
+  this->hardware_->serial_begin(BAUD_RATES[this->baud_index_]);
+  ESP_LOGI(TAG, "Asking for a Tuya MCU at %u baud", BAUD_RATES[this->baud_index_]);
+  this->next_(Step::HEARTBEAT);
+  return true;
+}
+
+void TuyaMcuProbe::next_(Step step) {
+  this->step_ = step;
+  this->step_start_ = millis();
+  this->tries_ = 0;
+  this->last_send_ = 0;
+}
+
+void TuyaMcuProbe::send_(uint8_t command, const std::vector<uint8_t> &data) {
+  std::vector<uint8_t> frame = {
+      0x55, 0xAA, 0x00, command, static_cast<uint8_t>(data.size() >> 8), static_cast<uint8_t>(data.size())};
+  frame.insert(frame.end(), data.begin(), data.end());
+  uint8_t sum = 0;
+  for (uint8_t byte : frame)
+    sum += byte;
+  frame.push_back(sum);
+  this->hardware_->serial_write(frame.data(), frame.size());
+  this->last_send_ = millis();
+  this->tries_++;
+}
+
+bool TuyaMcuProbe::loop() {
+  if (this->step_ == Step::DONE)
+    return false;
+
+  // Collect frames.
+  for (int byte = this->hardware_->serial_read(); byte >= 0; byte = this->hardware_->serial_read()) {
+    this->buffer_.push_back(byte);
+    if (this->buffer_.size() == 1 && this->buffer_[0] != 0x55)
+      this->buffer_.clear();
+    else if (this->buffer_.size() == 2 && this->buffer_[1] != 0xAA)
+      this->buffer_.clear();
+    if (this->buffer_.size() < 7)
+      continue;
+    const size_t length = this->buffer_[4] << 8 | this->buffer_[5];
+    if (this->buffer_.size() < 7 + length)
+      continue;
+    uint8_t sum = 0;
+    for (size_t i = 0; i < 6 + length; i++)
+      sum += this->buffer_[i];
+    if (sum == this->buffer_[6 + length])
+      this->handle_(this->buffer_[3],
+                    std::vector<uint8_t>(this->buffer_.begin() + 6, this->buffer_.begin() + 6 + length));
+    this->buffer_.clear();
+  }
+
+  const uint32_t now = millis();
+  switch (this->step_) {
+    case Step::HEARTBEAT:
+      if (this->tries_ > 0 && now - this->last_send_ < RESEND_MS)
+        break;
+      if (this->tries_ < HEARTBEAT_TRIES) {
+        this->send_(COMMAND_HEARTBEAT);
+        break;
+      }
+
+      // No answer at this baud rate, try the next one.
+      if (this->next_baud_rate_())
+        break;
+      this->next_(Step::DONE);
+      return false;
+    case Step::PRODUCT:
+      if (this->tries_ == 0)
+        this->send_(COMMAND_PRODUCT);
+      else if (now - this->step_start_ > STEP_TIMEOUT_MS)
+        this->next_(Step::WORKING_MODE);
+      break;
+    case Step::WORKING_MODE:
+      if (this->tries_ == 0)
+        this->send_(COMMAND_WORKING_MODE);
+      else if (now - this->step_start_ > STEP_TIMEOUT_MS)
+        this->next_(Step::WIFI_STATE);
+      break;
+    case Step::WIFI_STATE:
+      this->send_(COMMAND_WIFI_STATE, {WIFI_CONNECTED});
+      this->next_(Step::DATAPOINTS);
+      break;
+    case Step::DATAPOINTS:
+      if (this->tries_ == 0)
+        this->send_(COMMAND_DATAPOINT_QUERY);
+      else if (now - this->step_start_ > REPORTS_QUIET_MS) {
+        this->hardware_->serial_end();
+        this->next_(Step::DONE);
+        return false;
+      }
+      break;
+    case Step::DONE:
+      return false;
+  }
+  return true;
+}
+
+void TuyaMcuProbe::handle_(uint8_t command, const std::vector<uint8_t> &data) {
+  if (command == COMMAND_HEARTBEAT && this->step_ == Step::HEARTBEAT) {
+    ESP_LOGI(TAG, "A Tuya MCU answered at %u baud", BAUD_RATES[this->baud_index_]);
+    this->answered_ = true;
+    this->next_(Step::PRODUCT);
+  } else if (command == COMMAND_PRODUCT && this->step_ == Step::PRODUCT) {
+    this->product_.assign(data.begin(), data.end());
+    ESP_LOGI(TAG, "MCU product: %s", this->product_.c_str());
+    this->next_(Step::WORKING_MODE);
+  } else if (command == COMMAND_WORKING_MODE && this->step_ == Step::WORKING_MODE) {
+    this->next_(Step::WIFI_STATE);
+  } else if (command == COMMAND_DATAPOINT_REPORT && this->step_ == Step::DATAPOINTS) {
+    // One or more datapoints: id, type, length (2 bytes), value. Each report
+    // starts the quiet time again.
+    for (size_t i = 0; i + 4 <= data.size();) {
+      const uint8_t id = data[i];
+      if (std::find(this->datapoints_.begin(), this->datapoints_.end(), id) == this->datapoints_.end())
+        this->datapoints_.push_back(id);
+      i += 4 + (data[i + 2] << 8 | data[i + 3]);
+    }
+    this->step_start_ = millis();
+  }
+}
+
+}  // namespace esphome::device_detect

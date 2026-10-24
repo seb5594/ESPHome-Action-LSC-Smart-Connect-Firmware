@@ -31,8 +31,10 @@ class ReleaseUpdate final : public update::UpdateEntity, public PollingComponent
 
   // Installs the firmware of another manifest right away, whatever its
   // version: the same device in another language, for instance. The manifest
-  // becomes the source of later checks until the next restart.
-  void install_from(const std::string &manifest_url);
+  // becomes the source of later checks until the next restart. False when the
+  // manifest can't be read; the download itself runs afterwards, its outcome
+  // shows in the state of the entity.
+  bool install_from(const std::string &manifest_url);
 
   // -1, 0 or 1 like strcmp, number by number: "2.0.10" is newer than "2.0.9".
   static int compare_versions(const std::string &a, const std::string &b);
