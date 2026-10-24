@@ -1,0 +1,210 @@
+# Universal firmware: runs a device with the pins its original Tuya firmware
+# left in the flash (user_param_key), without a device file.
+#
+# Everything the Tuya configuration can name is here as a slot with a
+# placeholder pin: 4 relays with LED and button, a status LED, an energy
+# meter (BL0937) and a PWM light of each kind (RGBCW, RGBW, RGB, CW, white).
+# Before any of them starts, tuya_profile (components/tuya_profile) gives the
+# slots the configuration names their real pins and switches the others off:
+# no setup, not shown, their pins point nowhere. A plug shows one socket and
+# its energy, a bulb one light.
+#
+# Part of the starter firmware (../starter/starter.yaml). Devices whose
+# original firmware has the pins built in (no user_param_key) or that talk to
+# a Tuya MCU are not covered: for those the starter recognises the device and
+# installs the firmware made for it.
+
+packages:
+  relay_1: !include { file: slots/relay.yaml, vars: { slot: 1 } }
+  relay_2: !include { file: slots/relay.yaml, vars: { slot: 2 } }
+  relay_3: !include { file: slots/relay.yaml, vars: { slot: 3 } }
+  relay_4: !include { file: slots/relay.yaml, vars: { slot: 4 } }
+
+  rgbcw_red: !include { file: slots/light_output.yaml, vars: { light: rgbcw, channel: red } }
+  rgbcw_green: !include { file: slots/light_output.yaml, vars: { light: rgbcw, channel: green } }
+  rgbcw_blue: !include { file: slots/light_output.yaml, vars: { light: rgbcw, channel: blue } }
+  rgbcw_cold: !include { file: slots/light_output.yaml, vars: { light: rgbcw, channel: cold } }
+  rgbcw_warm: !include { file: slots/light_output.yaml, vars: { light: rgbcw, channel: warm } }
+  rgbw_red: !include { file: slots/light_output.yaml, vars: { light: rgbw, channel: red } }
+  rgbw_green: !include { file: slots/light_output.yaml, vars: { light: rgbw, channel: green } }
+  rgbw_blue: !include { file: slots/light_output.yaml, vars: { light: rgbw, channel: blue } }
+  rgbw_white: !include { file: slots/light_output.yaml, vars: { light: rgbw, channel: white } }
+  rgb_red: !include { file: slots/light_output.yaml, vars: { light: rgb, channel: red } }
+  rgb_green: !include { file: slots/light_output.yaml, vars: { light: rgb, channel: green } }
+  rgb_blue: !include { file: slots/light_output.yaml, vars: { light: rgb, channel: blue } }
+  cw_cold: !include { file: slots/light_output.yaml, vars: { light: cw, channel: cold } }
+  cw_warm: !include { file: slots/light_output.yaml, vars: { light: cw, channel: warm } }
+  white_white: !include { file: slots/light_output.yaml, vars: { light: white, channel: white } }
+
+substitutions:
+  # Calibration of the energy meter: the one of most LSC plugs and power
+  # strips with a BL0937 (../socket/hardware/energy_bl0937.yaml).
+  universal_energy_current_resistor: "0.00107"
+  universal_energy_voltage_divider: "803.059"
+
+  # White tones of the lights with cold and warm white.
+  universal_cold_white_temperature: 6500 K
+  universal_warm_white_temperature: 2700 K
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [tuya_profile]
+
+tuya_profile:
+  id: universal_profile
+  summary:
+    name: ${lang_key_universal_summary}
+  relays:
+    - { switch: universal_relay_1, pin: universal_relay_1_pin }
+    - { switch: universal_relay_2, pin: universal_relay_2_pin }
+    - { switch: universal_relay_3, pin: universal_relay_3_pin }
+    - { switch: universal_relay_4, pin: universal_relay_4_pin }
+  leds:
+    - { output: universal_led_1, pin: universal_led_1_pin }
+    - { output: universal_led_2, pin: universal_led_2_pin }
+    - { output: universal_led_3, pin: universal_led_3_pin }
+    - { output: universal_led_4, pin: universal_led_4_pin }
+  buttons:
+    - { binary_sensor: universal_button_1, pin: universal_button_1_pin }
+    - { binary_sensor: universal_button_2, pin: universal_button_2_pin }
+    - { binary_sensor: universal_button_3, pin: universal_button_3_pin }
+    - { binary_sensor: universal_button_4, pin: universal_button_4_pin }
+  status_led_pin:
+    number: ${board_pin_placeholder}
+    allow_other_uses: true
+  energy:
+    meter: universal_energy_meter
+    cf_pin: universal_energy_cf_pin
+    cf1_pin: universal_energy_cf1_pin
+    sel_pin: universal_energy_sel_pin
+    sensors: [universal_current, universal_voltage, universal_power, universal_energy]
+  lights:
+    - type: rgbcw
+      light: universal_light_rgbcw
+      outputs:
+        red: { output: universal_rgbcw_red, pin: universal_rgbcw_red_pin }
+        green: { output: universal_rgbcw_green, pin: universal_rgbcw_green_pin }
+        blue: { output: universal_rgbcw_blue, pin: universal_rgbcw_blue_pin }
+        cold: { output: universal_rgbcw_cold, pin: universal_rgbcw_cold_pin }
+        warm: { output: universal_rgbcw_warm, pin: universal_rgbcw_warm_pin }
+    - type: rgbw
+      light: universal_light_rgbw
+      outputs:
+        red: { output: universal_rgbw_red, pin: universal_rgbw_red_pin }
+        green: { output: universal_rgbw_green, pin: universal_rgbw_green_pin }
+        blue: { output: universal_rgbw_blue, pin: universal_rgbw_blue_pin }
+        white: { output: universal_rgbw_white, pin: universal_rgbw_white_pin }
+    - type: rgb
+      light: universal_light_rgb
+      outputs:
+        red: { output: universal_rgb_red, pin: universal_rgb_red_pin }
+        green: { output: universal_rgb_green, pin: universal_rgb_green_pin }
+        blue: { output: universal_rgb_blue, pin: universal_rgb_blue_pin }
+    - type: cw
+      light: universal_light_cw
+      outputs:
+        cold: { output: universal_cw_cold, pin: universal_cw_cold_pin }
+        warm: { output: universal_cw_warm, pin: universal_cw_warm_pin }
+    - type: white
+      light: universal_light_white
+      outputs:
+        white: { output: universal_white_white, pin: universal_white_white_pin }
+
+sensor:
+  - platform: hlw8012
+    id: universal_energy_meter
+    model: BL0937
+    sel_pin:
+      id: universal_energy_sel_pin
+      number: ${board_pin_placeholder}
+      inverted: true
+      allow_other_uses: true
+    cf_pin:
+      id: universal_energy_cf_pin
+      number: ${board_pin_placeholder}
+      inverted: true
+      allow_other_uses: true
+    cf1_pin:
+      id: universal_energy_cf1_pin
+      number: ${board_pin_placeholder}
+      inverted: true
+      allow_other_uses: true
+    current_resistor: ${universal_energy_current_resistor}
+    voltage_divider: ${universal_energy_voltage_divider}
+    initial_mode: CURRENT
+    change_mode_every: 2
+    update_interval: 2s
+    current:
+      id: universal_current
+      name: ${lang_key_current}
+      icon: mdi:current-ac
+      accuracy_decimals: 3
+    voltage:
+      id: universal_voltage
+      name: ${lang_key_voltage}
+      icon: mdi:flash
+      accuracy_decimals: 1
+    power:
+      id: universal_power
+      name: ${lang_key_power}
+      icon: mdi:flash-outline
+      accuracy_decimals: 1
+    energy:
+      id: universal_energy
+      name: ${lang_key_energy}
+      icon: mdi:lightning-bolt
+
+# One light of each kind, the Tuya configuration picks one. The names differ
+# because ESPHome wants them unique, Home Assistant only ever sees one.
+light:
+  - platform: rgbww
+    id: universal_light_rgbcw
+    name: ${lang_key_universal_light}
+    red: universal_rgbcw_red
+    green: universal_rgbcw_green
+    blue: universal_rgbcw_blue
+    cold_white: universal_rgbcw_cold
+    warm_white: universal_rgbcw_warm
+    cold_white_color_temperature: ${universal_cold_white_temperature}
+    warm_white_color_temperature: ${universal_warm_white_temperature}
+    color_interlock: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: rgbw
+    id: universal_light_rgbw
+    name: ${lang_key_universal_light} RGBW
+    red: universal_rgbw_red
+    green: universal_rgbw_green
+    blue: universal_rgbw_blue
+    white: universal_rgbw_white
+    color_interlock: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: rgb
+    id: universal_light_rgb
+    name: ${lang_key_universal_light} RGB
+    red: universal_rgb_red
+    green: universal_rgb_green
+    blue: universal_rgb_blue
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: cwww
+    id: universal_light_cw
+    name: ${lang_key_universal_light} CW
+    cold_white: universal_cw_cold
+    warm_white: universal_cw_warm
+    cold_white_color_temperature: ${universal_cold_white_temperature}
+    warm_white_color_temperature: ${universal_warm_white_temperature}
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: monochromatic
+    id: universal_light_white
+    name: ${lang_key_universal_light} W
+    output: universal_white_white
+    restore_mode: RESTORE_DEFAULT_ON
+
+# The whole Tuya configuration into the log: pins, product, datapoints.
+button:
+  - platform: template
+    id: universal_log_tuya_configuration
+    name: ${lang_key_universal_log}
+    icon: mdi:text-box-search-outline
+    entity_category: diagnostic
+    on_press:
+      - lambda: id(universal_profile).log_config();

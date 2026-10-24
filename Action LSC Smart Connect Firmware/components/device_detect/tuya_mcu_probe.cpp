@@ -1,6 +1,8 @@
 #include "tuya_mcu_probe.h"
 
 #include <algorithm>
+#include <cstdio>
+#include <string>
 
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
@@ -28,6 +30,25 @@ static const uint32_t STEP_TIMEOUT_MS = 1500;
 // The MCU reports all datapoints one after the other, this long after the
 // last one the list is complete.
 static const uint32_t REPORTS_QUIET_MS = 1500;
+
+// "DP 21 enum = 2", "DP 24 string = "00f003e803e8"", "DP 64 raw = 0011"
+static std::string describe_datapoint(uint8_t id, uint8_t type, const uint8_t *value, size_t length) {
+  static const char *const TYPES[] = {"raw", "bool", "value", "string", "enum", "bitmap"};
+  char buffer[96];
+  int used = snprintf(buffer, sizeof(buffer), "%3u %-6s = ", id, type < 6 ? TYPES[type] : "?");
+  uint32_t number = 0;
+  for (size_t i = 0; i < length && i < 4; i++)
+    number = number << 8 | value[i];
+  if (type == 1 || type == 2 || type == 4 || type == 5) {
+    snprintf(buffer + used, sizeof(buffer) - used, "%d", type == 2 ? static_cast<int32_t>(number) : int(number));
+  } else if (type == 3) {
+    snprintf(buffer + used, sizeof(buffer) - used, "\"%.*s\"", int(std::min<size_t>(length, 48)), value);
+  } else {
+    for (size_t i = 0; i < length && i < 24 && used < int(sizeof(buffer)) - 3; i++)
+      used += snprintf(buffer + used, sizeof(buffer) - used, "%02x", value[i]);
+  }
+  return buffer;
+}
 
 void TuyaMcuProbe::start(Hardware *hardware) {
   this->hardware_ = hardware;
@@ -154,12 +175,18 @@ void TuyaMcuProbe::handle_(uint8_t command, const std::vector<uint8_t> &data) {
     this->next_(Step::WIFI_STATE);
   } else if (command == COMMAND_DATAPOINT_REPORT && this->step_ == Step::DATAPOINTS) {
     // One or more datapoints: id, type, length (2 bytes), value. Each report
-    // starts the quiet time again.
+    // starts the quiet time again. The log gets them all: without the cloud
+    // schema this is what tells which datapoints the device has.
     for (size_t i = 0; i + 4 <= data.size();) {
       const uint8_t id = data[i];
-      if (std::find(this->datapoints_.begin(), this->datapoints_.end(), id) == this->datapoints_.end())
+      const size_t length = data[i + 2] << 8 | data[i + 3];
+      if (i + 4 + length > data.size())
+        break;
+      if (std::find(this->datapoints_.begin(), this->datapoints_.end(), id) == this->datapoints_.end()) {
         this->datapoints_.push_back(id);
-      i += 4 + (data[i + 2] << 8 | data[i + 3]);
+        ESP_LOGI(TAG, "MCU datapoint %s", describe_datapoint(id, data[i + 1], &data[i + 4], length).c_str());
+      }
+      i += 4 + length;
     }
     this->step_start_ = millis();
   }

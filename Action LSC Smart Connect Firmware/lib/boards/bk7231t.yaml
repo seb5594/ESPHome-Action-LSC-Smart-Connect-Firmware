@@ -14,6 +14,10 @@ packages:
 substitutions:
   board_chip: bk7231t
 
+  # A pin with GPIO, PWM and interrupts, the placeholder of the universal
+  # firmware (../universal/universal.yaml) until it knows the real pins.
+  board_pin_placeholder: P26
+
   # UART1, where a Tuya MCU is connected (lib/features/tuya_mcu/hub.yaml).
   board_pin_mcu_tx: P11
   board_pin_mcu_rx: P10

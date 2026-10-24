@@ -10,6 +10,10 @@ packages:
 substitutions:
   board_chip: rtl8710bn
 
+  # A pin with GPIO, PWM and interrupts, the placeholder of the universal
+  # firmware (../universal/universal.yaml) until it knows the real pins.
+  board_pin_placeholder: PA05
+
   # UART0, where Tuya modules (WR2, WR3) talk to a Tuya MCU.
   board_pin_mcu_tx: PA23
   board_pin_mcu_rx: PA18

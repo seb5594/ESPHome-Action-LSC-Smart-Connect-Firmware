@@ -1,11 +1,15 @@
-# Starter firmware: one firmware per chip that finds out which device it runs
-# on and installs the firmware of that device by itself.
+# Starter firmware: one firmware per chip that runs the device right away
+# when its original Tuya firmware left the pins in the flash (the universal
+# firmware, ../universal/universal.yaml), and that finds out which device it
+# is and installs the firmware made for it, by itself or with a click.
 #
 # Flash it once (over the air with tuya-cloudcutter, or over serial), join its
 # WiFi hotspot "lsc-starter-xxxxxx-fallback" and enter your network. Then it
 # works through what it can find out (components/device_detect):
 #
-#   1. the Tuya configuration the original firmware left in the flash
+#   1. the Tuya configuration the original firmware left in the flash: with
+#      pins in it the universal firmware runs the device at once, the firmware
+#      made for the device stays one click away
 #   2. a Tuya MCU on the UART and its datapoints
 #   3. the pulses of an energy meter
 #   4. questions: light, plug or siren? press the button, press a key on the
@@ -28,6 +32,7 @@
 packages:
   board: !include ../boards/${starter_chip}.yaml
   prebuilt: !include ../features/prebuilt_firmware.yaml
+  universal: !include ../universal/universal.yaml
   detection: !include detection.yaml
 
 substitutions:
@@ -43,3 +48,8 @@ substitutions:
 # The starter is where "Change Device" leads, it has its own device choice.
 button:
   - id: !remove firmware_change_device
+
+# The slots the universal firmware leaves empty are internal: not on the web
+# page either.
+web_server:
+  include_internal: false

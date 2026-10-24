@@ -6,13 +6,6 @@
 
 namespace esphome::device_detect {
 
-const char *role_name(Role role) {
-  static const char *const NAMES[] = {"relay", "led",   "status_led", "button", "red",   "green", "blue",
-                                      "cold",  "warm",  "white",      "sel",    "cf",    "cf1",   "ir",
-                                      "mic",   "power", "clock",      "buzzer", "light", "data"};
-  return NAMES[static_cast<uint8_t>(role)];
-}
-
 const Pin *Candidate::pin(uint8_t number) const {
   for (const Pin &pin : this->pins)
     if (pin.number == number)
@@ -89,64 +82,6 @@ static bool colour_fits(Colour shown, Colour answer) {
   return shown == Colour::WHITE && (answer == Colour::COLD_WHITE || answer == Colour::WARM_WHITE);
 }
 
-// The keys of user_param_key, as OpenBeken's template importer reads them.
-static bool tuya_role(const std::string &key, Role &role, uint8_t &order) {
-  struct Numbered {
-    const char *prefix;
-    Role role;
-  };
-  static const Numbered NUMBERED[] = {
-      {"rl", Role::RELAY}, {"led", Role::LED}, {"netled", Role::STATUS_LED}, {"bt", Role::BUTTON}};
-  struct Named {
-    const char *key;
-    Role role;
-  };
-  static const Named NAMED[] = {
-      {"r_pin", Role::RED},
-      {"g_pin", Role::GREEN},
-      {"b_pin", Role::BLUE},
-      {"c_pin", Role::COLD},
-      {"w_pin", Role::WARM},
-      {"ele_pin", Role::CF},
-      {"vi_pin", Role::CF1},
-      {"sel_pin_pin", Role::SEL},
-      {"infrr", Role::IR},
-      {"mic", Role::MIC},
-      {"buzzer_io", Role::BUZZER},
-      {"key_pin", Role::BUTTON},
-      {"total_bt_pin", Role::BUTTON},
-      {"reset_pin", Role::BUTTON},
-      {"wfst_pin", Role::STATUS_LED},
-      {"netled_pin", Role::STATUS_LED},
-      {"iicscl", Role::CLOCK},
-      {"iicsda", Role::DATA},
-  };
-  for (const Named &named : NAMED) {
-    if (key == named.key) {
-      role = named.role;
-      order = 0;
-      return true;
-    }
-  }
-
-  // rl1_pin, led2_pin, netled1_pin, bt3_pin
-  const size_t suffix = key.rfind("_pin");
-  if (suffix == std::string::npos || suffix + 4 != key.size())
-    return false;
-  for (const Numbered &numbered : NUMBERED) {
-    const std::string prefix = numbered.prefix;
-    if (key.compare(0, prefix.size(), prefix) != 0)
-      continue;
-    const std::string digits = key.substr(prefix.size(), suffix - prefix.size());
-    if (digits.empty() || digits.find_first_not_of("0123456789") != std::string::npos)
-      continue;
-    role = numbered.role;
-    order = std::atoi(digits.c_str());
-    return true;
-  }
-  return false;
-}
-
 // --- the candidates -----------------------------------------------------------------
 
 void Candidates::reset() {
@@ -204,15 +139,8 @@ bool Candidates::may_pull_up(uint8_t pin) const {
 
 bool Candidates::apply_tuya_config(const std::map<std::string, std::string> &config) {
   std::vector<Pin> tuya;
-  for (const auto &entry : config) {
-    Role role;
-    uint8_t order;
-    const std::string &value = entry.second;
-    if (value.empty() || value.find_first_not_of("0123456789") != std::string::npos ||
-        !tuya_role(entry.first, role, order))
-      continue;
-    tuya.push_back(Pin{static_cast<uint8_t>(std::atoi(value.c_str())), role, order});
-  }
+  for (const tuya_profile::TuyaPin &pin : tuya_profile::parse_pins(config))
+    tuya.push_back(Pin{pin.number, pin.role, pin.order});
 
   // A module that talks to a Tuya MCU has a baud rate and hardly any pins.
   const bool tuya_mcu = config.count("baud") != 0;

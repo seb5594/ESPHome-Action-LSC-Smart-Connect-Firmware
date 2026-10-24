@@ -5,34 +5,15 @@
 #include <string>
 #include <vector>
 
+#include "esphome/components/tuya_profile/tuya_config.h"
+
 namespace esphome::device_detect {
 
-// What a pin does on a device. The names are the ones of
+// What a pin does on a device: the roles of tuya_profile, which reads them
+// from the Tuya configuration. The names are the ones of
 // lib/starter/candidates.yaml, written by scripts/devices.py.
-enum class Role : uint8_t {
-  RELAY,
-  LED,
-  STATUS_LED,
-  BUTTON,
-  RED,
-  GREEN,
-  BLUE,
-  COLD,
-  WARM,
-  WHITE,
-  SEL,
-  CF,
-  CF1,
-  IR,
-  MIC,
-  POWER,
-  CLOCK,
-  BUZZER,
-  LIGHT,
-  DATA,
-};
-
-const char *role_name(Role role);
+using tuya_profile::Role;
+using tuya_profile::role_name;
 
 // What the device is, as its owner would say it.
 enum class Kind : uint8_t { LIGHT, SOCKET, SIREN, OTHER };

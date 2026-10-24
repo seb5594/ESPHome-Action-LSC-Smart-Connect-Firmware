@@ -4,7 +4,7 @@
     python scripts/devices.py docs           update README.md, docs/devices.md, the device finder
                                              (Action LSC Smart Connect Firmware/device.yaml), the
                                              device list of the starter firmware (lib/starter/candidates.yaml)
-                                             and of the project page (site/devices.json)
+                                             and of the flasher website (docs/devices.json)
     python scripts/devices.py docs --check   only check that both are up to date (CI)
     python scripts/devices.py matrix         build list for the release firmware as JSON
 
@@ -31,7 +31,7 @@ README_FILE = ROOT / "README.md"
 DETAILS_FILE = ROOT / "docs" / "devices.md"
 HELPER_FILE = FIRMWARE_DIR / "device.yaml"
 CANDIDATES_FILE = FIRMWARE_DIR / "lib" / "starter" / "candidates.yaml"
-SITE_FILE = ROOT / "site" / "devices.json"
+SITE_FILE = ROOT / "docs" / "devices.json"
 REPOSITORY = "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware"
 
 DEFAULT_BRAND = "LSC Smart Connect"
@@ -458,7 +458,7 @@ def replace_between(text, marks, content):
 
 
 def site_devices(devices, catalog, undocumented):
-    """site/devices.json: what the project page shows and flashes."""
+    """docs/devices.json: what the flasher website shows and flashes (Action-LSC-Smart-Flasher-Website)."""
     builds = {}
     for device, variant, name in release_builds(devices):
         builds.setdefault(device.path, []).append({"build": name, "chip": board_of(device, variant), "variant": variant})

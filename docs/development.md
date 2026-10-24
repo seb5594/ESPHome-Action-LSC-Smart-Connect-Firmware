@@ -17,16 +17,18 @@ Action LSC Smart Connect Firmware/   what goes into the ESPHome folder (install.
 │   ├── light/      everything about lights (below)
 │   ├── socket/     plugs and power strips
 │   ├── starter/    the starter firmware per chip and its device list (candidates.yaml, generated)
+│   ├── universal/  the universal firmware: slots the Tuya configuration fills (part of the starter)
 │   ├── siren/      sirens
 │   └── translations/  the texts, one file per language
 ├── components/     the project's own ESPHome components: rgb_cct_strip, uart_led_strip,
-│                   release_update, device_detect
-└── tools/          the version counter, a GPIO probe for unknown boards
+│                   release_update, device_detect, tuya_profile
+└── tools/          the version counter, a GPIO probe for unknown boards, tuya_profile.py (the Tuya
+                    configuration of a flash dump, a device file from it)
 docs/               this documentation, catalog.yaml (device facts for the overview)
 examples/           device files to copy, a dashboard card
-scripts/            devices.py: device overview, list of release builds, device lists of starter and page
-site/               the project page with the web flasher (GitHub Pages)
-tests/              tests of the scripts, the device detection (C++) and the web flasher (Node)
+scripts/            devices.py: device overview, list of release builds, device lists of the starter
+                    and of the flasher website (docs/devices.json)
+tests/              tests of the scripts and of the device detection (C++)
 install.sh          installer for the Terminal app of Home Assistant
 ```
 
@@ -85,16 +87,15 @@ Actions with a tag like `v2.0.1`: it creates the tag on that commit): it packs t
 examples into `Action-LSC-Smart-Connect-Firmware.zip` (the components switched to the local folder), builds every
 finished device in every variant and language with `lib/features/prebuilt_firmware.yaml`, the starter of every
 chip with `lib/starter/starter.yaml`, and attaches all of it to the release.
-`python scripts/devices.py matrix --with-starters` prints the list it builds. A published release also updates
-the project page ([.github/workflows/pages.yml](../.github/workflows/pages.yml)), which serves the serial
-images to the web flasher.
+`python scripts/devices.py matrix --with-starters` prints the list it builds. The flasher website
+([Action-LSC-Smart-Flasher-Website](https://github.com/seb5594/Action-LSC-Smart-Flasher-Website)) picks a new
+release up by itself and carries its serial images.
 
 ## Checks
 
 [.github/workflows/validate.yml](../.github/workflows/validate.yml) runs on every push:
 
-- the tests of the scripts and of the device detection, the web flasher against a simulated chip
-  (`node --test tests/web_flasher/*.test.mjs`), that the generated files match the device files
+- the tests of the scripts and of the device detection, that the generated files match the device files
   (`python scripts/devices.py docs --check`), shellcheck on install.sh,
 - `esphome config` for the starter of every chip in both languages,
 - `esphome config` for every device in English and German, with the newest ESPHome and with the oldest one

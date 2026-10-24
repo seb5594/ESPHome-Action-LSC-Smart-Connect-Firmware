@@ -1,0 +1,10 @@
+# One PWM channel of a light of the universal firmware. Included by
+# ../universal.yaml with `vars: { light: rgbcw, channel: red }`.
+
+output:
+  - platform: libretiny_pwm
+    id: universal_${light}_${channel}
+    pin:
+      id: universal_${light}_${channel}_pin
+      number: ${board_pin_placeholder}
+      allow_other_uses: true

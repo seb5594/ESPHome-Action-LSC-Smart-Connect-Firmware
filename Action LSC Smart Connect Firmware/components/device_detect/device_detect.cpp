@@ -3,8 +3,6 @@
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
-#include "tuya_storage.h"
-
 namespace esphome::device_detect {
 
 static const char *const TAG = "device_detect";
@@ -153,19 +151,34 @@ void DeviceDetect::loop() {
 }
 
 void DeviceDetect::read_tuya_config_() {
-  TuyaStorage storage;
-  auto read = [this](uint32_t address, uint8_t *data, uint32_t length) {
-    return this->hardware_.read_flash(address, data, length);
-  };
-  if (storage.find(read, this->hardware_.flash_size())) {
-    const std::string config = storage.read_value("user_param_key");
-    ESP_LOGI(TAG, "Tuya configuration at 0x%06X: %s", storage.address(), config.c_str());
-    this->certain_ = this->candidates_.apply_tuya_config(TuyaStorage::parse_tuya_json(config));
-    ESP_LOGI(TAG, "%u devices left%s", unsigned(this->candidates_.alive().size()), this->certain_ ? ", certain" : "");
-  } else {
+  if (this->profile_ == nullptr || !this->profile_->config().found) {
     ESP_LOGI(TAG, "No Tuya configuration in the flash");
+    this->start_tuya_mcu_();
+    return;
+  }
+  this->certain_ = this->candidates_.apply_tuya_config(this->profile_->config().values);
+  ESP_LOGI(TAG, "Tuya configuration: %u devices left%s", unsigned(this->candidates_.alive().size()),
+           this->certain_ ? ", certain" : "");
+
+  // The universal firmware runs the device already: nothing to ask, no pin
+  // to touch. The firmware made for the device stays one click away.
+  if (this->profile_->universal_active()) {
+    this->finish_universal_();
+    return;
   }
   this->start_tuya_mcu_();
+}
+
+void DeviceDetect::finish_universal_() {
+  this->enter_(Phase::DONE);
+  const size_t groups = this->candidates_.alive_groups();
+  this->detected_ = this->certain_ && groups == 1 ? this->first_alive_() : nullptr;
+  this->show_device_(this->detected_);
+  const std::string summary = this->profile_->plan().summary();
+  if (this->detected_ != nullptr)
+    this->show_(Message::UNIVERSAL_MATCH, this->detected_names_(), "", 0, summary);
+  else
+    this->show_(Message::UNIVERSAL, "", "", 0, summary);
 }
 
 void DeviceDetect::start_tuya_mcu_() {
@@ -457,7 +470,8 @@ void DeviceDetect::loop_installing_() {
 
 // --- texts ------------------------------------------------------------------------
 
-void DeviceDetect::show_(Message message, const std::string &device, const std::string &devices, uint32_t seconds) {
+void DeviceDetect::show_(Message message, const std::string &device, const std::string &devices, uint32_t seconds,
+                         const std::string &summary) {
   std::string text = this->messages_[static_cast<size_t>(message)];
   auto fill = [&text](const std::string &key, const std::string &value) {
     for (size_t at = text.find(key); at != std::string::npos; at = text.find(key, at + value.size()))
@@ -466,6 +480,7 @@ void DeviceDetect::show_(Message message, const std::string &device, const std::
   fill("{device}", device);
   fill("{devices}", devices);
   fill("{seconds}", std::to_string(seconds));
+  fill("{summary}", summary);
   if (this->status_sensor_ != nullptr && this->status_sensor_->get_state() != text)
     this->status_sensor_->publish_state(text);
 }

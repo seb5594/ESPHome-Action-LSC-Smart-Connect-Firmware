@@ -1,4 +1,6 @@
-"""Tests of the device detection of the starter firmware (components/device_detect).
+"""Tests of the starter firmware: the device detection (components/device_detect)
+and the Tuya configuration with the slot plan of the universal firmware
+(components/tuya_profile).
 
 The C++ code that decides runs without ESPHome: tests/device_detect/match.cpp
 and read_tuya_flash.cpp are built with g++ around it. The flash images come
@@ -17,7 +19,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-COMPONENT = ROOT / "Action LSC Smart Connect Firmware" / "components" / "device_detect"
+COMPONENTS = ROOT / "Action LSC Smart Connect Firmware" / "components"
+COMPONENT = COMPONENTS / "device_detect"
+PROFILE = COMPONENTS / "tuya_profile"
+PROFILE_SOURCES = ["tuya_config.cpp", "json.cpp", "tuya_storage.cpp", "aes.cpp"]
 CANDIDATES = ROOT / "Action LSC Smart Connect Firmware" / "lib" / "starter" / "candidates.yaml"
 HERE = Path(__file__).resolve().parent / "device_detect"
 sys.path.insert(0, str(HERE))
@@ -61,10 +66,18 @@ class DeviceDetectTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.build = Path(tempfile.mkdtemp(prefix="device-detect-"))
-        for name, sources in {"match": ["candidates.cpp"], "read_tuya_flash": ["aes.cpp", "tuya_storage.cpp"]}.items():
+
+        # The components include each other as esphome/components/<name>/...
+        (cls.build / "include" / "esphome").mkdir(parents=True)
+        (cls.build / "include" / "esphome" / "components").symlink_to(COMPONENTS)
+        sources = {
+            "match": [COMPONENT / "candidates.cpp", *(PROFILE / name for name in PROFILE_SOURCES)],
+            "read_tuya_flash": [PROFILE / name for name in PROFILE_SOURCES],
+        }
+        for name, files in sources.items():
             subprocess.run(
-                ["g++", "-std=c++17", "-Wall", "-Werror", f"-I{COMPONENT}", str(HERE / f"{name}.cpp"),
-                 *(str(COMPONENT / source) for source in sources), "-o", str(cls.build / name)],
+                ["g++", "-std=c++17", "-Wall", "-Werror", f"-I{cls.build / 'include'}", f"-I{COMPONENT}",
+                 str(HERE / f"{name}.cpp"), *map(str, files), "-o", str(cls.build / name)],
                 check=True,
             )
         cls.chips = candidates_by_chip()
@@ -157,29 +170,112 @@ class DeviceDetectTest(unittest.TestCase):
 
     # --- the storage in the flash ---------------------------------------------------------
 
-    def test_reads_the_tuya_storage(self):
+    PLUG = ("{Jsonver:1.1.8,module:CB2S,rl1_pin:8,rl1_lv:1,led1_pin:6,led1_lv:1,bt1_pin:7,bt1_lv:0,netled1_pin:10,"
+            "netled1_lv:0,ele_pin:26,vi_pin:24,sel_pin_pin:11,sel_pin_lv:1,crc:74}")
+
+    def read_flash(self, upk, address=0x1EE000, schema=False, slots=()):
+        """What the firmware logs and plans for a flash image with this user_param_key."""
         try:
             import tuya_flash
         except ImportError:
             self.skipTest("needs pycryptodome")
-        upk = "{Jsonver:1.1.8,module:CB2S,rl1_pin:8,led1_pin:6,bt1_pin:7,netled1_pin:10,ele_pin:26,vi_pin:24,sel_pin_pin:11,crc:74}"
+        image = self.build / "flash.bin"
+        image.write_bytes(tuya_flash.flash_image(upk, address, schema))
+        result = subprocess.run([str(self.build / "read_tuya_flash"), str(image), *map(str, slots)],
+                                capture_output=True, text=True)
+        self.assertNotIn(tuya_flash.SECRET_MARKER, result.stdout, "a secret of the Tuya storage got out")
+        return result.stdout
+
+    def lines(self, out, prefix):
+        return [line[len(prefix):] for line in out.splitlines() if line.startswith(prefix)]
+
+    def test_reads_the_tuya_storage(self):
         for address in (0x1D5000, 0x1EE000, 0x1F5000):
             with self.subTest(address=hex(address)):
-                image = self.build / "flash.bin"
-                image.write_bytes(tuya_flash.flash_image(upk, address))
-                out = subprocess.run([str(self.build / "read_tuya_flash"), str(image)],
-                                     check=True, capture_output=True, text=True).stdout.splitlines()
-                self.assertEqual(out[0], f"address=0x{address:X}")
-                values = dict(line.split("=", 1) for line in out[1:])
-                self.assertEqual(values["rl1_pin"], "8")
-                self.assertEqual(values["module"], "CB2S")
-                self.assertEqual(len(values), 10)
+                out = self.read_flash(self.PLUG, address)
+                log = self.lines(out, "log: ")
+                self.assertEqual(log[0], f"Tuya storage at 0x{address:06X}")
+                self.assertIn("Product key: keyabcdefgh1234", log)
+                self.assertIn("Original firmware: 1.1.8", log)
+                self.assertIn("  P8  relay 1, active high  (rl1_pin)", log)
+                self.assertIn("  P7  button 1, active low  (bt1_pin)", log)
+                values = dict(line.split("=", 1) for line in out.splitlines() if "=" in line and ": " not in line)
+                self.assertEqual((values["rl1_pin"], values["module"]), ("8", "CB2S"))
 
     def test_empty_flash_has_no_storage(self):
         image = self.build / "empty.bin"
         image.write_bytes(b"\xff" * 0x200000)
         result = subprocess.run([str(self.build / "read_tuya_flash"), str(image)], capture_output=True, text=True)
-        self.assertEqual((result.returncode, result.stdout.strip()), (1, "no storage"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("No Tuya storage in the flash", result.stdout)
+
+    def test_schema_of_a_paired_device(self):
+        log = self.lines(self.read_flash(self.PLUG, schema=True), "log: ")
+        self.assertIn("Datapoints (schema sch123): 5", log)
+        self.assertIn("  DP  20  bool   rw", log)
+        self.assertIn("  DP  21  enum   rw  [white, colour, scene, music]", log)
+        self.assertIn("  DP  22  value  rw  10..1000 step 1 scale 0", log)
+        self.assertIn("  DP  24  string rw  up to 255 characters", log)
+        self.assertIn("  DP  51  raw    rw", log)
+
+    def test_unpaired_device_says_so(self):
+        log = self.lines(self.read_flash(self.PLUG), "log: ")
+        self.assertIn("No datapoint schema: the device was never paired with the Tuya cloud.", log)
+
+    def test_device_without_pins_in_its_configuration(self):
+        out = self.read_flash("")
+        self.assertIn("log: No user_param_key: the pins are built into the original firmware itself.", out)
+        self.assertIn("active=0", out)
+        self.assertEqual(self.lines(out, "slot: "), [])
+
+    # --- the plan of the universal firmware ------------------------------------------------
+
+    def test_plug_with_energy_meter(self):
+        out = self.read_flash(self.PLUG)
+        self.assertIn("plan: 1 relay, energy meter, 1 button | active=1 light=none", out)
+        slots = self.lines(out, "slot: ")
+        for expected in ["relay 1 -> P8 level 1", "led 1 -> P6 level 1", "button 1 -> P7 level 0",
+                         "status 1 -> P10 level 0", "energy 0 -> P26 level -1", "energy 0 -> P24 level -1",
+                         "energy 0 -> P11 level 1"]:
+            self.assertIn(expected, slots)
+
+    def test_power_strip_keeps_the_relay_order(self):
+        out = self.read_flash("{rl1_pin:14,rl2_pin:6,rl3_pin:7,rl4_pin:8,total_bt_pin:10,netled1_pin:23}")
+        self.assertEqual(self.lines(out, "slot: ")[:5], ["relay 1 -> P14 level -1", "relay 2 -> P6 level -1",
+                                                        "relay 3 -> P7 level -1", "relay 4 -> P8 level -1",
+                                                        "button 0 -> P10 level -1"])
+
+    def test_more_relays_than_slots(self):
+        out = self.read_flash("{rl1_pin:6,rl2_pin:7,rl3_pin:8}", slots=(2, 2, 2))
+        self.assertIn("plan: 2 relays | active=1 light=none", out)
+        self.assertIn("unsupported: P8  relay 3  (rl3_pin): no slot left", out)
+
+    def test_light_types(self):
+        cases = {
+            "{r_pin:6,g_pin:7,b_pin:8,c_pin:24,w_pin:26}": ("RGBCW", {"red": 6, "green": 7, "blue": 8, "cold": 24, "warm": 26}),
+            "{r_pin:6,g_pin:7,b_pin:8,w_pin:26}": ("RGBW", {"red": 6, "green": 7, "blue": 8, "white": 26}),
+            "{r_pin:6,g_pin:7,b_pin:8}": ("RGB", {"red": 6, "green": 7, "blue": 8}),
+            "{c_pin:24,w_pin:26}": ("CW", {"cold": 24, "warm": 26}),
+            "{c_pin:24}": ("white", {"white": 24}),
+        }
+        for upk, (light, pins) in cases.items():
+            with self.subTest(light=light):
+                out = self.read_flash(upk)
+                self.assertIn(f"active=1 light={light}", out)
+                slots = dict(line.split(" -> P") for line in self.lines(out, "slot: light "))
+                self.assertEqual({role: int(pin) for role, pin in slots.items()}, pins)
+
+    def test_what_the_universal_firmware_leaves_alone(self):
+        out = self.read_flash("{c_pin:24,w_pin:26,cwtype:1,infrr:16,iicscl:7,iicsda:8}")
+        unsupported = self.lines(out, "unsupported: ")
+        self.assertTrue(any(note.startswith("cwtype 1") for note in unsupported))
+        self.assertIn("P16  ir  (infrr)", unsupported)
+        self.assertIn("LED driver on I2C (SM2135, BP5758D, ...)", unsupported)
+
+    def test_tuya_mcu_module_is_not_universal(self):
+        out = self.read_flash("{Jsonver:1.0.0,baud:9600}")
+        self.assertIn("active=0", out)
+        self.assertIn("log: A Tuya MCU does the work, at 9600 baud.", out)
 
 
 if __name__ == "__main__":

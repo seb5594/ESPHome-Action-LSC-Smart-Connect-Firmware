@@ -11,7 +11,7 @@ import esphome.config_validation as cv
 from esphome.const import CONF_ID
 
 CODEOWNERS = ["@seb5594"]
-DEPENDENCIES = ["update"]
+DEPENDENCIES = ["update", "tuya_profile"]
 AUTO_LOAD = ["button", "select", "switch", "text_sensor"]
 
 device_detect_ns = cg.esphome_ns.namespace("device_detect")
@@ -21,6 +21,8 @@ DetectButton = device_detect_ns.class_("DetectButton", button.Button)
 AutoInstallSwitch = device_detect_ns.class_("AutoInstallSwitch", switch.Switch)
 SELECT_PURPOSE = "esphome::device_detect::DetectSelect::Purpose"
 BUTTON_PURPOSE = "esphome::device_detect::DetectButton::Purpose"
+tuya_profile_ns = cg.esphome_ns.namespace("tuya_profile")
+TuyaProfile = tuya_profile_ns.class_("TuyaProfile", cg.Component)
 release_update_ns = cg.esphome_ns.namespace("release_update")
 ReleaseUpdate = release_update_ns.class_("ReleaseUpdate")
 
@@ -30,6 +32,7 @@ CONF_BUILD = "build"
 CONF_PINS = "pins"
 CONF_TUYA_MCU = "tuya_mcu"
 CONF_UPDATE_ID = "update_id"
+CONF_TUYA_PROFILE_ID = "tuya_profile_id"
 CONF_MANIFEST = "manifest"
 CONF_LANGUAGE = "language"
 CONF_MESSAGES = "messages"
@@ -57,7 +60,7 @@ ROLES = [
 # The texts of `enum class Message`, in its order.
 MESSAGES = [
     "reading", "asking_mcu", "listening", "which_kind", "press_button", "press_remote", "which_colour", "certain",
-    "likely", "several", "none", "selected", "installing", "install_failed",
+    "likely", "several", "none", "selected", "installing", "install_failed", "universal", "universal_match",
 ]
 
 # The kinds of devices, in the order of `enum class Kind`.
@@ -102,6 +105,9 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Required(CONF_CHIP): cv.string_strict,
         cv.Required(CONF_CANDIDATES): cv.ensure_list(CANDIDATE_SCHEMA),
         cv.Required(CONF_UPDATE_ID): cv.use_id(ReleaseUpdate),
+
+        # Reads the Tuya configuration and runs the universal firmware.
+        cv.Required(CONF_TUYA_PROFILE_ID): cv.use_id(TuyaProfile),
 
         # URL of a release manifest, {build} and {language} are filled in.
         cv.Required(CONF_MANIFEST): manifest_template,
@@ -164,6 +170,7 @@ async def to_code(config):
         cg.add_define("USE_DEVICE_DETECT_TUYA_MCU")
 
     cg.add(var.set_update(await cg.get_variable(config[CONF_UPDATE_ID])))
+    cg.add(var.set_profile(await cg.get_variable(config[CONF_TUYA_PROFILE_ID])))
     cg.add(var.set_manifest(config[CONF_MANIFEST]))
     cg.add(var.set_language(config[CONF_LANGUAGE]))
     for index, key in enumerate(MESSAGES):

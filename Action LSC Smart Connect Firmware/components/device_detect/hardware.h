@@ -10,7 +10,6 @@ namespace esphome::device_detect {
 // The few things the detection does with the chip. On LibreTiny the real
 // thing; on the host a simulation driven by files, for the tests:
 //
-//   DEVICE_DETECT_FLASH     flash image to read the Tuya storage from
 //   DEVICE_DETECT_PINS      what the pins see, one line per pin, read again on
 //                           every look:
 //                             <pin> high | low | float
@@ -21,9 +20,6 @@ namespace esphome::device_detect {
 //   DEVICE_DETECT_MCU_PORT  serial port (a pty) where a Tuya MCU answers
 class Hardware {
  public:
-  bool read_flash(uint32_t address, uint8_t *data, uint32_t length);
-  uint32_t flash_size();
-
   // Input, pulled up or not; edges are counted from now on.
   void listen(uint8_t pin, bool pull_up);
   uint32_t edges(uint8_t pin);

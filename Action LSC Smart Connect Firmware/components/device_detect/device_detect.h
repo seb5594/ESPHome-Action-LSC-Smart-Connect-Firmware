@@ -10,6 +10,8 @@
 #include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/core/component.h"
 
+#include "esphome/components/tuya_profile/tuya_profile.h"
+
 #include "candidates.h"
 #include "hardware.h"
 #include "tuya_mcu_probe.h"
@@ -33,6 +35,8 @@ enum class Message : uint8_t {
   SELECTED,
   INSTALLING,
   INSTALL_FAILED,
+  UNIVERSAL,
+  UNIVERSAL_MATCH,
   COUNT,
 };
 
@@ -65,8 +69,10 @@ class AutoInstallSwitch : public switch_::Switch, public Parented<DeviceDetect> 
 };
 
 // Finds out which device the starter firmware runs on and installs its
-// firmware. In this order, from certain to likely, the next step only when
-// the last one left several devices:
+// firmware. When the Tuya configuration names the pins, the universal
+// firmware (tuya_profile) runs the device right away and this only names the
+// firmware made for it, as a second way. Otherwise, from certain to likely,
+// the next step only when the last one left several devices:
 //
 //   1. the Tuya configuration in the flash (pins of the original firmware)
 //   2. a Tuya MCU on the UART and the datapoints it reports
@@ -89,6 +95,7 @@ class DeviceDetect : public Component {
   void add_candidate(const std::string &build, const std::string &name, Kind kind, std::vector<Pin> pins,
                      std::vector<uint8_t> datapoints);
   void set_update(release_update::ReleaseUpdate *update) { this->update_ = update; }
+  void set_profile(tuya_profile::TuyaProfile *profile) { this->profile_ = profile; }
   void set_manifest(const std::string &manifest) { this->manifest_ = manifest; }
   void set_language(const std::string &language) { this->language_ = language; }
   void set_message(Message message, const std::string &text) { this->messages_[static_cast<size_t>(message)] = text; }
@@ -131,6 +138,7 @@ class DeviceDetect : public Component {
 
   void enter_(Phase phase);
   void read_tuya_config_();
+  void finish_universal_();
   void start_tuya_mcu_();
   void start_pulses_();
   void loop_pulses_();
@@ -145,7 +153,8 @@ class DeviceDetect : public Component {
   void loop_countdown_();
   void loop_installing_();
 
-  void show_(Message message, const std::string &device = "", const std::string &devices = "", uint32_t seconds = 0);
+  void show_(Message message, const std::string &device = "", const std::string &devices = "", uint32_t seconds = 0,
+             const std::string &summary = "");
   void show_device_(const Candidate *candidate);
   const Candidate *first_alive_() const;
   std::string alive_list_() const;
@@ -157,6 +166,7 @@ class DeviceDetect : public Component {
   Hardware hardware_;
   TuyaMcuProbe probe_;
   release_update::ReleaseUpdate *update_{nullptr};
+  tuya_profile::TuyaProfile *profile_{nullptr};
   std::string manifest_;
   std::string language_;
   std::string messages_[static_cast<size_t>(Message::COUNT)];

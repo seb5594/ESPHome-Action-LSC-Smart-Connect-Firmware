@@ -2,13 +2,14 @@
 """Writes a flash image with a Tuya key-value storage in it, for the tests of
 components/device_detect.
 
-    python tuya_flash.py out.bin '{Jsonver:1.1.8,module:CB2S,rl1_pin:8,...}' [--address 0x1EE000]
+    python tuya_flash.py out.bin '{Jsonver:1.1.8,module:CB2S,rl1_pin:8,...}' [--address 0x1EE000] [--schema]
 
 The storage is built like the original firmware writes it, as bk7231tools
 reads it (analysis/kvstorage.py): a key block encrypted with the master key,
 data blocks encrypted with the key derived from it. Besides the device
-configuration ("user_param_key") it holds a few made-up values, so the
-reader has to look for the right one. Needs pycryptodome.
+configuration ("user_param_key") it holds device info and WiFi settings with
+made-up secrets (SECRET_MARKER), which no output may ever show, and with
+--schema the datapoint schema a paired device keeps. Needs pycryptodome.
 """
 
 import argparse
@@ -69,14 +70,37 @@ def data_block(block_id, values):
     return AES.new(data_key(INNER_KEY), AES.MODE_ECB).encrypt(block)
 
 
-def flash_image(user_param_key, address=0x1EE000):
+# Made-up secrets in the places the real ones sit. Readers must not show them.
+SECRET_MARKER = "SECRET-DO-NOT-SHOW"
+
+# A light schema like the one of a paired device (ids, types, ranges).
+SCHEMA = (
+    '[{"mode":"rw","property":{"type":"bool"},"id":20,"type":"obj"},'
+    '{"mode":"rw","property":{"range":["white","colour","scene","music"],"type":"enum"},"id":21,"type":"obj"},'
+    '{"mode":"rw","property":{"min":10,"max":1000,"scale":0,"step":1,"type":"value"},"id":22,"type":"obj"},'
+    '{"mode":"rw","property":{"type":"string","maxlen":255},"id":24,"type":"obj"},'
+    '{"mode":"rw","id":51,"type":"raw"}]'
+)
+
+
+def flash_image(user_param_key, address=0x1EE000, schema=False):
     values = {
-        "gw_bi": b'{"example":"made up for the test"}',
+        "gw_bi": f'{{"uuid":"{SECRET_MARKER}","psk_key":"{SECRET_MARKER}","auth_key":"{SECRET_MARKER}"}}'.encode(),
+        "gw_di": (
+            f'{{"id":"{SECRET_MARKER}","swv":"1.1.8","bv":"40.00","pk":"keyabcdefgh1234","firmk":"{SECRET_MARKER}"'
+            + (',"s_id":"sch123"' if schema else "") + "}"
+        ).encode(),
         "user_param_key": user_param_key.encode(),
-        "gw_wsm": b'{"nc_tp":0}',
+        "gw_wsm": f'{{"ssid":"{SECRET_MARKER}","passwd":"{SECRET_MARKER}"}}'.encode(),
     }
+    if not user_param_key:
+        del values["user_param_key"]
+    blocks = [data_block(1, values)]
+    if schema:
+        blocks.append(data_block(2, {"sch123": SCHEMA.encode()}))
     # 32 kB like the original: the key block, the values, empty data blocks.
-    storage = key_block() + data_block(1, values) + b"".join(data_block(block_id, {}) for block_id in range(2, 8))
+    blocks += [data_block(block_id, {}) for block_id in range(len(blocks) + 1, 8)]
+    storage = key_block() + b"".join(blocks)
     image = bytearray(b"\xff" * FLASH_SIZE)
     image[address:address + len(storage)] = storage
     return bytes(image)
@@ -87,9 +111,10 @@ def main():
     parser.add_argument("output")
     parser.add_argument("user_param_key")
     parser.add_argument("--address", type=lambda text: int(text, 0), default=0x1EE000)
+    parser.add_argument("--schema", action="store_true", help="add a datapoint schema, like a paired device")
     args = parser.parse_args()
     with open(args.output, "wb") as handle:
-        handle.write(flash_image(args.user_param_key, args.address))
+        handle.write(flash_image(args.user_param_key, args.address, args.schema))
 
 
 if __name__ == "__main__":

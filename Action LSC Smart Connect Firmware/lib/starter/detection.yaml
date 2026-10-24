@@ -1,7 +1,8 @@
 # The device detection of the starter firmware (components/device_detect),
 # with the texts in the language of the build. Needs the board file (pins of
-# the Tuya MCU UART), the translations and `update: release_update` with the
-# id firmware_update, which installs the firmware it finds.
+# the Tuya MCU UART), the translations, `update: release_update` with the id
+# firmware_update, which installs the firmware it finds, and tuya_profile
+# (../universal/universal.yaml), which reads the Tuya configuration.
 
 substitutions:
   # Seconds between a certain detection and the installation.
@@ -15,6 +16,7 @@ device_detect:
   chip: ${board_chip}
   candidates: !include candidates.yaml
   update_id: firmware_update
+  tuya_profile_id: universal_profile
   manifest: ${prebuilt_releases}/lsc-{build}-{language}.json
   language: ${translation_language}
   mcu_tx_pin: ${board_pin_mcu_tx}
@@ -35,6 +37,8 @@ device_detect:
     selected: ${lang_key_detect_selected}
     installing: ${lang_key_detect_installing}
     install_failed: ${lang_key_detect_install_failed}
+    universal: ${lang_key_detect_universal}
+    universal_match: ${lang_key_detect_universal_match}
   status:
     name: ${lang_key_detect_status}
   device:

@@ -12,7 +12,7 @@ name: Release
 #
 # Per firmware: .uf2 (ltchiptool, web page of the device, updates over the
 # air) and on the Beken chips .0x011000.bin, the app image a serial flasher
-# writes at 0x11000 (the web flasher of the project page, bk7231tools).
+# writes at 0x11000 (the flasher website, bk7231tools).
 
 on:
   push:

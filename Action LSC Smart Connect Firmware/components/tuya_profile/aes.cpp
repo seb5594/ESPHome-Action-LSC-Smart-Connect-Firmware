@@ -2,7 +2,7 @@
 
 #include <cstring>
 
-namespace esphome::device_detect {
+namespace esphome::tuya_profile {
 
 static const uint8_t SBOX[256] = {
     0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76, 0xca, 0x82, 0xc9,
@@ -98,4 +98,4 @@ void Aes128Decrypt::decrypt(uint8_t *data, uint32_t length) const {
     this->decrypt_block(data + offset, data + offset);
 }
 
-}  // namespace esphome::device_detect
+}  // namespace esphome::tuya_profile

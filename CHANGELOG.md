@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### Universal firmware
+
+- The starter firmware runs plugs, power strips and PWM lights right away, with the pin setup their original
+  Tuya firmware left in the flash (`user_param_key`): relays with their LEDs and buttons (up to 4), status LED,
+  BL0937 energy meter, a light of the kind its colour channels make (RGBCW, RGBW, RGB, cold + warm, white). No
+  device file, no second installation. The firmware made for the device stays one click away ("Install
+  Firmware"), the detection names it when it recognises the device. (`components/tuya_profile`,
+  `lib/universal/universal.yaml`)
+- The configuration of the original firmware in the log, at the start and with "Log Tuya Configuration": pins
+  with levels, product key, firmware version and, on devices that were paired with the Tuya cloud once, the
+  datapoint schema (id, type, range, enum names). Keys, IDs and WiFi credentials of the same storage are never
+  read or shown.
+- The Tuya MCU query logs the product info and every datapoint the MCU reports, with type and value.
+- `tools/tuya_profile.py`: the same from a flash dump on the computer, and a device file to start from.
+
+### Project
+
+- The flasher website moved into its own repository,
+  [Action-LSC-Smart-Flasher-Website](https://github.com/seb5594/Action-LSC-Smart-Flasher-Website), as a Docker
+  image to host yourself. Its device list is `docs/devices.json` here.
+
 ## 2.0.0 - 2026-10
 
 The first release of ESPHome Action LSC Smart Connect Firmware, rebuilt from the old `tuya-custom-firmware`

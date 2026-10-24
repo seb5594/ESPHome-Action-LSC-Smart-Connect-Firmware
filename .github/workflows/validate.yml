@@ -30,12 +30,8 @@ jobs:
       - name: Run the tests
         run: python -m unittest discover -s tests -v
 
-      # The web flasher of the project page against a simulated chip.
-      - name: Test the web flasher
-        run: node --test tests/web_flasher/*.test.mjs
-
       # README.md, docs/devices.md, the device finder, the device list of the
-      # starter and of the project page are generated from the device files.
+      # starter and of the flasher website are generated from the device files.
       - name: Device overview up to date
         run: python scripts/devices.py docs --check
 

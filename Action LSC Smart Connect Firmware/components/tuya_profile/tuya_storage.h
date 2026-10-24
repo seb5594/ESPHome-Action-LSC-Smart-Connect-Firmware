@@ -5,7 +5,7 @@
 #include <map>
 #include <string>
 
-namespace esphome::device_detect {
+namespace esphome::tuya_profile {
 
 // Reads what the original Tuya firmware left in the flash: its encrypted
 // key-value storage, and in it the device configuration "user_param_key",
@@ -49,4 +49,4 @@ class TuyaStorage {
   std::map<uint16_t, uint32_t> blocks_;
 };
 
-}  // namespace esphome::device_detect
+}  // namespace esphome::tuya_profile

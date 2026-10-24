@@ -186,14 +186,22 @@ compare the module and the pins with the file before flashing.
 
 You need a device that already runs ESPHome (or another LibreTiny firmware), or you flash it first:
 
-- **In the browser:** the [project page](https://seb5594.github.io/ESPHome-Action-LSC-Smart-Connect-Firmware/)
-  flashes Beken chips (BK7231N, BK7231T, BK7238) over a USB serial adapter, recognises the chip by itself and
+- **In the browser:** the [flasher website](https://github.com/seb5594/Action-LSC-Smart-Flasher-Website), a Docker
+  image to host yourself, flashes Beken chips (BK7231N, BK7231T, BK7238) over a USB serial adapter, recognises the chip by itself and
   saves the original firmware first. Chrome or Edge on a computer.
-- **The starter firmware** (`lsc-starter-<chip>-<language>` in every release) is the easy way in: flash it once,
-  join its hotspot, and it finds out which device it runs on, from the configuration the original firmware left
-  in the flash, from a Tuya MCU, or with a question or two ("press the button", "which colour does the light
-  show"). Certain: it installs the firmware of the device by itself. Otherwise it proposes one and waits for a
-  click. Details: [device_detect](Action%20LSC%20Smart%20Connect%20Firmware/components/device_detect/device_detect.md).
+- **The starter firmware** (`lsc-starter-<chip>-<language>` in every release) is the easy way in: flash it once
+  and join its hotspot.
+  - When the original firmware left its pin setup in the flash, the starter **runs the device right away** as the
+    universal firmware: relays with their LEDs and buttons, energy meter, PWM light, all from that setup, no
+    device file needed
+    ([tuya_profile](Action%20LSC%20Smart%20Connect%20Firmware/components/tuya_profile/tuya_profile.md)). The
+    firmware made for the device (names, effects, more settings) is one click away.
+  - Otherwise it finds out which device it is, from a Tuya MCU or with a question or two ("press the button",
+    "which colour does the light show"), and installs its firmware, by itself when it is certain
+    ([device_detect](Action%20LSC%20Smart%20Connect%20Firmware/components/device_detect/device_detect.md)).
+  - "Log Tuya Configuration" writes the whole configuration of the original firmware into the log: pins,
+    product key and, on devices that were paired with the Tuya cloud once, every datapoint with type and range.
+    `tools/tuya_profile.py` reads the same from a flash dump and writes a device file to start from.
 - [ltchiptool](https://github.com/libretiny-eu/ltchiptool) over UART handles every chip here (the RTL8710BN of
   the siren too), [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter) works over the air
   for many devices with older Tuya firmware.
@@ -394,7 +402,8 @@ shows the first one. Send the stream to the IP of the light, a packet carries up
 | [components/uart_led_strip](Action%20LSC%20Smart%20Connect%20Firmware/components/uart_led_strip/uart_led_strip.md) | LED strips behind a UART (HDMI Sync Box) |
 | [components/release_update](Action%20LSC%20Smart%20Connect%20Firmware/components/release_update/release_update.md) | firmware updates from the releases, on Beken, Realtek and LN882H chips |
 | [components/device_detect](Action%20LSC%20Smart%20Connect%20Firmware/components/device_detect/device_detect.md) | the device detection of the starter firmware |
-| [site/](site/) | the project page with the web flasher, published by `.github/workflows/pages.yml` |
+| [components/tuya_profile](Action%20LSC%20Smart%20Connect%20Firmware/components/tuya_profile/tuya_profile.md) | the Tuya configuration of the original firmware, the universal firmware |
+| [docs/devices.json](docs/devices.json) | the device list for the [flasher website](https://github.com/seb5594/Action-LSC-Smart-Flasher-Website) (generated) |
 | [docs/roadmap.md](docs/roadmap.md) | what is planned: every Action device, a starter firmware per chip |
 | [CHANGELOG.md](CHANGELOG.md) | what changed, and how to move from 1.x |
 

@@ -30,12 +30,6 @@ static volatile uint32_t edge_counters[MAX_PINS];
 
 static void count_edge(void *counter) { (*static_cast<volatile uint32_t *>(counter))++; }
 
-bool Hardware::read_flash(uint32_t address, uint8_t *data, uint32_t length) {
-  return lt_flash_read(address, data, length) == length;
-}
-
-uint32_t Hardware::flash_size() { return lt_flash_get_size(); }
-
 void Hardware::listen(uint8_t pin, bool pull_up) {
   if (pin >= MAX_PINS)
     return;
@@ -94,27 +88,6 @@ int Hardware::serial_read() { return -1; }
 #endif  // USE_LIBRETINY
 
 #ifdef USE_HOST
-
-bool Hardware::read_flash(uint32_t address, uint8_t *data, uint32_t length) {
-  const char *path = std::getenv("DEVICE_DETECT_FLASH");
-  FILE *file = path == nullptr ? nullptr : std::fopen(path, "rb");
-  if (file == nullptr)
-    return false;
-  const bool read = std::fseek(file, address, SEEK_SET) == 0 && std::fread(data, 1, length, file) == length;
-  std::fclose(file);
-  return read;
-}
-
-uint32_t Hardware::flash_size() {
-  const char *path = std::getenv("DEVICE_DETECT_FLASH");
-  FILE *file = path == nullptr ? nullptr : std::fopen(path, "rb");
-  if (file == nullptr)
-    return 0;
-  std::fseek(file, 0, SEEK_END);
-  const long size = std::ftell(file);
-  std::fclose(file);
-  return size;
-}
 
 std::string Hardware::pin_line_(uint8_t pin) {
   const char *path = std::getenv("DEVICE_DETECT_PINS");

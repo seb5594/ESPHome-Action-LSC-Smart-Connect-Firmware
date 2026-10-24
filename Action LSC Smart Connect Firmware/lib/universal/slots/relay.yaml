@@ -1,0 +1,37 @@
+# One relay of the universal firmware, with its LED and its button. Included
+# by ../universal.yaml with `vars: { slot: <number> }`; tuya_profile gives the
+# pins of the Tuya configuration to the slots it fills.
+
+switch:
+  - platform: gpio
+    id: universal_relay_${slot}
+    name: ${lang_key_socket} ${slot}
+    icon: mdi:power-socket-eu
+    restore_mode: RESTORE_DEFAULT_OFF
+    pin:
+      id: universal_relay_${slot}_pin
+      number: ${board_pin_placeholder}
+      allow_other_uses: true
+
+output:
+  - platform: gpio
+    id: universal_led_${slot}
+    pin:
+      id: universal_led_${slot}_pin
+      number: ${board_pin_placeholder}
+      allow_other_uses: true
+
+# What a press does, tuya_profile decides: its relay, all relays, the light.
+binary_sensor:
+  - platform: gpio
+    id: universal_button_${slot}
+    internal: true
+    pin:
+      id: universal_button_${slot}_pin
+      number: ${board_pin_placeholder}
+      allow_other_uses: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on_off: 30ms

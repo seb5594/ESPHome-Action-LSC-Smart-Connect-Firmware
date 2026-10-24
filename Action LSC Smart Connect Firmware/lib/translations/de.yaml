@@ -213,6 +213,11 @@ substitutions:
   lang_key_firmware_language: Firmware-Sprache
   lang_key_firmware_change_device: Gerät wechseln
 
+  # --- universal firmware (universal/universal.yaml) --------------------------
+  lang_key_universal_summary: Tuya-Konfiguration
+  lang_key_universal_light: Licht
+  lang_key_universal_log: Tuya-Konfiguration protokollieren
+
   # --- starter firmware (starter/starter.yaml) --------------------------------
   lang_key_detect_status: Geräteerkennung
   lang_key_detect_device: Gerät
@@ -249,3 +254,5 @@ substitutions:
   lang_key_detect_selected: "{device} gewählt. Drück \"Firmware installieren\"."
   lang_key_detect_installing: "Installiere {device}... das Gerät startet neu, sobald es fertig ist."
   lang_key_detect_install_failed: "{device} konnte nicht installiert werden: ist das Gerät im Netz? \"Firmware installieren\" versucht es noch einmal."
+  lang_key_detect_universal: "Bereit, mit den Pins der Originalfirmware: {summary}. Eine Firmware für dein Gerät kann mehr (Namen, Effekte): wähle es unter \"Gerät\" und drück \"Firmware installieren\"."
+  lang_key_detect_universal_match: "Bereit, mit den Pins der Originalfirmware: {summary}. Das ist {device}: \"Firmware installieren\" installiert die Firmware dafür, mit mehr Funktionen."

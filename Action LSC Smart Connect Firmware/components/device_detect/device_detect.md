@@ -3,14 +3,19 @@
 The device detection of the starter firmware (`lib/starter/starter.yaml`): one firmware per chip that finds out
 which device it runs on and installs the firmware of that device through `release_update`.
 
+When the Tuya configuration names the pins, the device runs at once with the universal firmware
+([tuya_profile](../tuya_profile/tuya_profile.md)): this component then asks nothing, touches no pin, and only
+names the firmware made for the device when it recognises it. "Install Firmware" installs that one, the second
+way. Everything below is for devices the universal firmware doesn't cover.
+
 ## What it looks at
 
 From certain to likely, each step only when the steps before left more than one device:
 
 | Step | How | Can it be certain? |
 |---|---|---|
-| Tuya configuration | The original firmware keeps its pin setup (`user_param_key`) in an encrypted key-value storage. Flashing the app area over the air or with ltchiptool leaves it in place. `tuya_storage.cpp` finds and decrypts it (AES-128, the format of bk7231tools), `candidates.cpp` compares its pins with the pins of every device. | Yes, when exactly one firmware matches every relay, colour channel and energy meter pin, relays in the same order |
-| Tuya MCU | Heartbeat, product info, working mode, WiFi state and "all datapoints" on the UART of the MCU, at 9600 and 115200 baud (`tuya_mcu_probe.cpp`). Only asked, nothing set. | Yes, when the datapoints name exactly one device, with datapoints beyond the usual 20..26 of every Tuya light |
+| Tuya configuration | The pins the original firmware left in the flash (`user_param_key`), read by tuya_profile. `candidates.cpp` compares them with the pins of every device. | Yes, when exactly one firmware matches every relay, colour channel and energy meter pin, relays in the same order |
+| Tuya MCU | Heartbeat, product info, working mode, WiFi state and "all datapoints" on the UART of the MCU, at 9600 and 115200 baud (`tuya_mcu_probe.cpp`). Only asked, nothing set. The log shows the product info and every datapoint with type and value. | Yes, when the datapoints name exactly one device, with datapoints beyond the usual 20..26 of every Tuya light |
 | Energy meter | Listening to the BL0937 pins: one phase per SEL pin, that pin high, then all low. On mains, CF1 pulses while its SEL is high. | No |
 | Device type | "Light, plug or siren?" Lights and plugs share pins: what is an LED channel on one is a relay on the other, so the questions after this one need to know. | No |
 | Button | "Press the button on the device": the pin that goes low. | No |
@@ -43,6 +48,7 @@ device_detect:
   chip: bk7231n
   candidates: !include candidates.yaml
   update_id: firmware_update          # an `update: release_update` that installs the result
+  tuya_profile_id: universal_profile  # reads the Tuya configuration, runs the universal firmware
   manifest: https://.../lsc-{build}-{language}.json
   language: de                        # of the firmware to install
   mcu_tx_pin: P11                     # optional: the UART of a Tuya MCU
@@ -61,6 +67,6 @@ device_detect:
 
 ## Testing on the host
 
-On the host platform `hardware.cpp` simulates the chip from files (flash image, pin states, a pty for the MCU),
-see the comment in `hardware.h`. `tests/test_device_detect.py` runs the decisions and the storage reader without
+On the host platform `hardware.cpp` simulates the chip from files (pin states, a pty for the MCU), see the comment
+in `hardware.h`; tuya_profile reads the flash image. `tests/test_device_detect.py` runs the decisions and the storage reader without
 ESPHome, built with g++.

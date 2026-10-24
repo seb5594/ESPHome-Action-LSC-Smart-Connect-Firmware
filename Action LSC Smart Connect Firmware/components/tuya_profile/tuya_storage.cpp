@@ -5,7 +5,7 @@
 
 #include "aes.h"
 
-namespace esphome::device_detect {
+namespace esphome::tuya_profile {
 
 static const uint8_t KEY_MASTER[16] = {'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'a', 's', 'd', 'f', 'g', 'h'};
 static const char *const KEY_PART_1 = "8710_2M";
@@ -150,4 +150,4 @@ std::map<std::string, std::string> TuyaStorage::parse_tuya_json(const std::strin
   return values;
 }
 
-}  // namespace esphome::device_detect
+}  // namespace esphome::tuya_profile
