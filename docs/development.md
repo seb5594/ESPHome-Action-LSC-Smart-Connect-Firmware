@@ -80,7 +80,8 @@ python "Action LSC Smart Connect Firmware/tools/bump_firmware_version.py" --part
 
 ## Releases
 
-A tag `v*` starts [.github/workflows/release.yml](../.github/workflows/release.yml): it packs the firmware folder and the
+A tag `v*` starts [.github/workflows/release.yml](../.github/workflows/release.yml) (or start it by hand under
+Actions with a tag like `v2.0.1`: it creates the tag on that commit): it packs the firmware folder and the
 examples into `Action-LSC-Smart-Connect-Firmware.zip` (the components switched to the local folder), builds every
 finished device in every variant and language with `lib/features/prebuilt_firmware.yaml`, the starter of every
 chip with `lib/starter/starter.yaml`, and attaches all of it to the release.

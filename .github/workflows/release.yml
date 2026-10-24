@@ -17,13 +17,24 @@ name: Release
 on:
   push:
     tags: ["v*"]
+
+  # Started by hand: builds everything; with a tag it also creates that tag on
+  # the commit it ran on and publishes the release.
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to create and publish, e.g. v2.0.0 (empty: only build)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
 env:
   FIRMWARE: Action LSC Smart Connect Firmware
+
+  # The release tag: the pushed one, or the one given when started by hand.
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   archive:
@@ -138,7 +149,7 @@ jobs:
           import hashlib, json, os
           file = os.environ["FILE"]
           md5 = hashlib.md5(open(f"out/{file}.uf2", "rb").read()).hexdigest()
-          tag = os.environ.get("GITHUB_REF_NAME", "")
+          tag = os.environ["TAG"]
           manifest = {
               "name": os.environ["TITLE"],
               "version": os.environ["VERSION"],
@@ -163,7 +174,7 @@ jobs:
   release:
     name: attach to the release
     needs: [archive, firmware]
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -173,5 +184,7 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
           files: files/*
           generate_release_notes: true
