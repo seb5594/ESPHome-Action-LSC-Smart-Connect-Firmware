@@ -1,0 +1,41 @@
+# The addressable LED strip of the universal firmware: the SPI driver of the
+# Beken chips, data on P16. Included by ../universal.yaml on Beken chips only.
+# tuya_profile gives it the number of LEDs of the Tuya configuration (LedNum)
+# before it starts; the colour order is the one of the LSC strips.
+
+tuya_profile:
+  addressable:
+    light: universal_light_addressable
+    output: universal_strip
+
+light:
+  - platform: beken_spi_led_strip
+    id: universal_light_addressable
+    output_id: universal_strip
+    name: ${lang_key_universal_light} LED
+    pin: P16
+    chipset: SM16703
+    num_leds: 1
+    channel_colors: GRB
+    power_supply: universal_power_supply
+    restore_mode: RESTORE_DEFAULT_ON
+    effects:
+      - addressable_rainbow:
+          name: ${lang_key_effect_rainbow}
+          speed: 10
+          width: 50
+      - addressable_color_wipe:
+          name: ${lang_key_effect_color_wipe}
+      - addressable_scan:
+          name: ${lang_key_effect_cylon_scanner}
+          move_interval: 100ms
+          scan_width: 3
+      - addressable_twinkle:
+          name: ${lang_key_effect_twinkle}
+          twinkle_probability: 5%
+          progress_interval: 30ms
+      - addressable_random_twinkle:
+          name: ${lang_key_effect_random_twinkle}
+          twinkle_probability: 7%
+      - addressable_fireworks:
+          name: ${lang_key_effect_fireworks}

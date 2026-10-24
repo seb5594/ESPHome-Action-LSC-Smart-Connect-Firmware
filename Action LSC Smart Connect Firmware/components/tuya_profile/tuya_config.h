@@ -81,8 +81,17 @@ struct TuyaConfig {
   std::map<std::string, std::string> values;
   std::vector<TuyaPin> pins;
 
-  // A Tuya MCU does the work (the module only talks to it over UART).
+  // A Tuya MCU does the work (the module only talks to it over UART), at
+  // this baud rate: from user_param_key, or baud_cfg on firmware without one.
   bool tuya_mcu{false};
+  uint32_t mcu_baud{0};
+
+  // LEDs of an addressable strip (LedNum), 0 on other devices.
+  uint16_t led_count{0};
+
+  // Whether the original firmware was set up for a WiFi network. Only
+  // whether: the network itself is read by read_tuya_config() on request.
+  bool has_wifi{false};
 
   // From the device info (gw_di): product key, firmware versions.
   std::string product_key;
@@ -93,15 +102,33 @@ struct TuyaConfig {
   std::vector<TuyaDatapoint> datapoints;
 };
 
+// The WiFi network the original firmware was set up for (gw_wsm). Secret:
+// read only when asked for, never logged, wiped once handed over.
+struct TuyaWifi {
+  std::string ssid;
+  std::string password;
+
+  // What ESPHome can store: up to 32 characters of SSID, 64 of password.
+  bool valid() const { return !this->ssid.empty() && this->ssid.size() <= 32 && this->password.size() <= 64; }
+
+  // Overwrites both before letting go of them.
+  void wipe();
+};
+
 // Reads `length` bytes at `address` of the flash.
 using FlashReader = std::function<bool(uint32_t address, uint8_t *data, uint32_t length)>;
 
 // Finds the Tuya storage in the flash and reads what TuyaConfig keeps.
-// `found` is false when there is none.
-TuyaConfig read_tuya_config(const FlashReader &read, uint32_t flash_size);
+// `found` is false when there is none. With `wifi`, the WiFi network of the
+// original firmware goes there as well (empty when it had none).
+TuyaConfig read_tuya_config(const FlashReader &read, uint32_t flash_size, TuyaWifi *wifi = nullptr);
 
 // The pins of a user_param_key (already split into key/value).
 std::vector<TuyaPin> parse_pins(const std::map<std::string, std::string> &values);
+
+// What a user_param_key (already split into key/value) says: values, pins,
+// LEDs, the baud rate of a Tuya MCU. The rest of TuyaConfig stays empty.
+TuyaConfig parse_user_param_key(const std::map<std::string, std::string> &values);
 
 // The datapoints of a schema (a JSON array).
 std::vector<TuyaDatapoint> parse_schema(const std::string &json);
@@ -111,21 +138,48 @@ std::vector<std::string> describe(const TuyaConfig &config);
 
 // --- what the universal firmware makes of it ---------------------------------
 
-enum class LightType : uint8_t { NONE, RGBCW, RGBW, RGB, CW, WHITE };
+enum class LightType : uint8_t { NONE, RGBCW, RGBW, RGB, CW, WHITE, ADDRESSABLE };
 
 const char *light_type_name(LightType type);
+
+// What a button does: switch (its relay, all relays or the light), or step
+// through the effects of the light (the mode key of LED strips).
+enum class ButtonAction : uint8_t { SWITCH, NEXT_EFFECT };
+
+struct PlannedButton {
+  // order 1.. switches relay `order`, 0 all relays or the light.
+  TuyaPin pin;
+  ButtonAction action;
+};
+
+// The slots a firmware has to fill.
+struct Slots {
+  size_t relays{0};
+  size_t leds{0};
+  size_t buttons{0};
+
+  // An addressable LED strip on P16 (the SPI driver of the Beken chips).
+  bool addressable{false};
+};
+
+// LEDs the universal firmware drives at most on one strip.
+static const uint16_t MAX_LED_COUNT = 1000;
 
 struct SlotPlan {
   std::vector<TuyaPin> relays;
   std::vector<TuyaPin> leds;
-
-  // Buttons: order 1.. switches relay `order`, 0 switches all of them.
-  std::vector<TuyaPin> buttons;
+  std::vector<PlannedButton> buttons;
   std::vector<TuyaPin> status_leds;
   std::vector<TuyaPin> energy;
 
   LightType light{LightType::NONE};
   std::map<Role, TuyaPin> light_pins;
+
+  // An addressable strip: its LEDs.
+  uint16_t led_count{0};
+
+  // The supply of the LEDs, on while the light is on (ctrl_pin).
+  std::vector<TuyaPin> power;
 
   // Hardware the universal firmware has nothing for (yet): an LED driver on
   // I2C, an IR receiver, ...
@@ -138,6 +192,6 @@ struct SlotPlan {
 
 // Which pins go where. Beyond the slots the firmware has, pins are left out
 // (and noted under `unsupported`).
-SlotPlan plan_slots(const TuyaConfig &config, size_t relay_slots, size_t led_slots, size_t button_slots);
+SlotPlan plan_slots(const TuyaConfig &config, const Slots &slots);
 
 }  // namespace esphome::tuya_profile

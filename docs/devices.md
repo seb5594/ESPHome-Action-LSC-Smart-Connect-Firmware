@@ -99,21 +99,23 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 |---|---|
 | Device file | [devices/light/3218223 - Battletron Monitor LED Strip (90 cm).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223%20-%20Battletron%20Monitor%20LED%20Strip%20%2890%20cm%29.yaml) |
 | Chip | BK7231N |
-| Module | - |
+| Module | CBU |
 | Since | - |
 | Other numbers | - |
-| What it has | addressable, IR, button |
+| What it has | addressable, IR, 2 buttons |
 | Status | runs on the author's devices |
 | Researched by | seb5594 |
 | Source | - |
-| Note | LED pin not confirmed |
+| Note | pins from the configuration of its original firmware |
 
 <details>
   <summary>Pins and settings</summary>
 
 | Substitution | Value |
 |---|---|
-| `device_led_count` | `87` |
+| `device_led_count` | `88` |
+| `device_pin_power_supply` | `P8` |
+| `device_pin_power_button` | `P20` |
 | `device_pin_mode_button` | `P28` |
 | `device_pin_ir_receiver` | `P24` |
 

@@ -39,6 +39,8 @@ NAMED_ROLES = {
     "ele_pin": "cf", "vi_pin": "cf1", "sel_pin_pin": "sel", "infrr": "ir", "mic": "mic", "buzzer_io": "buzzer",
     "key_pin": "button", "total_bt_pin": "button", "reset_pin": "button", "wfst_pin": "status_led",
     "netled_pin": "status_led", "iicscl": "clock", "iicsda": "data",
+    # the firmware of addressable strips: LED supply, data line, microphone, IR receiver
+    "ctrl_pin": "power", "mosi": "data", "micpin": "mic", "irpin": "ir",
 }
 NUMBERED_ROLES = {"rl": "relay", "led": "led", "netled": "status_led", "bt": "button"}
 
@@ -122,6 +124,9 @@ def pins_of(values):
         match = re.fullmatch(r"(rl|led|netled|bt)(\d+)_pin", key)
         if match:
             role, order = NUMBERED_ROLES[match.group(1)], int(match.group(2))
+        match = re.fullmatch(r"k(\d+)pin_pin", key)
+        if match:
+            role, order = "button", int(match.group(1))
         if role is None:
             continue
         level = values.get(re.sub(r"_pin$", "", key) + "_lv")
@@ -137,6 +142,20 @@ def read_profile(flash):
     upk = storage.value("user_param_key") or ""
     values = parse_tuya_json(upk)
     profile = {"address": storage.address, "user_param_key": upk, "values": values, "pins": pins_of(values)}
+    profile["leds"] = int(values["LedNum"]) if values.get("LedNum", "").isdigit() else 0
+
+    # The baud rate of a Tuya MCU: in user_param_key, or in baud_cfg on firmware with the pins built in.
+    try:
+        baud = values.get("baud") or json.loads(storage.value("baud_cfg") or "{}").get("baud")
+    except json.JSONDecodeError:
+        baud = None
+    profile["mcu_baud"] = baud
+
+    # Only whether a WiFi network is set up, not which one.
+    try:
+        profile["has_wifi"] = bool(json.loads(storage.value("gw_wsm") or "{}").get("ssid"))
+    except json.JSONDecodeError:
+        profile["has_wifi"] = False
 
     # Only product and versions of the device info: ID and keys stay where they are.
     try:
@@ -175,8 +194,12 @@ def describe(profile):
             lines.append(f"  P{pin['pin']}  {pin['role']}{order}{level}  ({pin['key']})")
     else:
         lines.append("No user_param_key: the pins are built into the original firmware itself.")
-    if "baud" in profile["values"]:
-        lines.append(f"A Tuya MCU does the work, at {profile['values']['baud']} baud.")
+    if profile["leds"]:
+        lines.append(f"Addressable LEDs: {profile['leds']} (LedNum)")
+    if profile["mcu_baud"]:
+        lines.append(f"A Tuya MCU does the work, at {profile['mcu_baud']} baud.")
+    lines.append("WiFi: the original firmware was set up for a network" if profile["has_wifi"]
+                 else "WiFi: the original firmware was never set up for a network")
     if profile["datapoints"]:
         lines.append(f"Datapoints (schema {profile['schema_id']}): {len(profile['datapoints'])}")
         for dp in profile["datapoints"]:
@@ -186,6 +209,8 @@ def describe(profile):
             if prop.get("range"):
                 text += "  [" + ", ".join(prop["range"]) + "]"
             lines.append(text)
+    elif profile["has_wifi"]:
+        lines.append("No datapoint schema stored.")
     else:
         lines.append("No datapoint schema: the device was never paired with the Tuya cloud.")
     return lines
@@ -208,6 +233,22 @@ def device_file(profile):
             subs.append(f"  device_pin_socket_leds: [{', '.join(names('led'))}]")
         for role, key in [("button", "device_pin_button"), ("status_led", "device_pin_status_led"),
                           ("sel", "device_pin_bl0937_sel"), ("cf", "device_pin_bl0937_cf"), ("cf1", "device_pin_bl0937_cf1")]:
+            if by_role.get(role):
+                subs.append(f"  {key}: {names(role)[0]}")
+    elif profile["leds"] and any(pin["key"] == "mosi" for pin in profile["pins"]):
+        kind = "light"
+        package = "../../lib/light/addressable/led_strip.yaml"
+        subs = [f"  device_led_count: {profile['leds']}"]
+        buttons = {pin["key"]: f"P{pin['pin']}" for pin in by_role.get("button", [])}
+        functions = {"4": "device_pin_mode_button", "6": "device_pin_music_button"}
+        if "key_pin" in buttons:
+            subs.append(f"  device_pin_power_button: {buttons['key_pin']}")
+        for key, pin in buttons.items():
+            function = profile["values"].get(key[:-len("pin_pin")] + "sfunc")
+            if key != "key_pin" and function in functions:
+                subs.append(f"  {functions[function]}: {pin}")
+        for role, key in [("power", "device_pin_power_supply"), ("mic", "device_pin_microphone"),
+                          ("ir", "device_pin_ir_receiver")]:
             if by_role.get(role):
                 subs.append(f"  {key}: {names(role)[0]}")
     else:

@@ -47,7 +47,7 @@ Every device with its pins, sources and variants: [docs/devices.md](docs/devices
 | [3017060](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3017060%20-%20Eurodomest%20HDMI%20Sync%20Box.yaml) | Eurodomest HDMI Sync Box | BK7231N + ESP32 | CBU | 2025 | addressable, microphone - LED strip around the TV, wall washer zones, no HDMI sync yet | ✓ |
 | [3206528](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206528%20-%20Battletron%20Desk%20LED%20Strip%20%283%20m%29.yaml) | LSC Battletron Desk LED Strip (3 m) | BK7231N | - | 2024-12 | addressable, microphone, IR, button | ✓ |
 | [3207958](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3207958%20-%20Battletron%20Light%20Bar.yaml) | LSC Battletron Light Bar | BK7231N | on PCB | ~2025 | addressable, microphone, IR, 3 buttons | ✓ |
-| [3218223](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223%20-%20Battletron%20Monitor%20LED%20Strip%20%2890%20cm%29.yaml) | LSC Battletron Monitor LED Strip (90 cm) | BK7231N | - | - | addressable, IR, button - LED pin not confirmed | ✓ |
+| [3218223](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223%20-%20Battletron%20Monitor%20LED%20Strip%20%2890%20cm%29.yaml) | LSC Battletron Monitor LED Strip (90 cm) | BK7231N | CBU | - | addressable, IR, 2 buttons - pins from the configuration of its original firmware | ✓ |
 | [3202653.1](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202653.1%20-%20Battletron%20Mousepad%20XXL.yaml) | LSC Battletron Mousepad XXL | BK7231N | - | - | addressable, button | ✓ |
 | [3206306](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206306%20-%20Ceiling%20Lamp%201500%20lm.yaml) | LSC Smart Connect Ceiling Lamp 1500 lm | BK7231N | on PCB | 2024-12 | addressable RGB + white LEDs | ○ |
 | [3007213.2](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3007213.2%20-%20Ceiling%20Light.yaml) | LSC Smart Connect Ceiling Light | BK7231N | CB2S | ~2024 | RGB + CCT | ✓ |
@@ -192,10 +192,11 @@ You need a device that already runs ESPHome (or another LibreTiny firmware), or 
 - **The starter firmware** (`lsc-starter-<chip>-<language>` in every release) is the easy way in: flash it once
   and join its hotspot.
   - When the original firmware left its pin setup in the flash, the starter **runs the device right away** as the
-    universal firmware: relays with their LEDs and buttons, energy meter, PWM light, all from that setup, no
-    device file needed
-    ([tuya_profile](Action%20LSC%20Smart%20Connect%20Firmware/components/tuya_profile/tuya_profile.md)). The
-    firmware made for the device (names, effects, more settings) is one click away.
+    universal firmware: relays with their LEDs and buttons, energy meter, PWM light, addressable LED strip, all
+    from that setup, no device file needed
+    ([tuya_profile](Action%20LSC%20Smart%20Connect%20Firmware/components/tuya_profile/tuya_profile.md)). A
+    device that was set up in the Tuya app joins that WiFi network by itself, the hotspot stays the fallback.
+    The firmware made for the device (names, effects, more settings) is one click away.
   - Otherwise it finds out which device it is, from a Tuya MCU or with a question or two ("press the button",
     "which colour does the light show"), and installs its firmware, by itself when it is certain
     ([device_detect](Action%20LSC%20Smart%20Connect%20Firmware/components/device_detect/device_detect.md)).

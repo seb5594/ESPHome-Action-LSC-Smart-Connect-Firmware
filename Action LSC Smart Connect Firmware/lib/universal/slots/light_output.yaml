@@ -4,6 +4,7 @@
 output:
   - platform: libretiny_pwm
     id: universal_${light}_${channel}
+    power_supply: universal_power_supply
     pin:
       id: universal_${light}_${channel}_pin
       number: ${board_pin_placeholder}

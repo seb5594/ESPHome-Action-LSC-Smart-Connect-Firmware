@@ -35,7 +35,8 @@ namespace esphome::tuya_profile {
 // LEDs, buttons, energy meter and lights of the YAML are built with
 // placeholder pins, and before any of them starts, the slots the Tuya
 // configuration names get their real pins. The rest is switched off (no
-// setup, no loop, not shown, its pins point nowhere).
+// setup, no loop, not shown, its pins point nowhere). It takes over the WiFi
+// network of the original firmware too, unless ESPHome has one already.
 class TuyaProfile : public Component {
  public:
   void setup() override;
@@ -47,6 +48,7 @@ class TuyaProfile : public Component {
 
   // --- configuration, from the code generation ------------------------------
   void set_universal(bool universal) { this->universal_ = universal; }
+  void set_take_over_wifi(bool take_over) { this->take_over_wifi_ = take_over; }
 #ifdef USE_SWITCH
   void add_relay(switch_::Switch *relay, Component *component, InternalGPIOPin *pin) {
     this->relays_.push_back({relay, component, pin});
@@ -74,7 +76,17 @@ class TuyaProfile : public Component {
   void add_light_output(LightType type, Role role, Component *output, InternalGPIOPin *pin) {
     this->lights_[type].outputs.push_back({role, output, pin});
   }
+
+  // An addressable strip: its output takes the number of LEDs before it
+  // starts (`set_count`, the output's set_num_leds()).
+  void set_addressable_light(light::LightState *light, Component *output, void (*set_count)(uint16_t)) {
+    this->lights_[LightType::ADDRESSABLE].light = light;
+    this->lights_[LightType::ADDRESSABLE].outputs.push_back({Role::DATA, output, nullptr});
+    this->set_led_count_ = set_count;
+  }
 #endif
+  // The pin of the power_supply the lights request while they are on.
+  void set_power_supply_pin(InternalGPIOPin *pin) { this->power_supply_pin_ = pin; }
 #ifdef USE_TEXT_SENSOR
   void set_summary_sensor(text_sensor::TextSensor *sensor) { this->summary_sensor_ = sensor; }
 #endif
@@ -119,7 +131,14 @@ class TuyaProfile : public Component {
   void bind_buttons_();
   void bind_energy_();
   void bind_lights_();
+  void bind_power_supply_();
+  void hand_over_wifi_();
   void press_(uint8_t order);
+  void next_effect_();
+#ifdef USE_LIGHT
+  // The light the plan runs, nullptr when there is none.
+  light::LightState *active_light_() const;
+#endif
 
   // Points a slot pin at the pin of the Tuya configuration, or nowhere.
   // `inverted`: 1 or 0, -1 keeps what the YAML says.
@@ -128,8 +147,12 @@ class TuyaProfile : public Component {
 
   bool universal_{true};
   bool universal_active_{false};
+  bool take_over_wifi_{false};
   TuyaConfig config_;
   SlotPlan plan_;
+
+  // Only between reading the flash and handing it to ESPHome.
+  TuyaWifi wifi_;
 
 #ifdef USE_SWITCH
   std::vector<Slot<switch_::Switch>> relays_;
@@ -146,6 +169,8 @@ class TuyaProfile : public Component {
   EnergySlot energy_;
   std::vector<EntityBase *> energy_sensors_;
   std::map<LightType, LightSlot> lights_;
+  void (*set_led_count_)(uint16_t){nullptr};
+  InternalGPIOPin *power_supply_pin_{nullptr};
 #ifdef USE_TEXT_SENSOR
   text_sensor::TextSensor *summary_sensor_{nullptr};
 #endif

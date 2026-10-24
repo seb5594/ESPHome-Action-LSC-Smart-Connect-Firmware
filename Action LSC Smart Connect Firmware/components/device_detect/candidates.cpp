@@ -14,7 +14,8 @@ const Pin *Candidate::pin(uint8_t number) const {
 }
 
 bool Candidate::same_hardware(const Candidate &other) const {
-  if (this->pins.size() != other.pins.size() || this->datapoints != other.datapoints)
+  if (this->pins.size() != other.pins.size() || this->datapoints != other.datapoints ||
+      this->led_count != other.led_count)
     return false;
   for (const Pin &pin : this->pins) {
     const Pin *twin = other.pin(pin.number);
@@ -35,9 +36,10 @@ static bool is_indicator(Role role) { return role == Role::LED || role == Role::
 
 // Roles that make a device what it is. They have to be in the Tuya
 // configuration for a certain match; buttons, LEDs and sensors often aren't.
+// DATA: the data line of an addressable strip (mosi of the strip firmware).
 static bool is_core(Role role) {
   return role == Role::RELAY || is_colour(role) || role == Role::SEL || role == Role::CF || role == Role::CF1 ||
-         role == Role::BUZZER;
+         role == Role::BUZZER || role == Role::DATA;
 }
 
 // The Tuya configuration and the device file name a pin alike. One white
@@ -137,13 +139,13 @@ bool Candidates::may_pull_up(uint8_t pin) const {
 
 // --- findings ----------------------------------------------------------------------
 
-bool Candidates::apply_tuya_config(const std::map<std::string, std::string> &config) {
+bool Candidates::apply_tuya_config(const tuya_profile::TuyaConfig &config) {
   std::vector<Pin> tuya;
-  for (const tuya_profile::TuyaPin &pin : tuya_profile::parse_pins(config))
+  for (const tuya_profile::TuyaPin &pin : config.pins)
     tuya.push_back(Pin{pin.number, pin.role, pin.order});
 
   // A module that talks to a Tuya MCU has a baud rate and hardly any pins.
-  const bool tuya_mcu = config.count("baud") != 0;
+  const bool tuya_mcu = config.tuya_mcu;
   std::vector<bool> keep(this->all_.size(), true);
   if (tuya.empty()) {
     if (tuya_mcu) {
@@ -200,8 +202,14 @@ bool Candidates::apply_tuya_config(const std::map<std::string, std::string> &con
     for (size_t r = 0; same_order && r < tuya_relays.size(); r++)
       same_order = tuya_relays[r].second == our_relays[r].second;
 
+    // Strips of one family share their pins, not their length: the LEDs of
+    // the Tuya configuration tell them apart.
+    const bool leds_known = config.led_count > 0 && candidate.led_count > 0;
+    const bool same_leds = leds_known && config.led_count == candidate.led_count;
+    same[i] += same_leds;
+
     keep[i] = !conflict;
-    complete[i] = !conflict && !missing && same_order && core_matches > 0;
+    complete[i] = !conflict && !missing && same_order && core_matches > 0 && (same_leds || !leds_known);
   }
   this->keep_(keep);
 

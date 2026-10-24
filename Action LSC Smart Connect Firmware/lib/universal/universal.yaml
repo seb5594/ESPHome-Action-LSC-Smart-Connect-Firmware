@@ -3,16 +3,22 @@
 #
 # Everything the Tuya configuration can name is here as a slot with a
 # placeholder pin: 4 relays with LED and button, a status LED, an energy
-# meter (BL0937) and a PWM light of each kind (RGBCW, RGBW, RGB, CW, white).
+# meter (BL0937), a PWM light of each kind (RGBCW, RGBW, RGB, CW, white), an
+# addressable LED strip (Beken chips) and the supply of the LEDs.
 # Before any of them starts, tuya_profile (components/tuya_profile) gives the
 # slots the configuration names their real pins and switches the others off:
 # no setup, not shown, their pins point nowhere. A plug shows one socket and
 # its energy, a bulb one light.
 #
-# Part of the starter firmware (../starter/starter.yaml). Devices whose
-# original firmware has the pins built in (no user_param_key) or that talk to
-# a Tuya MCU are not covered: for those the starter recognises the device and
-# installs the firmware made for it.
+# The WiFi network the original firmware was set up for becomes ESPHome's
+# while ESPHome has none: the device joins it right away, the hotspot with
+# the captive portal stays the fallback.
+#
+# Part of the starter firmware (../starter/starter.yaml), included with
+# `vars: { universal_chip: bk7231n }`. Devices whose original firmware has the
+# pins built in (no user_param_key) or that talk to a Tuya MCU are not
+# covered: for those the starter recognises the device and installs the
+# firmware made for it.
 
 packages:
   relay_1: !include { file: slots/relay.yaml, vars: { slot: 1 } }
@@ -35,6 +41,11 @@ packages:
   cw_cold: !include { file: slots/light_output.yaml, vars: { light: cw, channel: cold } }
   cw_warm: !include { file: slots/light_output.yaml, vars: { light: cw, channel: warm } }
   white_white: !include { file: slots/light_output.yaml, vars: { light: white, channel: white } }
+
+  # The SPI driver of addressable strips exists on the Beken chips only
+  # (`universal_chip`: the chip, from the file that includes this one).
+  addressable: !include >-
+    ${ 'slots/addressable.yaml' if universal_chip.startswith('bk72') else '../features/none.yaml' }
 
 substitutions:
   # Calibration of the energy meter: the one of most LSC plugs and power
@@ -72,6 +83,7 @@ tuya_profile:
   status_led_pin:
     number: ${board_pin_placeholder}
     allow_other_uses: true
+  power_supply_pin: universal_power_supply_pin
   energy:
     meter: universal_energy_meter
     cf_pin: universal_energy_cf_pin
@@ -109,6 +121,14 @@ tuya_profile:
       light: universal_light_white
       outputs:
         white: { output: universal_white_white, pin: universal_white_white_pin }
+
+# The supply of the LEDs (ctrl_pin of LED strips): on while a light is on.
+power_supply:
+  - id: universal_power_supply
+    pin:
+      id: universal_power_supply_pin
+      number: ${board_pin_placeholder}
+      allow_other_uses: true
 
 sensor:
   - platform: hlw8012

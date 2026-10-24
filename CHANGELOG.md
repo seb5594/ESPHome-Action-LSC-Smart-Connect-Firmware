@@ -6,16 +6,27 @@
 
 - The starter firmware runs plugs, power strips and PWM lights right away, with the pin setup their original
   Tuya firmware left in the flash (`user_param_key`): relays with their LEDs and buttons (up to 4), status LED,
-  BL0937 energy meter, a light of the kind its colour channels make (RGBCW, RGBW, RGB, cold + warm, white). No
-  device file, no second installation. The firmware made for the device stays one click away ("Install
+  BL0937 energy meter, a light of the kind its colour channels make (RGBCW, RGBW, RGB, cold + warm, white), an
+  addressable LED strip with its number of LEDs, LED supply and mode key (Beken chips). No device file, no
+  second installation. The firmware made for the device stays one click away ("Install
   Firmware"), the detection names it when it recognises the device. (`components/tuya_profile`,
   `lib/universal/universal.yaml`)
 - The configuration of the original firmware in the log, at the start and with "Log Tuya Configuration": pins
   with levels, product key, firmware version and, on devices that were paired with the Tuya cloud once, the
   datapoint schema (id, type, range, enum names). Keys, IDs and WiFi credentials of the same storage are never
   read or shown.
+- WiFi: a device that was set up in the Tuya app joins that network by itself; ESPHome's hotspot with the
+  captive portal stays the fallback. A network ESPHome has already always wins, the firmware installed later
+  keeps the connection. Never logged.
 - The Tuya MCU query logs the product info and every datapoint the MCU reports, with type and value.
+- The detection tells strips of one family apart by their number of LEDs (`LedNum`), and knows a Tuya MCU
+  from `baud_cfg` on firmware with the pins built in.
 - `tools/tuya_profile.py`: the same from a flash dump on the computer, and a device file to start from.
+
+### Devices
+
+- Battletron Monitor LED Strip (3218223): 88 LEDs, LED supply on P8 and power button on P20, as the
+  configuration of its original firmware says.
 
 ### Project
 

@@ -84,7 +84,7 @@ the network the whole time.
 5. Web flasher for the Beken chips: done, now
    [Action-LSC-Smart-Flasher-Website](https://github.com/seb5594/Action-LSC-Smart-Flasher-Website). Tested against a simulated bootloader;
    waits for its first run on a real chip. Next: Realtek (AmebaZ) in the browser.
-6. Universal firmware: devices run with the pin setup of their original firmware, no device file: done,
-   `components/tuya_profile`, part of the starter. Next: the Tuya MCU devices the same way, their datapoints
+6. Universal firmware: devices run with the pin setup of their original firmware, no device file, and join
+   the WiFi network of the original firmware: done, `components/tuya_profile`, part of the starter. Next: the Tuya MCU devices the same way, their datapoints
    from the schema of a paired device (switches, numbers, selects with the names of the schema).
 7. Product keys of the Tuya MCU devices in the catalog, so an MCU device is certain by its product key too.

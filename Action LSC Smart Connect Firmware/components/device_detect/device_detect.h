@@ -93,7 +93,7 @@ class DeviceDetect : public Component {
 
   // --- configuration, from the code generation -----------------------------
   void add_candidate(const std::string &build, const std::string &name, Kind kind, std::vector<Pin> pins,
-                     std::vector<uint8_t> datapoints);
+                     std::vector<uint8_t> datapoints, uint16_t led_count);
   void set_update(release_update::ReleaseUpdate *update) { this->update_ = update; }
   void set_profile(tuya_profile::TuyaProfile *profile) { this->profile_ = profile; }
   void set_manifest(const std::string &manifest) { this->manifest_ = manifest; }

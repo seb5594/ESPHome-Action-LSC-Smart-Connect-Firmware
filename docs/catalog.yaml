@@ -43,7 +43,7 @@ devices:
   "3211131": { since: 2025-01 }
   "3216802": { module: CBU, since: 2025-08 }
   "3218147": { module: CBU, since: ~2025 }
-  "3218223": { note: LED pin not confirmed }
+  "3218223": { module: CBU, note: pins from the configuration of its original firmware }
   "3219270": { note: same strip as 3218153 }
   "3224757": { since: 2026-05, note: "8 scenes of the app + 5 guessed ones, scene explorer" }
   "3225769": { module: T1-U-HL, since: ~2026, note: "zones of the HDMI Sync Box" }

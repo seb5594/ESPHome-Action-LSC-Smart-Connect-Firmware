@@ -23,12 +23,16 @@ except (ImportError, SystemExit):
 PLUG = ("{Jsonver:1.1.8,module:CB2S,rl1_pin:8,rl1_lv:1,led1_pin:6,bt1_pin:7,bt1_lv:0,netled1_pin:10,"
         "ele_pin:26,vi_pin:24,sel_pin_pin:11,crc:74}")
 
+# The configuration of a Battletron Light Bar (shortened), from a flash dump.
+LIGHT_BAR = ("{Jsonver:1.1.4,module:CBU,category:0503,ctrl_pin:8,ctrl_lv:1,key_pin:20,key_lv:0,k2pin_pin:22,"
+             "k2sfunc:6,k3pin_pin:28,k3sfunc:4,micpin:23,irpin:26,mosi:16,LedNum:33,crc:102}")
+
 
 @unittest.skipIf(tuya_profile is None, "needs pycryptodome")
 class TuyaProfileToolTest(unittest.TestCase):
-    def run_tool(self, upk, schema=False, device_file=True):
+    def run_tool(self, upk, schema=False, device_file=True, wifi="plain", baud_cfg=None):
         with tempfile.NamedTemporaryFile(suffix=".bin") as dump:
-            dump.write(tuya_flash.flash_image(upk, schema=schema))
+            dump.write(tuya_flash.flash_image(upk, schema=schema, wifi=wifi, baud_cfg=baud_cfg))
             dump.flush()
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
@@ -57,6 +61,22 @@ class TuyaProfileToolTest(unittest.TestCase):
                 self.assertIn(f"boards/{chip}.yaml", out)
                 self.assertIn(f"lib/light/pwm/{light}.yaml", out)
                 self.assertIn(line, out)
+
+    def test_addressable_strip(self):
+        out = self.run_tool(LIGHT_BAR, wifi="base64")
+        self.assertIn("Addressable LEDs: 33 (LedNum)", out)
+        self.assertIn("WiFi: the original firmware was set up for a network", out)
+        self.assertIn("lib/light/addressable/led_strip.yaml", out)
+        for line in ["device_led_count: 33", "device_pin_power_button: P20", "device_pin_music_button: P22",
+                     "device_pin_mode_button: P28", "device_pin_power_supply: P8", "device_pin_microphone: P23",
+                     "device_pin_ir_receiver: P26"]:
+            self.assertIn("  " + line, out)
+
+    def test_never_paired_mcu_light(self):
+        out = self.run_tool("", wifi="none", baud_cfg=9600)
+        self.assertIn("A Tuya MCU does the work, at 9600 baud.", out)
+        self.assertIn("WiFi: the original firmware was never set up for a network", out)
+        self.assertIn("No datapoint schema: the device was never paired with the Tuya cloud.", out)
 
     def test_tuya_mcu_has_no_device_file(self):
         out = self.run_tool("{Jsonver:1.0.0,baud:9600}")

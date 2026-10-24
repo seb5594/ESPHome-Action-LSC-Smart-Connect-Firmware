@@ -32,6 +32,9 @@ CONF_LIGHTS = "lights"
 CONF_TYPE = "type"
 CONF_OUTPUTS = "outputs"
 CONF_SUMMARY = "summary"
+CONF_ADDRESSABLE = "addressable"
+CONF_POWER_SUPPLY_PIN = "power_supply_pin"
+CONF_TAKE_OVER_WIFI = "take_over_wifi"
 
 # The light types of `enum class LightType` and the channels each one has.
 LIGHT_TYPES = {
@@ -62,6 +65,11 @@ CONFIG_SCHEMA = cv.Schema(
 
         # false: only read and log the Tuya configuration, bind nothing.
         cv.Optional(CONF_UNIVERSAL, default=True): cv.boolean,
+
+        # The universal firmware takes over the WiFi network of the original
+        # firmware while ESPHome has none (captive portal, firmware without
+        # networks of its own).
+        cv.Optional(CONF_TAKE_OVER_WIFI, default=True): cv.boolean,
 
         # Slots of the universal firmware, each with its placeholder pin. In
         # the order of the Tuya configuration: relay 1, relay 2, ...
@@ -98,6 +106,15 @@ CONFIG_SCHEMA = cv.Schema(
             )
         ),
 
+        # An addressable LED strip: the light and its output (`output_id` of
+        # the light), which gets the number of LEDs of the Tuya configuration.
+        cv.Optional(CONF_ADDRESSABLE): cv.Schema(
+            {cv.Required("light"): cv.use_id(light.LightState), cv.Required("output"): cv.use_id(cg.Component)}
+        ),
+
+        # The pin of a power_supply the lights use: the LED supply (ctrl_pin).
+        cv.Optional(CONF_POWER_SUPPLY_PIN): pin_id,
+
         # A short line in Home Assistant: what the universal firmware found.
         cv.Optional(CONF_SUMMARY): text_sensor.text_sensor_schema(
             icon="mdi:chip", entity_category="diagnostic"
@@ -110,6 +127,7 @@ async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     cg.add(var.set_universal(config[CONF_UNIVERSAL]))
+    cg.add(var.set_take_over_wifi(config[CONF_TAKE_OVER_WIFI]))
 
     for relay in config[CONF_RELAYS]:
         entity = await cg.get_variable(relay["switch"])
@@ -148,6 +166,13 @@ async def to_code(config):
                     await cg.get_variable(output_config[CONF_PIN]),
                 )
             )
+
+    if CONF_ADDRESSABLE in config:
+        strip = await cg.get_variable(config[CONF_ADDRESSABLE]["output"])
+        set_count = cg.RawExpression(f"[](uint16_t count) {{ {strip}->set_num_leds(count); }}")
+        cg.add(var.set_addressable_light(await cg.get_variable(config[CONF_ADDRESSABLE]["light"]), strip, set_count))
+    if CONF_POWER_SUPPLY_PIN in config:
+        cg.add(var.set_power_supply_pin(await cg.get_variable(config[CONF_POWER_SUPPLY_PIN])))
 
     if CONF_SUMMARY in config:
         cg.add(var.set_summary_sensor(await text_sensor.new_text_sensor(config[CONF_SUMMARY])))

@@ -31,6 +31,7 @@ CONF_CANDIDATES = "candidates"
 CONF_BUILD = "build"
 CONF_PINS = "pins"
 CONF_TUYA_MCU = "tuya_mcu"
+CONF_LEDS = "leds"
 CONF_UPDATE_ID = "update_id"
 CONF_TUYA_PROFILE_ID = "tuya_profile_id"
 CONF_MANIFEST = "manifest"
@@ -94,6 +95,7 @@ CANDIDATE_SCHEMA = cv.Schema(
         cv.Required("name"): cv.string_strict,
         cv.Optional(CONF_PINS, default={}): cv.Schema({cv.one_of(*ROLES): cv.ensure_list(pin_number)}),
         cv.Optional(CONF_TUYA_MCU, default=[]): cv.ensure_list(cv.int_range(0, 255)),
+        cv.Optional(CONF_LEDS, default=0): cv.int_range(0, 65535),
     }
 )
 
@@ -165,7 +167,9 @@ async def to_code(config):
         datapoints = cg.RawExpression("std::vector<uint8_t>{" + ", ".join(map(str, candidate[CONF_TUYA_MCU])) + "}")
         kind = cg.RawExpression(f"esphome::device_detect::Kind::{candidate[CONF_KIND].upper()}")
         pins = pins_expression(candidate[CONF_PINS])
-        cg.add(var.add_candidate(candidate[CONF_BUILD], candidate["name"], kind, pins, datapoints))
+        cg.add(
+            var.add_candidate(candidate[CONF_BUILD], candidate["name"], kind, pins, datapoints, candidate[CONF_LEDS])
+        )
     if any(candidate[CONF_TUYA_MCU] for candidate in candidates):
         cg.add_define("USE_DEVICE_DETECT_TUYA_MCU")
 

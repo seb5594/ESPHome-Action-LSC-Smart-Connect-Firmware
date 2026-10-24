@@ -4,8 +4,10 @@
 # is and installs the firmware made for it, by itself or with a click.
 #
 # Flash it once (over the air with tuya-cloudcutter, or over serial), join its
-# WiFi hotspot "lsc-starter-xxxxxx-fallback" and enter your network. Then it
-# works through what it can find out (components/device_detect):
+# WiFi hotspot "lsc-starter-xxxxxx-fallback" and enter your network. A device
+# set up in the Tuya app before joins that network by itself when the
+# universal firmware runs it, the hotspot comes up only when that fails. Then
+# it works through what it can find out (components/device_detect):
 #
 #   1. the Tuya configuration the original firmware left in the flash: with
 #      pins in it the universal firmware runs the device at once, the firmware
@@ -32,7 +34,7 @@
 packages:
   board: !include ../boards/${starter_chip}.yaml
   prebuilt: !include ../features/prebuilt_firmware.yaml
-  universal: !include ../universal/universal.yaml
+  universal: !include { file: ../universal/universal.yaml, vars: { universal_chip: "${starter_chip}" } }
   detection: !include detection.yaml
 
 substitutions:

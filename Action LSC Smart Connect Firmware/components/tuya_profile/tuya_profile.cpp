@@ -1,8 +1,11 @@
 #include "tuya_profile.h"
 
+#include <cstring>
+
 #include "esphome/core/application.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
+#include "esphome/core/preferences.h"
 
 #ifdef USE_LIBRETINY
 #include <Arduino.h>
@@ -13,6 +16,9 @@
 #include <cstdlib>
 #include "esphome/components/host/gpio.h"
 #endif
+#ifdef USE_WIFI
+#include "esphome/components/wifi/wifi_component.h"
+#endif
 
 namespace esphome::tuya_profile {
 
@@ -20,6 +26,11 @@ static const char *const TAG = "tuya_profile";
 
 // A pin number no chip has: LibreTiny ignores every access to it.
 static const uint8_t NO_PIN = 255;
+
+// Where ESPHome keeps the network entered in its captive portal, on a
+// firmware without networks of its own (WiFiComponent::start()). The
+// firmware the starter installs reads it from there as well.
+static const uint32_t SAVED_WIFI_HASH = 88491487UL;
 
 // --- the flash ---------------------------------------------------------------------
 
@@ -64,6 +75,8 @@ void TuyaProfile::setup() {
   this->bind_buttons_();
   this->bind_energy_();
   this->bind_lights_();
+  this->bind_power_supply_();
+  this->hand_over_wifi_();
   this->status_led_bound_ =
       this->status_led_pin_ != nullptr && this->universal_active_ && !this->plan_.status_leds.empty();
   if (this->status_led_bound_) {
@@ -83,18 +96,20 @@ void TuyaProfile::setup() {
 }
 
 void TuyaProfile::read_config_() {
-  this->config_ = read_tuya_config(read_flash, flash_size());
-  size_t relays = 0, leds = 0, buttons = 0;
+  const bool wifi = this->universal_ && this->take_over_wifi_;
+  this->config_ = read_tuya_config(read_flash, flash_size(), wifi ? &this->wifi_ : nullptr);
+  Slots slots;
 #ifdef USE_SWITCH
-  relays = this->relays_.size();
+  slots.relays = this->relays_.size();
 #endif
 #ifdef USE_OUTPUT
-  leds = this->leds_.size();
+  slots.leds = this->leds_.size();
 #endif
 #ifdef USE_BINARY_SENSOR
-  buttons = this->buttons_.size();
+  slots.buttons = this->buttons_.size();
 #endif
-  this->plan_ = plan_slots(this->config_, relays, leds, buttons);
+  slots.addressable = this->lights_.count(LightType::ADDRESSABLE) != 0;
+  this->plan_ = plan_slots(this->config_, slots);
 }
 
 void TuyaProfile::bind_pin_(InternalGPIOPin *pin, const TuyaPin *tuya, int inverted) {
@@ -182,10 +197,16 @@ void TuyaProfile::bind_buttons_() {
     }
 
     // Buttons pull to ground unless Tuya says they are active high.
-    bind_pin_(slot.pin, &buttons[i], buttons[i].level != 1);
-    const uint8_t order = buttons[i].order;
-    slot.entity->add_on_state_callback([this, order](bool pressed) {
-      if (pressed)
+    const PlannedButton &button = buttons[i];
+    bind_pin_(slot.pin, &button.pin, button.pin.level != 1);
+    const uint8_t order = button.pin.order;
+    const ButtonAction action = button.action;
+    slot.entity->add_on_state_callback([this, order, action](bool pressed) {
+      if (!pressed)
+        return;
+      if (action == ButtonAction::NEXT_EFFECT)
+        this->next_effect_();
+      else
         this->press_(order);
     });
   }
@@ -211,11 +232,29 @@ void TuyaProfile::press_(uint8_t order) {
   }
 #endif
 #ifdef USE_LIGHT
-  const auto found = this->lights_.find(this->plan_.light);
-  if (found != this->lights_.end() && found->second.light != nullptr)
-    found->second.light->toggle().perform();
+  light::LightState *light = this->active_light_();
+  if (light != nullptr)
+    light->toggle().perform();
 #endif
 }
+
+// The mode key of LED strips: the next effect, after the last one none.
+void TuyaProfile::next_effect_() {
+#ifdef USE_LIGHT
+  light::LightState *light = this->active_light_();
+  if (light == nullptr || light->get_effect_count() == 0)
+    return;
+  const uint32_t next = (light->get_current_effect_index() + 1) % (light->get_effect_count() + 1);
+  light->turn_on().set_effect(next).perform();
+#endif
+}
+
+#ifdef USE_LIGHT
+light::LightState *TuyaProfile::active_light_() const {
+  const auto found = this->lights_.find(this->plan_.light);
+  return found != this->lights_.end() ? found->second.light : nullptr;
+}
+#endif
 
 void TuyaProfile::bind_energy_() {
   const auto &energy = this->plan_.energy;
@@ -243,11 +282,49 @@ void TuyaProfile::bind_lights_() {
       if (!active)
         switch_off_(output.component, nullptr);
     }
+
+    // The strip's buffers are made in its setup, for this many LEDs.
+    if (active && entry.first == LightType::ADDRESSABLE && this->set_led_count_ != nullptr)
+      this->set_led_count_(this->plan_.led_count);
 #ifdef USE_LIGHT
     if (!active && slot.light != nullptr)
       switch_off_(slot.light, slot.light);
 #endif
   }
+}
+
+// The supply of the LEDs (ctrl_pin): ESPHome's power_supply switches it on
+// while a light is on, at the level Tuya names.
+void TuyaProfile::bind_power_supply_() {
+  const bool active = this->universal_active_ && !this->plan_.power.empty();
+  const TuyaPin *power = active ? &this->plan_.power.front() : nullptr;
+  bind_pin_(this->power_supply_pin_, power, power != nullptr ? power->level == 0 : -1);
+}
+
+// The WiFi network of the original firmware becomes ESPHome's, as if it had
+// been entered in the captive portal: ESPHome connects to it, and the hotspot
+// with the captive portal comes up when that fails. Only in the universal
+// firmware and only while ESPHome has no network yet: one entered by hand
+// stays. Neither SSID nor password reach the log.
+void TuyaProfile::hand_over_wifi_() {
+#ifdef USE_WIFI
+  auto *wifi = wifi::global_wifi_component;
+  if (this->universal_active_ && this->wifi_.valid() && wifi != nullptr && !wifi->has_sta()) {
+    auto preference = global_preferences->make_preference<wifi::SavedWifiSettings>(SAVED_WIFI_HASH, true);
+    wifi::SavedWifiSettings saved{};
+    if (preference.load(&saved)) {
+      ESP_LOGI(TAG, "WiFi: ESPHome has a network already, the one of the original firmware stays unused");
+    } else {
+      std::strncpy(saved.ssid, this->wifi_.ssid.c_str(), sizeof(saved.ssid) - 1);
+      std::strncpy(saved.password, this->wifi_.password.c_str(), sizeof(saved.password) - 1);
+      preference.save(&saved);
+      global_preferences->sync();
+      ESP_LOGI(TAG, "WiFi: the network of the original firmware taken over, the hotspot stays the fallback");
+    }
+    std::memset(&saved, 0, sizeof(saved));
+  }
+#endif
+  this->wifi_.wipe();
 }
 
 // The status LED like ESPHome's: fast blinking on an error, a short flash

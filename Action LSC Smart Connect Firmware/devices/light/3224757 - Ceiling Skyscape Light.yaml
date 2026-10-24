@@ -16,6 +16,11 @@
 # "cadv": "1.0.5",
 # "cdv": "1.0.0",
 # "dev_swv": "1.0.0",
+#
+# The Tuya storage (at 0x1F5000) holds no user_param_key, the pins are built
+# into the original firmware; baud_cfg says 9600 baud for the MCU. The light
+# never met the Tuya cloud: no datapoint schema, no WiFi network. The
+# datapoints below are measured, nothing of Tuya confirms or names them.
 
 ## Datapoints, measured on the device:
 #

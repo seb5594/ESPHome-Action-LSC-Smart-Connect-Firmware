@@ -9,6 +9,7 @@ from tests/device_detect/tuya_flash.py (needs pycryptodome).
     python -m unittest tests.test_device_detect
 """
 
+import os
 import shutil
 import subprocess
 import sys
@@ -32,8 +33,9 @@ TUYA_KEYS = {
     "relay": "rl{}_pin", "led": "led{}_pin", "status_led": "netled{}_pin", "button": "bt{}_pin",
     "red": "r_pin", "green": "g_pin", "blue": "b_pin", "cold": "c_pin", "warm": "w_pin", "white": "w_pin",
     "sel": "sel_pin_pin", "cf": "ele_pin", "cf1": "vi_pin", "ir": "infrr", "mic": "mic", "buzzer": "buzzer_io",
+    "power": "ctrl_pin", "data": "mosi",
 }
-CORE_ROLES = {"relay", "red", "green", "blue", "cold", "warm", "white", "sel", "cf", "cf1", "buzzer"}
+CORE_ROLES = {"relay", "red", "green", "blue", "cold", "warm", "white", "sel", "cf", "cf1", "buzzer", "data"}
 
 
 def candidates_by_chip():
@@ -45,7 +47,8 @@ def candidates_by_chip():
 
 def candidate_line(entry):
     pins = ";".join(f"{role}:{','.join(map(str, numbers))}" for role, numbers in entry.get("pins", {}).items())
-    return f"{entry['build']}|{entry['kind']}|{pins}|{','.join(map(str, entry.get('tuya_mcu', [])))}"
+    datapoints = ",".join(map(str, entry.get("tuya_mcu", [])))
+    return f"{entry['build']}|{entry['kind']}|{pins}|{datapoints}|{entry.get('leds', 0)}"
 
 
 def tuya_config(entry):
@@ -54,11 +57,13 @@ def tuya_config(entry):
         if role in TUYA_KEYS:
             for order, number in enumerate(numbers, start=1):
                 config[TUYA_KEYS[role].format(order)] = number
+    if entry.get("leds"):
+        config["LedNum"] = entry["leds"]
     return config
 
 
 def same_hardware(a, b):
-    return a.get("pins", {}) == b.get("pins", {}) and a.get("tuya_mcu", []) == b.get("tuya_mcu", [])
+    return all(a.get(key) == b.get(key) for key in ("pins", "tuya_mcu", "leds"))
 
 
 @unittest.skipUnless(shutil.which("g++"), "needs g++")
@@ -173,16 +178,25 @@ class DeviceDetectTest(unittest.TestCase):
     PLUG = ("{Jsonver:1.1.8,module:CB2S,rl1_pin:8,rl1_lv:1,led1_pin:6,led1_lv:1,bt1_pin:7,bt1_lv:0,netled1_pin:10,"
             "netled1_lv:0,ele_pin:26,vi_pin:24,sel_pin_pin:11,sel_pin_lv:1,crc:74}")
 
-    def read_flash(self, upk, address=0x1EE000, schema=False, slots=()):
+    # The user_param_key of two Battletron strips, from flash dumps (shortened).
+    STRIP = ("{Jsonver:1.1.4,cmod:rgb,module:CBU,category:0503,ctrl_pin:8,ctrl_lv:1,key_pin:20,key_lv:0,keyfunc:1,"
+             "k2pin_pin:22,k2pin_lv:0,k2sfunc:6,k3pin_pin:28,k3pin_lv:0,k3sfunc:4,micpin:23,ismusic:1,mosi:16,"
+             "miso:17,CS:15,SCL:14,colororder:2,LedNum:LEDS,crc:102}")
+    LIGHT_BAR = STRIP.replace("LEDS", "33,irpin:26,irfunc:1")
+    MONITOR_STRIP = STRIP.replace("LEDS", "88,irfunc:0")
+
+    def read_flash(self, upk, address=0x1EE000, schema=False, slots=(), wifi="plain", baud_cfg=None):
         """What the firmware logs and plans for a flash image with this user_param_key."""
         try:
             import tuya_flash
         except ImportError:
             self.skipTest("needs pycryptodome")
         image = self.build / "flash.bin"
-        image.write_bytes(tuya_flash.flash_image(upk, address, schema))
+        image.write_bytes(tuya_flash.flash_image(upk, address, schema, wifi, baud_cfg))
+        environment = dict(os.environ, TUYA_EXPECT_SSID=tuya_flash.WIFI_SSID,
+                           TUYA_EXPECT_PASSWORD=tuya_flash.WIFI_PASSWORD)
         result = subprocess.run([str(self.build / "read_tuya_flash"), str(image), *map(str, slots)],
-                                capture_output=True, text=True)
+                                capture_output=True, text=True, env=environment)
         self.assertNotIn(tuya_flash.SECRET_MARKER, result.stdout, "a secret of the Tuya storage got out")
         return result.stdout
 
@@ -219,8 +233,26 @@ class DeviceDetectTest(unittest.TestCase):
         self.assertIn("  DP  51  raw    rw", log)
 
     def test_unpaired_device_says_so(self):
-        log = self.lines(self.read_flash(self.PLUG), "log: ")
+        log = self.lines(self.read_flash(self.PLUG, wifi="none"), "log: ")
+        self.assertIn("WiFi: the original firmware was never set up for a network", log)
         self.assertIn("No datapoint schema: the device was never paired with the Tuya cloud.", log)
+
+    # --- the WiFi network ---------------------------------------------------------------
+
+    def test_wifi_network_is_read_but_never_shown(self):
+        for encoding in ("plain", "base64"):
+            with self.subTest(encoding=encoding):
+                out = self.read_flash(self.PLUG, wifi=encoding)
+                self.assertIn("wifi: matches", out)
+                self.assertIn("log: WiFi: the original firmware was set up for a network", out)
+
+    def test_device_without_wifi_network(self):
+        self.assertIn("wifi: none", self.read_flash(self.PLUG, wifi="none"))
+
+    def test_tuya_mcu_baud_rate_of_firmware_with_built_in_pins(self):
+        out = self.read_flash("", baud_cfg=9600, wifi="none")
+        self.assertIn("log: A Tuya MCU does the work, at 9600 baud.", out)
+        self.assertIn("active=0", out)
 
     def test_device_without_pins_in_its_configuration(self):
         out = self.read_flash("")
@@ -234,7 +266,7 @@ class DeviceDetectTest(unittest.TestCase):
         out = self.read_flash(self.PLUG)
         self.assertIn("plan: 1 relay, energy meter, 1 button | active=1 light=none", out)
         slots = self.lines(out, "slot: ")
-        for expected in ["relay 1 -> P8 level 1", "led 1 -> P6 level 1", "button 1 -> P7 level 0",
+        for expected in ["relay 1 -> P8 level 1", "led 1 -> P6 level 1", "button 1 -> P7 level 0 switch",
                          "status 1 -> P10 level 0", "energy 0 -> P26 level -1", "energy 0 -> P24 level -1",
                          "energy 0 -> P11 level 1"]:
             self.assertIn(expected, slots)
@@ -243,7 +275,7 @@ class DeviceDetectTest(unittest.TestCase):
         out = self.read_flash("{rl1_pin:14,rl2_pin:6,rl3_pin:7,rl4_pin:8,total_bt_pin:10,netled1_pin:23}")
         self.assertEqual(self.lines(out, "slot: ")[:5], ["relay 1 -> P14 level -1", "relay 2 -> P6 level -1",
                                                         "relay 3 -> P7 level -1", "relay 4 -> P8 level -1",
-                                                        "button 0 -> P10 level -1"])
+                                                        "button 0 -> P10 level -1 switch"])
 
     def test_more_relays_than_slots(self):
         out = self.read_flash("{rl1_pin:6,rl2_pin:7,rl3_pin:8}", slots=(2, 2, 2))
@@ -271,6 +303,33 @@ class DeviceDetectTest(unittest.TestCase):
         self.assertTrue(any(note.startswith("cwtype 1") for note in unsupported))
         self.assertIn("P16  ir  (infrr)", unsupported)
         self.assertIn("LED driver on I2C (SM2135, BP5758D, ...)", unsupported)
+
+    def test_addressable_strip(self):
+        out = self.read_flash(self.LIGHT_BAR)
+        self.assertIn("plan: addressable light, 33 LEDs, 2 buttons | active=1 light=addressable leds=33", out)
+        slots = self.lines(out, "slot: ")
+        for expected in ["light data -> P16", "power 0 -> P8 level 1", "button 0 -> P20 level 0 switch",
+                         "button 3 -> P28 level 0 next_effect"]:
+            self.assertIn(expected, slots)
+        unsupported = self.lines(out, "unsupported: ")
+        self.assertIn("P22  button 2, active low  (k2pin_pin): function 6 of the original firmware", unsupported)
+        self.assertIn("P23  mic  (micpin)", unsupported)
+        self.assertIn("P26  ir  (irpin)", unsupported)
+
+    def test_addressable_strip_without_a_driver(self):
+        out = self.read_flash(self.MONITOR_STRIP, slots=(4, 4, 4, 0))
+        self.assertIn("active=0", out)
+        self.assertIn("unsupported: addressable LED strip: this chip has no driver for it here", out)
+
+    def test_battletron_strips_told_apart_by_their_leds(self):
+        try:
+            import tuya_flash  # noqa: F401  only for the same skip as the flash tests
+        except ImportError:
+            self.skipTest("needs pycryptodome")
+        for upk, build in ((self.LIGHT_BAR, "3207958"), (self.MONITOR_STRIP, "3218223")):
+            with self.subTest(build=build):
+                config = ",".join(item.replace(":", "=", 1) for item in upk.strip("{}").split(","))
+                self.assertEqual(self.match("bk7231n", "tuya:" + config), ([build], True))
 
     def test_tuya_mcu_module_is_not_universal(self):
         out = self.read_flash("{Jsonver:1.0.0,baud:9600}")

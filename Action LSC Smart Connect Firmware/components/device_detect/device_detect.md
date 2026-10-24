@@ -14,7 +14,7 @@ From certain to likely, each step only when the steps before left more than one 
 
 | Step | How | Can it be certain? |
 |---|---|---|
-| Tuya configuration | The pins the original firmware left in the flash (`user_param_key`), read by tuya_profile. `candidates.cpp` compares them with the pins of every device. | Yes, when exactly one firmware matches every relay, colour channel and energy meter pin, relays in the same order |
+| Tuya configuration | The pins the original firmware left in the flash (`user_param_key`), read by tuya_profile. `candidates.cpp` compares them with the pins of every device, on strips also the number of LEDs (`LedNum`): strips of one family share their pins. A baud rate (`user_param_key` or `baud_cfg`) leaves only the Tuya MCU devices. | Yes, when exactly one firmware matches every relay, colour channel, energy meter and LED data pin, relays in the same order, and the LEDs where both know them |
 | Tuya MCU | Heartbeat, product info, working mode, WiFi state and "all datapoints" on the UART of the MCU, at 9600 and 115200 baud (`tuya_mcu_probe.cpp`). Only asked, nothing set. The log shows the product info and every datapoint with type and value. | Yes, when the datapoints name exactly one device, with datapoints beyond the usual 20..26 of every Tuya light |
 | Energy meter | Listening to the BL0937 pins: one phase per SEL pin, that pin high, then all low. On mains, CF1 pulses while its SEL is high. | No |
 | Device type | "Light, plug or siren?" Lights and plugs share pins: what is an LED channel on one is a relay on the other, so the questions after this one need to know. | No |

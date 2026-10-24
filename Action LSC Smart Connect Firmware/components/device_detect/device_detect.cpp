@@ -62,8 +62,8 @@ void AutoInstallSwitch::write_state(bool state) {
 // --- set up ---------------------------------------------------------------------
 
 void DeviceDetect::add_candidate(const std::string &build, const std::string &name, Kind kind, std::vector<Pin> pins,
-                                 std::vector<uint8_t> datapoints) {
-  this->candidates_.add(Candidate{build, name, kind, std::move(pins), std::move(datapoints)});
+                                 std::vector<uint8_t> datapoints, uint16_t led_count) {
+  this->candidates_.add(Candidate{build, name, kind, std::move(pins), std::move(datapoints), led_count});
 }
 
 void DeviceDetect::setup() {
@@ -156,7 +156,7 @@ void DeviceDetect::read_tuya_config_() {
     this->start_tuya_mcu_();
     return;
   }
-  this->certain_ = this->candidates_.apply_tuya_config(this->profile_->config().values);
+  this->certain_ = this->candidates_.apply_tuya_config(this->profile_->config());
   ESP_LOGI(TAG, "Tuya configuration: %u devices left%s", unsigned(this->candidates_.alive().size()),
            this->certain_ ? ", certain" : "");
 

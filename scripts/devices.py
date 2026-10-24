@@ -652,7 +652,8 @@ def hardware_of(device, variant):
 CANDIDATES_HEADER = """\
 # The release builds and their hardware, for the device detection of the
 # starter firmware (components/device_detect). Kind of device, pins by role,
-# the datapoints a Tuya MCU reports, the name shown in the device list.
+# the datapoints a Tuya MCU reports, the LEDs of an addressable strip, the
+# name shown in the device list.
 #
 # Written by `python scripts/devices.py docs` from the device files, do not
 # edit it by hand.
@@ -673,6 +674,9 @@ def candidates(devices):
         )
         if datapoints:
             entry += f", tuya_mcu: [{', '.join(map(str, datapoints))}]"
+        led_count = str(device.value("device_led_count", variant, ""))
+        if any("addressable/led_strip.yaml" in include for include in device.includes) and led_count.isdigit():
+            entry += f", leds: {led_count}"
         lines.append(entry + " }")
     return CANDIDATES_HEADER + "\n".join(lines) + "\n"
 

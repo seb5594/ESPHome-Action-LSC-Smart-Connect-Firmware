@@ -1,11 +1,18 @@
 # LSC Battletron Monitor LED Strip, 90 cm (Action 3218223)
-# Addressable strip with IR remote and a controller with mode and music
-# buttons, BK7231N.
+# Addressable strip with IR remote and a controller with power, mode and
+# music buttons, BK7231N.
 #
-# Status: the LED data pin has not been confirmed yet. P16 (the only pin the
-# Beken LED driver supports) and the default SM16703 chipset are assumed, like
-# on the other Battletron strips. The controller's music button sits on P22,
-# it is not used because the strip has no microphone.
+# Pins and LED count as the original firmware (1.3.1) keeps them in its
+# configuration (user_param_key, from a flash dump of the strip): data on P16
+# (mosi), 88 LEDs (LedNum), LED supply on P8 (ctrl_pin, active high), buttons
+# power P20 (key_pin), music P22 (k2pin_pin) and mode P28 (k3pin_pin), all
+# active low. The SM16703 chipset and its colour order are assumed, like on
+# the other Battletron strips (same colororder in the configuration).
+#
+# Open: the configuration names a microphone on P23 (micpin) but no IR
+# receiver (irfunc 0), while this file has the remote on P24. Neither is
+# confirmed on the hardware, so the microphone and the music button stay
+# unused and the IR receiver only logs what it gets.
 
 packages:
   board: !include ../../lib/boards/bk7231n.yaml
@@ -16,9 +23,11 @@ substitutions:
   device_product_name: Monitor LED Strip (90 cm)
   device_product_names: { de: Monitor-LED-Streifen (90 cm) }
   device_product_id: 3218223
-  device_firmware_build: 2
+  device_firmware_build: 3
   device_researched_by: seb5594
 
-  device_led_count: 87
+  device_led_count: 88
+  device_pin_power_supply: P8
+  device_pin_power_button: P20
   device_pin_mode_button: P28
   device_pin_ir_receiver: P24

@@ -3,6 +3,12 @@
 # buttons (power, mode, music), BK7231N.
 #
 # Research: https://www.elektroda.com/rtvforum/topic4131618.html (OpenBeken guide)
+#
+# Every pin and the 33 LEDs match the configuration of the original firmware
+# (1.3.1, user_param_key of a flash dump): mosi 16, LedNum 33, ctrl_pin 8
+# (high), key_pin 20, k2pin_pin 22 (music), k3pin_pin 28 (mode), micpin 23,
+# irpin 26. The remote: custom code 00ff (customcode, most likely its NEC
+# address).
 
 packages:
   board: !include ../../lib/boards/bk7231n.yaml

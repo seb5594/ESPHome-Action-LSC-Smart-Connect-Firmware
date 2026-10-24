@@ -96,15 +96,15 @@
    },
    "kind": "light",
    "chip": "BK7231N",
-   "module": "",
+   "module": "CBU",
    "since": "-",
    "aliases": [],
    "features": [
     "addressable",
     "IR",
-    "button"
+    "2 buttons"
    ],
-   "note": "LED pin not confirmed",
+   "note": "pins from the configuration of its original firmware",
    "status": "tested",
    "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223%20-%20Battletron%20Monitor%20LED%20Strip%20%2890%20cm%29.yaml",
    "builds": [

@@ -3,16 +3,21 @@
 components/device_detect.
 
     python tuya_flash.py out.bin '{Jsonver:1.1.8,module:CB2S,rl1_pin:8,...}' [--address 0x1EE000] [--schema]
+                         [--wifi plain|base64|none] [--baud-cfg 9600]
 
 The storage is built like the original firmware writes it, as bk7231tools
 reads it (analysis/kvstorage.py): a key block encrypted with the master key,
 data blocks encrypted with the key derived from it. Besides the device
 configuration ("user_param_key") it holds device info and WiFi settings with
 made-up secrets (SECRET_MARKER), which no output may ever show, and with
---schema the datapoint schema a paired device keeps. Needs pycryptodome.
+--schema the datapoint schema a paired device keeps. --wifi base64 stores the
+network like newer firmware (wfb64), none like a device that never got one;
+--baud-cfg the baud rate of a Tuya MCU like firmware with the pins built in.
+Needs pycryptodome.
 """
 
 import argparse
+import base64
 import struct
 
 from Crypto.Cipher import AES
@@ -73,6 +78,10 @@ def data_block(block_id, values):
 # Made-up secrets in the places the real ones sit. Readers must not show them.
 SECRET_MARKER = "SECRET-DO-NOT-SHOW"
 
+# The WiFi network of the image: what the universal firmware hands to ESPHome.
+WIFI_SSID = SECRET_MARKER + "-ssid"
+WIFI_PASSWORD = SECRET_MARKER + "-password"
+
 # A light schema like the one of a paired device (ids, types, ranges).
 SCHEMA = (
     '[{"mode":"rw","property":{"type":"bool"},"id":20,"type":"obj"},'
@@ -83,7 +92,16 @@ SCHEMA = (
 )
 
 
-def flash_image(user_param_key, address=0x1EE000, schema=False):
+def wifi_settings(encoding):
+    if encoding == "none":
+        return '{"nc_tp":0,"ssid":null,"passwd":null,"md":0,"wfb64":0}'
+    if encoding == "base64":
+        ssid, password = (base64.b64encode(text.encode()).decode() for text in (WIFI_SSID, WIFI_PASSWORD))
+        return f'{{"nc_tp":9,"ssid":"{ssid}","passwd":"{password}","md":3,"wfb64":1,"token":"{SECRET_MARKER}"}}'
+    return f'{{"ssid":"{WIFI_SSID}","passwd":"{WIFI_PASSWORD}"}}'
+
+
+def flash_image(user_param_key, address=0x1EE000, schema=False, wifi="plain", baud_cfg=None):
     values = {
         "gw_bi": f'{{"uuid":"{SECRET_MARKER}","psk_key":"{SECRET_MARKER}","auth_key":"{SECRET_MARKER}"}}'.encode(),
         "gw_di": (
@@ -91,10 +109,12 @@ def flash_image(user_param_key, address=0x1EE000, schema=False):
             + (',"s_id":"sch123"' if schema else "") + "}"
         ).encode(),
         "user_param_key": user_param_key.encode(),
-        "gw_wsm": f'{{"ssid":"{SECRET_MARKER}","passwd":"{SECRET_MARKER}"}}'.encode(),
+        "gw_wsm": wifi_settings(wifi).encode(),
     }
     if not user_param_key:
         del values["user_param_key"]
+    if baud_cfg:
+        values["baud_cfg"] = f'{{"baud":{baud_cfg}}}'.encode()
     blocks = [data_block(1, values)]
     if schema:
         blocks.append(data_block(2, {"sch123": SCHEMA.encode()}))
@@ -112,9 +132,11 @@ def main():
     parser.add_argument("user_param_key")
     parser.add_argument("--address", type=lambda text: int(text, 0), default=0x1EE000)
     parser.add_argument("--schema", action="store_true", help="add a datapoint schema, like a paired device")
+    parser.add_argument("--wifi", choices=["plain", "base64", "none"], default="plain")
+    parser.add_argument("--baud-cfg", type=int)
     args = parser.parse_args()
     with open(args.output, "wb") as handle:
-        handle.write(flash_image(args.user_param_key, args.address, args.schema))
+        handle.write(flash_image(args.user_param_key, args.address, args.schema, args.wifi, args.baud_cfg))
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 //
 //   ./match <candidates file> <step> [<step> ...]
 //
-// Candidates file: one device per line, build|kind|role:pin,pin;role:pin|datapoint,datapoint
+// Candidates file: one device per line, build|kind|role:pin,pin;role:pin|datapoint,datapoint[|leds]
 // Steps:
 //   tuya:key=value,key=value      the Tuya configuration
 //   mcu:yes:20,21,22 / mcu:no     a Tuya MCU answered with these datapoints, or not
@@ -64,6 +64,8 @@ int main(int argc, char **argv) {
     for (const auto &datapoint : split(fields[3], ','))
       if (!datapoint.empty())
         candidate.datapoints.push_back(std::atoi(datapoint.c_str()));
+    if (fields.size() > 4)
+      candidate.led_count = std::atoi(fields[4].c_str());
     candidates.add(candidate);
   }
 
@@ -76,7 +78,7 @@ int main(int argc, char **argv) {
       for (const auto &pair : split(step.substr(5), ','))
         if (pair.find('=') != std::string::npos)
           config[pair.substr(0, pair.find('='))] = pair.substr(pair.find('=') + 1);
-      certain = candidates.apply_tuya_config(config);
+      certain = candidates.apply_tuya_config(esphome::tuya_profile::parse_user_param_key(config));
     } else if (parts[0] == "mcu") {
       std::vector<uint8_t> datapoints;
       if (parts.size() > 2)

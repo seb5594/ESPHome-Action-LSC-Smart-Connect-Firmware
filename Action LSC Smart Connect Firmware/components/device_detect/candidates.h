@@ -36,13 +36,16 @@ struct Candidate {
   // Datapoints of its Tuya MCU, empty when it has none.
   std::vector<uint8_t> datapoints;
 
+  // LEDs of its addressable strip, 0 when it has none or nobody counted.
+  uint16_t led_count{0};
+
   bool alive{true};
 
   // The pin with this number, nullptr when the device doesn't use it.
   const Pin *pin(uint8_t number) const;
   bool has_tuya_mcu() const { return !this->datapoints.empty(); }
 
-  // Same pins, same roles, same datapoints: one firmware fits both.
+  // Same pins, same roles, same datapoints, same LEDs: one firmware fits both.
   bool same_hardware(const Candidate &other) const;
 };
 
@@ -75,9 +78,10 @@ class Candidates {
 
   // --- findings ----------------------------------------------------------------
 
-  // The pins of the Tuya configuration (user_param_key). True when exactly
-  // one firmware matches them completely: the device is certain.
-  bool apply_tuya_config(const std::map<std::string, std::string> &config);
+  // The pins of the Tuya configuration (user_param_key), its LEDs and its
+  // Tuya MCU. True when exactly one firmware matches them completely: the
+  // device is certain.
+  bool apply_tuya_config(const tuya_profile::TuyaConfig &config);
 
   // A Tuya MCU answered (or not), with the datapoints it reported. True when
   // the datapoints name exactly one device.
