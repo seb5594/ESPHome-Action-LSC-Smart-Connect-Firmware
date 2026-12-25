@@ -33,6 +33,7 @@ packages:
   device: !include ../../lib/device.yaml
   settings: !include ../../lib/light/pwm/settings.yaml
   base_outputs: !include ../../lib/light/pwm/outputs/cwww.yaml
+  sub_devices: !include ../../lib/features/sub_devices.yaml
 
   # The countdown of the original (datapoint 26) for each of the three lights; the projection has its own.
   head_timer: !include
@@ -82,9 +83,8 @@ substitutions:
   fade_all: ${lang_key_detect_answer_red} / ${lang_key_detect_answer_green} / ${lang_key_detect_answer_blue}
 
 # One sub-device per light in Home Assistant, each with its own timer. `relation: child` says they are parts of the
-# lamp; ESPHome asks for it since 2026.11.0 and does not know it before, so this lamp needs that release.
+# lamp (lib/features/sub_devices.yaml keeps it away from an ESPHome before 2026.11.0, which doesn't know it).
 esphome:
-  min_version: 2026.11.0
   devices:
     - id: projection_device
       name: ${lang_key_light_projection}

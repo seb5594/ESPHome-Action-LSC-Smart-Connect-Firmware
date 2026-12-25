@@ -305,8 +305,7 @@ Auf einem Streifen bekommt jede LED ihre Farbe, jede andere Lampe zeigt die erst
 
 ## Voraussetzungen
 
-- ESPHome **2026.8.0** oder neuer. Jede Änderung wird gegen diese und die neueste Version geprüft. Die Aurora Desk Lamp
-  (3225182) braucht 2026.11.0.
+- ESPHome **2026.8.0** oder neuer. Jede Änderung wird gegen diese und die neueste Version geprüft.
 - Home Assistant ist keine Pflicht.
 
 ## Hilfe gesucht

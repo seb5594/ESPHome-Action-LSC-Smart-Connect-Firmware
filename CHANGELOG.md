@@ -24,7 +24,6 @@ picture of the TV on the HDMI Sync Box, two new devices, and a firmware update t
 - **New: Aurora Desk Lamp (3225182).** Projection, head and base are three lights with an auto-off timer each, plus a
   switch for all of them. The Aurora effect and the colour fades of the original are there, both keys work (a touch is
   noticed within a second, the key chip looks once per second). No music mode, the lamp has no microphone we could find.
-  Needs ESPHome 2026.11.
 - **New: HDMI Sync Box, second generation (3225765).** Pins and drivers read from its original firmware. Not tried yet.
 - **Neon LED Strip (3200654.1)** is a regular device: colour zones through an SPI driver of its own (`ln882h_spi_led_strip`), the
   white channel through a LibreTiny fork with PWM for the LN882H. Not tried yet.
@@ -56,7 +55,7 @@ picture of the TV on the HDMI Sync Box, two new devices, and a firmware update t
 
 - **ESPHome 2026.11 and 2026.12.** The Neon LED Strip and the Aurora Desk Lamp were refused by ESPHome, both HDMI Sync
   Boxes, the strips with a driver of this project and everything with translated names did not compile any more. All
-  devices build with 2026.8.0 (the Aurora with 2026.11.0) up to 2026.12.2.
+  devices build with 2026.8.0 up to 2026.12.2, the Aurora with its sub-devices included.
 - **Light groups:** a lost packet left one lamp behind, and after a restart of device 1 the others could ignore it for a long
   time. Commands are sent twice now, and a restarted device is heard at once.
 - **Firmware update:** the list of all devices is read as a stream and can grow as it likes, 32 kB were the limit before. Servers

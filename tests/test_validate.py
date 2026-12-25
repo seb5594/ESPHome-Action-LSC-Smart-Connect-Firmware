@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
@@ -33,8 +34,8 @@ class MinVersionTest(unittest.TestCase):
         self.assertGreater(validate.version_tuple("2026.11.0"), validate.version_tuple("2026.8.0"))
 
     def test_a_device_that_needs_a_newer_esphome_is_skipped(self):
-        target = next(target for target in validate.targets() if "Aurora" in target)
-        self.assertEqual(validate.check(target, "2026.8.0")[0], "skipped")
+        with mock.patch.object(validate, "own_min_version", return_value="2026.11.0"):
+            self.assertEqual(validate.check("light/any.yaml", "2026.8.0"), ("skipped", "needs ESPHome 2026.11.0"))
 
     def test_most_devices_take_the_version_of_the_project(self):
         self.assertIsNone(validate.own_min_version("light/3207958 - Battletron Light Bar.yaml"))

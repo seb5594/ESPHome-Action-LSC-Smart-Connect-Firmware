@@ -41,7 +41,7 @@ COMPILE = (
     "light/3017060 - Eurodomest HDMI Sync Box.yaml",           # UART strip driver, TV backlight
     "light/3225765 - Eurodomest HDMI Sync Box (2nd generation).yaml",  # TV backlight behind a Tuya MCU
     "light/3007213.2 - Ceiling Light.yaml",                    # PWM RGBCCT
-    "light/3225182 - Aurora Desk Lamp.yaml",                   # PWM RGBW, needs a newer ESPHome
+    "light/3225182 - Aurora Desk Lamp.yaml",                   # PWM RGBW, sub-devices
     "light/2578539 - RGBCT Bulb.yaml",                         # BP5758D driver, BK7231T
     "light/3224757 - Ceiling Skyscape Light.yaml",             # Tuya MCU light, BK7238
     "heater/3207853 - Convector Heater 2000 W.yaml",           # Tuya MCU heater

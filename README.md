@@ -317,8 +317,7 @@ On a strip every LED gets its own colour, any other light shows the first one. "
 
 ## Requirements
 
-- ESPHome **2026.8.0** or newer. Every change is checked against that version and the newest one. The Aurora Desk Lamp
-  (3225182) needs 2026.11.0.
+- ESPHome **2026.8.0** or newer. Every change is checked against that version and the newest one.
 - Home Assistant is optional.
 
 ## Help wanted

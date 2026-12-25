@@ -65,6 +65,7 @@ Each one has a page next to its code.
 | [device_detect](../Action%20LSC%20Smart%20Connect%20Firmware/components/device_detect/device_detect.md) | Finds out which device the custom firmware runs on |
 | [tuya_profile](../Action%20LSC%20Smart%20Connect%20Firmware/components/tuya_profile/tuya_profile.md) | Reads the Tuya configuration, the universal firmware |
 | [release_update](../Action%20LSC%20Smart%20Connect%20Firmware/components/release_update/release_update.md) | Installs firmware from a release, on LibreTiny chips |
+| `sub_device_relation` | Lets an ESPHome before 2026.11.0 read device files with sub-devices |
 | [flash_dump](../Action%20LSC%20Smart%20Connect%20Firmware/components/flash_dump/flash_dump.md) | Serves the flash over the web page (dump firmware) |
 
 ## Conventions

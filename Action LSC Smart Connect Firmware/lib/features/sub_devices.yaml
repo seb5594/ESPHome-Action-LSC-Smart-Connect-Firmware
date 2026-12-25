@@ -1,0 +1,8 @@
+# For a device file with sub-devices (`esphome: devices:`): include this and give every one of them a `relation`, as
+# ESPHome asks since 2026.11.0. Older releases don't know the word, components/sub_device_relation hides it from them.
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [sub_device_relation]
+
+sub_device_relation:
