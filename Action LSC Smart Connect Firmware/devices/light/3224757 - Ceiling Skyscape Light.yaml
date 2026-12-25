@@ -8,7 +8,10 @@
 # 3.000 K - 6.500 K
 # max 20w
 
-# dumped informations
+# dumped informations (device info of the original firmware, gw_di; the keys, IDs and the
+# pairing PIN of the same storage are not kept here, they belong to one device)
+# "pk": "0wafbgj0knrntpim",       product key
+# "s_id": "e1ne00ho",             schema id
 # "swv": "3.0.83",
 # "bv": "40.00",
 # "pv": "2.3",
@@ -16,29 +19,52 @@
 # "cadv": "1.0.5",
 # "cdv": "1.0.0",
 # "dev_swv": "1.0.0",
+# "dtp": 9, "mst_tp_0": 9, "mst_ver_0": "1.0.0"     the MCU: module type 9, firmware 1.0.0
 #
 # The Tuya storage (at 0x1F5000) holds no user_param_key, the pins are built
-# into the original firmware; baud_cfg says 9600 baud for the MCU. The light
-# never met the Tuya cloud: no datapoint schema, no WiFi network. The
-# datapoints below are measured, nothing of Tuya confirms or names them.
-
-## Datapoints, measured on the device:
+# into the original firmware; baud_cfg says 9600 baud for the MCU. The light is
+# not set up for a WiFi network (gw_wsm is empty).
 #
-#   20  power                     bool
-#   21  work mode                 enum: 0 = scenes, 2 = white, 3 = colour (not the usual Tuya order)
-#   22  brightness                10..1000
-#   23  white tone                0 = warm .. 1000 = cold
-#   24  colour                    HSV, 12 lower case hex digits hhhhssssvvvv
-#   26  countdown                 seconds, the app offers up to 4 h (not used, the
-#                                 auto-off timer does the same, see
-#                                 lib/light/tuya_mcu/light.yaml)
-#   54  colour LEDs on/off        bool
-#   63  white LEDs on/off         bool
-#   64  scene                     raw, 2 bytes (values below)
+# The datapoint schema of the original firmware (schema id e1ne00ho, read from
+# the flash of the device). It replaces what was only measured before:
 #
-# DP25 of the general Tuya table (scene data) is only a candidate here, seen in
-# the log but not used. A music mode and the standard work mode numbers do not
-# exist on this light.
+#   20  bool                 rw   power
+#   21  enum                 rw   work mode: sky 0, music 1, white 2, colour 3, scene 4, diy 5
+#   22  value 10..1000       rw   brightness
+#   23  value 0..1000        rw   white tone (0 = warm .. 1000 = cold)
+#   24  string, 255          rw   colour, HSV, 12 lower case hex digits hhhhssssvvvv
+#   26  value 0..86400       rw   countdown in seconds, so up to 24 h (not used, the
+#                                 auto-off timer does the same, see lib/light/tuya_mcu/light.yaml)
+#   28  string, 255          wr   write only, not named (in the Tuya standard 28 is "control_data",
+#                                 real-time control)
+#   34  bool                 rw   not named
+#   54  bool                 rw   colour LEDs on/off
+#   63  bool                 rw   white LEDs on/off
+#   64  raw, 2 bytes         rw   scene, see below
+#   65  bool                 rw   not named
+#
+# What the schema changes in this file:
+#   - The work mode has six values, not three. 0 is "sky", not "scene": the measured 0, 2 and 3 are
+#     sky, white and colour. "scene" is 4. There are also "music" (1) and "diy" (5), but no datapoint
+#     for music or DIY data (the Tuya standard 27 and 25 are missing), what they show is not known.
+#   - The old text said that a music mode does not exist, and 0 was called "scene". The MCU may report
+#     any of the six (the "Mode" key of the remote steps through them), all six are known to the select
+#     now, so a report of 1, 4 or 5 is no longer an unknown value.
+#   - The scenes: the app of the light has a "Sky" tab (the four Skyscape modes of the box, they are
+#     what mode "sky" is for) and a tab with the colour scenes. The sky scenes are sent in "sky" (0), the
+#     colour scenes (rainbow, party, colour fade) in "scene" (4), each in its own mode now. Before, all of
+#     them went out in mode 0. The colour scenes in "scene" is the reading of the schema, not yet seen on
+#     the device: if a colour scene does not play, `device_tuya_colour_scene_mode: ${lang_key_tuya_mode_sky}`
+#     in your device file sends them the old way. The explorer (`device_tuya_scene_explorer: true`) has a
+#     "Scene Test Mode" to try any value in any mode and tell which mode takes which value.
+#   - A scene picked on the lamp (the "Mode" key of the remote) is taken over as the effect of the
+#     light in "sky" and in "scene", the two modes that hold a scene value (device_tuya_scene_modes).
+#   - "Music" and "DIY" are effects at the end of the list, they only hand the lamp over to that mode.
+#     What the lamp shows there is not known.
+#   - The datapoints 34 and 65 (bool) are not named by the schema. They are switches under "Diagnostic",
+#     switched off by default, to find out what they do. The device detection still asks for the
+#     datapoints that were measured (20..24, 54, 63, 64): 28 is write only, the MCU does not report it,
+#     and 26, 34 and 65 have not been seen in a report yet.
 #
 # Colour and white tone follow Home Assistant: picking a colour switches the
 # light to its colour LEDs, picking a white tone to the white LEDs, a scene to
@@ -56,72 +82,91 @@
 #                     0x0004  golden sun over the sea            (app: Orange Glow)
 #                     0x0005  orange sunset                      (app: Sunset)
 #                     0x0001  pink and purple dusk               (app: Blue & Orange)
-#   0x0011..0x0015  colour scenes: rainbow, two party scenes, colour fade
+#   0x0011..0x0015  colour scenes: rainbow (0x11), party (0x12), colour fade (0x15). A second party scene (0x14)
+#                   exists, it is not offered.
 # Each group has a gap (0x0002, 0x0013) and may go on after its last known
 # value. These values are offered as "Scene 0x.. (untested)" after the known
 # scenes; `device_tuya_scene_explorer: true` in your device file adds a number
 # to try any value. Found one? Tell us what it looks like.
 
 packages:
-  board: !include ../../lib/boards/bk7238.yaml
-  light: !include ../../lib/light/tuya_mcu/light.yaml
-
-  # The scenes of the LSC app, raw values of DP64 (from the app, sent unchanged).
-  scene_rainbow: !include
-    file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_scene_rainbow}", scene_value: 0x0011 }
-  scene_party_1: !include
-    file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_scene_party_1}", scene_value: 0x0012 }
-  scene_party_2: !include
-    file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_scene_party_2}", scene_value: 0x0014 }
-  scene_color_fade: !include
-    file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_scene_color_fade}", scene_value: 0x0015 }
+  device: !include ../../lib/device.yaml
 
   # The 4 Skyscape modes, in the order of the box: from day to dusk.
   sky_blue_clouds: !include
     file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_blue_clouds}", scene_value: 0x0003 }
+    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_blue_clouds}", scene_value: 0x0003, scene_mode: "${device_tuya_sky_scene_mode}" }
   sky_golden_sun: !include
     file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_golden_sun}", scene_value: 0x0004 }
+    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_golden_sun}", scene_value: 0x0004, scene_mode: "${device_tuya_sky_scene_mode}" }
   sky_sunset: !include
     file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_sunset}", scene_value: 0x0005 }
+    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_sunset}", scene_value: 0x0005, scene_mode: "${device_tuya_sky_scene_mode}" }
   sky_dusk: !include
     file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_dusk}", scene_value: 0x0001 }
+    vars: { scene_name: "${lang_key_skyscape}: ${lang_key_sky_dusk}", scene_value: 0x0001, scene_mode: "${device_tuya_sky_scene_mode}" }
+
+  # The scenes of the LSC app, raw values of DP64 (from the app, sent unchanged).
+  scene_rainbow: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene_rainbow}", scene_value: 0x0011, scene_mode: "${device_tuya_colour_scene_mode}" }
+  scene_party: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene_party}", scene_value: 0x0012, scene_mode: "${device_tuya_colour_scene_mode}" }
+  scene_color_fade: !include
+    file: ../../lib/light/tuya_mcu/effects/scene.yaml
+    vars: { scene_name: "${lang_key_scene_color_fade}", scene_value: 0x0015, scene_mode: "${device_tuya_colour_scene_mode}" }
+
+  # The colour cycles of the other LSC lights, ESPHome steps through the colours itself
+  # (lib/light/tuya_mcu/effects/colour_cycles.yaml).
+  effects_colour_cycles: !include ../../lib/light/tuya_mcu/effects/colour_cycles.yaml
 
   # Guessed, between and right after the known values (see above). They stay
-  # behind the known scenes, the light remembers its effect by position.
+  # behind the known scenes, the light remembers its effect by position. Untested
+  # means: only there with `device_tuya_scene_explorer: true`, as the scene explorer.
   scene_guess_02: !include
-    file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_scene} 0x02 (${lang_key_untested})", scene_value: 0x0002 }
+    file: ${ '../../lib/light/tuya_mcu/effects/scene.yaml' if (device_tuya_scene_explorer | string | lower) in ['true', '1', 'yes', 'on'] else '../../lib/features/none.yaml' }
+    vars: { scene_name: "${lang_key_scene} 0x02 (${lang_key_untested})", scene_value: 0x0002, scene_mode: "${device_tuya_sky_scene_mode}" }
   scene_guess_06: !include
-    file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_scene} 0x06 (${lang_key_untested})", scene_value: 0x0006 }
+    file: ${ '../../lib/light/tuya_mcu/effects/scene.yaml' if (device_tuya_scene_explorer | string | lower) in ['true', '1', 'yes', 'on'] else '../../lib/features/none.yaml' }
+    vars: { scene_name: "${lang_key_scene} 0x06 (${lang_key_untested})", scene_value: 0x0006, scene_mode: "${device_tuya_sky_scene_mode}" }
   scene_guess_10: !include
-    file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_scene} 0x10 (${lang_key_untested})", scene_value: 0x0010 }
+    file: ${ '../../lib/light/tuya_mcu/effects/scene.yaml' if (device_tuya_scene_explorer | string | lower) in ['true', '1', 'yes', 'on'] else '../../lib/features/none.yaml' }
+    vars: { scene_name: "${lang_key_scene} 0x10 (${lang_key_untested})", scene_value: 0x0010, scene_mode: "${device_tuya_colour_scene_mode}" }
   scene_guess_13: !include
-    file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_scene} 0x13 (${lang_key_untested})", scene_value: 0x0013 }
+    file: ${ '../../lib/light/tuya_mcu/effects/scene.yaml' if (device_tuya_scene_explorer | string | lower) in ['true', '1', 'yes', 'on'] else '../../lib/features/none.yaml' }
+    vars: { scene_name: "${lang_key_scene} 0x13 (${lang_key_untested})", scene_value: 0x0013, scene_mode: "${device_tuya_colour_scene_mode}" }
   scene_guess_16: !include
-    file: ../../lib/light/tuya_mcu/effects/scene.yaml
-    vars: { scene_name: "${lang_key_scene} 0x16 (${lang_key_untested})", scene_value: 0x0016 }
+    file: ${ '../../lib/light/tuya_mcu/effects/scene.yaml' if (device_tuya_scene_explorer | string | lower) in ['true', '1', 'yes', 'on'] else '../../lib/features/none.yaml' }
+    vars: { scene_name: "${lang_key_scene} 0x16 (${lang_key_untested})", scene_value: 0x0016, scene_mode: "${device_tuya_colour_scene_mode}" }
+
+  # The other two modes of the MCU as effects: the light hands over to them, what they show is not known.
+  effect_music: !include
+    file: ${ '../../lib/light/tuya_mcu/effects/mode.yaml' if (device_tuya_scene_explorer | string | lower) in ['true', '1', 'yes', 'on'] else '../../lib/features/none.yaml' }
+    vars: { effect_name: "${lang_key_tuya_mode_music} (${lang_key_untested})", mode: "${lang_key_tuya_mode_music}" }
+  effect_diy: !include
+    file: ${ '../../lib/light/tuya_mcu/effects/mode.yaml' if (device_tuya_scene_explorer | string | lower) in ['true', '1', 'yes', 'on'] else '../../lib/features/none.yaml' }
+    vars: { effect_name: "${lang_key_tuya_mode_diy} (${lang_key_untested})", mode: "${lang_key_tuya_mode_diy}" }
 
   # "Scene Test Value" + effect "Scene Test", see the notes above.
   scene_explorer: !include >-
     ${ '../../lib/light/tuya_mcu/effects/scene_explorer.yaml' if (device_tuya_scene_explorer | string | lower) in ['true', '1', 'yes', 'on'] else '../../lib/features/none.yaml' }
 
 substitutions:
+  device_chip: bk7238
+  device_type: light/tuya_mcu/light
+
   device_product_name:    Ceiling Skyscape Light
   device_product_names:   { de: Deckenleuchte Skyscape }
   device_product_id:      3224757
-  device_firmware_build:  3
+  device_firmware_build:  10
   device_researched_by:   seb5594
+
+  # The plain SDK layout, not the one of the Tuya firmware (lib/boards/bk7238.yaml): a firmware built for
+  # generic-bk7238-tuya is not taken by the update of a Skyscape light that runs one built for this one. The
+  # bootloader on such a light came with the first full UF2 and looks for an update at the SDK address, an OTA
+  # update does not change that. It is the bootloader, not the Tuya MCU.
+  board_bk7238_board: generic-bk7238
 
   # Switch 20, brightness 22, white tone 23 and colour 24 are the defaults.
   device_tuya_dp_work_mode: 21
@@ -132,10 +177,20 @@ substitutions:
   # true: a number and an effect to try any scene value (scene_explorer.yaml).
   device_tuya_scene_explorer: false
 
+  # The six values of DP21, in the order of the schema (sky, music, white, colour, scene, diy).
   device_tuya_work_modes:
-    0: ${lang_key_tuya_mode_scene}
+    0: ${lang_key_tuya_mode_sky}
+    1: ${lang_key_tuya_mode_music}
     2: ${lang_key_tuya_mode_white}
     3: ${lang_key_tuya_mode_colour}
+    4: ${lang_key_tuya_mode_scene}
+    5: ${lang_key_tuya_mode_diy}
+
+  # The mode the scenes are sent in: the four Skyscape scenes in "Sky" (0), the colour scenes in "Scene" (4).
+  # A scene picked on the lamp is taken over in the modes of device_tuya_scene_modes (separated by |).
+  device_tuya_sky_scene_mode: ${lang_key_tuya_mode_sky}
+  device_tuya_colour_scene_mode: ${lang_key_tuya_mode_scene}
+  device_tuya_scene_modes: ${lang_key_tuya_mode_sky}|${lang_key_tuya_mode_scene}
 
   # Brightness 10..1000 and colour in lower case are the defaults already.
   # The white tone range is nominal, the real Kelvin values were not measured.
@@ -144,6 +199,21 @@ substitutions:
 
   # The very first time the light is switched on it shows the rainbow.
   light_default_effect: ${lang_key_scene_rainbow}
+
+# Datapoints the schema has but does not name: to try, not used by the light.
+switch:
+  - platform: tuya
+    id: tuya_dp_34
+    name: ${lang_key_datapoint} 34 (${lang_key_untested})
+    switch_datapoint: 34
+    entity_category: diagnostic
+    disabled_by_default: true
+  - platform: tuya
+    id: tuya_dp_65
+    name: ${lang_key_datapoint} 65 (${lang_key_untested})
+    switch_datapoint: 65
+    entity_category: diagnostic
+    disabled_by_default: true
 
 light:
   - id: !extend main_light

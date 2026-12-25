@@ -1,0 +1,57 @@
+# LSC Smart Connect LED Light Strip (Action 3008407)
+# addressable RGB LEDs and cold and warm white LEDs on PWM pins, CBU module (BK7231N).
+#
+# EXPERIMENTAL, not tested with this project yet: made by tools/cloudcutter_profile.py from the pins of
+# the original firmware in the Tuya Cloudcutter database (lsc-3008407-led-light-strip-v1.0.14.json, lsc-3008407-led-light-strip-v1.0.18.json),
+# nobody has run this firmware on the device. Check every pin before it goes anywhere near a device.
+# Research: the tuya-cloudcutter project and the people who add devices to its database, https://tuya-cloudcutter.github.io/
+#
+# Database entry
+#   firmware profile: oem-bk7231n-slide-strip-ty-1.0.14-sdk-2.3.1-40.00
+#   firmware profile: oem-bk7231n-slide-strip-ty-1.0.18-sdk-2.3.1-40.00
+#   category: 0505
+#   cmod: rgbcw
+#   module: CBU
+#   pwmhz: 1000
+#   LedNum: 20
+#
+# The datapoint schema of the original firmware (schema id 000004b4sr):
+#
+#    20  bool    rw
+#    21  enum    rw  0 white, 1 colour, 2 scene, 3 music
+#    22  value   rw  10..1000 step 1 scale 0
+#    23  value   rw  0..1000 step 1 scale 0
+#    24  string  rw  max 255
+#    26  value   rw  0..86400 step 1 scale 0
+#    27  string  wr  max 255
+#    46  value   ro  1..10000 step 1 scale 0
+#    47  value   ro  1..1024 step 1 scale 0
+#    51  raw     rw
+#    52  raw     rw
+#    53  value   rw  1..1000 step 1 scale 0
+#    61  raw     rw
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
+  device_product_name: LED Light Strip
+  device_product_names: { de: LED-Lichtstreifen }
+  device_product_id: 3008407
+  device_firmware_build:  2
+  device_researched_by: Tuya Cloudcutter
+  device_reference:     https://tuya-cloudcutter.github.io/
+
+  device_led_count: 20  # LedNum of the original, count the LEDs of your strip
+  device_led_driver: rgb_cct  # one light with a colour mode and a white mode
+  device_pin_cold_white: P24
+  device_pin_warm_white: P9
+  # Not in the database: chipset (device_led_chipset, WS2812 by default) and the order of the colours
+  # (device_led_channel_colors, GRB by default).
+  device_pin_power_button: P7
+  device_pin_ir_receiver: P26
+  device_pin_power_supply: P6  # switches the supply of the LEDs
+  device_pin_microphone: P23

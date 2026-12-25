@@ -11,10 +11,11 @@ white tone 23, colour 24), `NONE` leaves one out:
 
 ```yaml
 packages:
-  board: !include ../../lib/boards/bk7238.yaml
-  light: !include ../../lib/light/tuya_mcu/light.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7238
+  device_type: light/tuya_mcu/light
   device_tuya_dp_color: NONE         # white light only
   device_cold_white_temperature: 6500K
   device_warm_white_temperature: 3000K

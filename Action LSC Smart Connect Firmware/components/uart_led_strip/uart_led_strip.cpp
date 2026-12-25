@@ -44,6 +44,11 @@ void UARTLEDStripLightOutput::setup() {
   }
   memset(this->pixels_, 0, this->buffer_size_());
   memset(this->effect_data_, 0, this->num_leds_);
+
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  this->pixel_accessor_ = {this->pixels_, this->effect_data_, this->channel_colors_, &this->correction_};
+  this->accessor_ = &this->pixel_accessor_;
+#endif
 }
 
 light::LightTraits UARTLEDStripLightOutput::get_traits() {
@@ -93,6 +98,7 @@ void UARTLEDStripLightOutput::set_inhibited_(bool inhibited) {
   this->inhibited_ = inhibited;
 }
 
+#if ESPHOME_VERSION_CODE < VERSION_CODE(2026, 11, 0)
 light::ESPColorView UARTLEDStripLightOutput::get_view_internal(int32_t index) const {
   const light::ChannelColors &colors = this->channel_colors_;
   uint8_t *led = this->pixels_ + (index * colors.bytes_per_led());
@@ -103,6 +109,7 @@ light::ESPColorView UARTLEDStripLightOutput::get_view_internal(int32_t index) co
           &this->effect_data_[index],
           &this->correction_};
 }
+#endif
 
 void UARTLEDStripLightOutput::dump_config() {
   char channel_colors[5];

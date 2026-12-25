@@ -1,0 +1,197 @@
+name: Release
+
+# The binaries of a version, built by the Gitea runner and attached to a Gitea release.
+#
+# A version tag (v2.0.0, ...) publishes a release with
+#   - Action-LSC-Smart-Connect-Firmware.zip: the firmware folder and the
+#     example device files, ready to unpack into the ESPHome folder (install.sh
+#     downloads exactly this file), builds without GitHub or Gitea,
+#   - the dump firmware of every chip, tuya-dump-firmware-<chip> (lib/dump/dump.yaml): reads the Tuya
+#     configuration (pins, datapoints) out of the flash and logs it, installs nothing, has OTA and the web page,
+#   - the Action Smart-Home Custom Firmware of every chip, action-lsc-smart-custom-firmware-<chip>,
+#     which recognises the device and installs its firmware
+#     (lib/custom_firmware/custom_firmware.yaml), in the formats of scripts/collect_firmware.py:
+#       .esphome-ota.uf2             UART flashing (ltchiptool) and updates over WiFi
+#       .app-partition-0x11000.bin      Beken: write to flash at 0x11000
+#       .openbeken-ota.rbl              Beken: OTA from OpenBeken
+#       .tuya-cloudcutter-ota.ug.bin    Beken: tuya-cloudcutter
+#       .app-partition-0xb000.bin       Realtek AmebaZ: write to flash at 0xB000
+#
+# The update manifests (.json) are not part of the release: they go to the
+# release "manifests", which keeps the latest of each (the firmware reads them
+# there). Only the builds of the custom firmware are built here. The firmware of the devices is
+# built when the device file changes, or by hand, by devices.yml. All
+# languages are in every binary, the language is chosen on the device.
+
+on:
+  push:
+    tags: ["v*"]
+
+  # Started by hand: builds everything; with a tag it also creates that tag on
+  # the commit it ran on and publishes the release.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to create and publish, e.g. v2.0.0 (empty: only build)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  FIRMWARE: Action LSC Smart Connect Firmware
+
+  # The release tag: the pushed one, or the one given when started by hand.
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  archive:
+    name: firmware folder and examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+
+      - name: Pack the archive
+        run: |
+          mkdir -p out/package
+          cp -r "$FIRMWARE" out/package/
+          cp -r examples/* README.md LICENSE out/package/
+          (cd out/package && zip -qr ../Action-LSC-Smart-Connect-Firmware.zip .)
+          unzip -l out/Action-LSC-Smart-Connect-Firmware.zip | tail -n 1
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: archive
+          path: out/Action-LSC-Smart-Connect-Firmware.zip
+
+  builds:
+    name: list the builds
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: scripts
+          pip: pyyaml
+
+      - id: list
+        run: |
+          echo "matrix=$(python scripts/devices.py matrix --dumps --starters)" >> "$GITHUB_OUTPUT"
+
+  firmware:
+    name: ${{ matrix.build.file }}
+    needs: builds
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        build: ${{ fromJSON(needs.builds.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: esphome
+          pip: esphome
+
+      - name: Write the build file
+        env:
+          CHIP: ${{ matrix.build.starter }}
+          DUMP: ${{ matrix.build.dump }}
+          NAME: ${{ matrix.build.name }}
+        run: |
+          if [ -n "$DUMP" ]; then
+            # The dump firmware: the board file in lib/boards instead of a chip of the Action Smart-Home Custom Firmware.
+            {
+              echo "packages:"
+              echo "  dump: !include $FIRMWARE/lib/dump/dump.yaml"
+              echo "substitutions:"
+              echo "  device_hostname: lsc-$NAME"
+              echo "  firmware_components_source: $FIRMWARE/components"
+              echo "  dump_board: $DUMP"
+            } > release.yaml
+          else
+            {
+              echo "packages:"
+              echo "  starter: !include $FIRMWARE/lib/custom_firmware/custom_firmware.yaml"
+              echo "substitutions:"
+              echo "  device_hostname: lsc-$NAME"
+              echo "  prebuilt_build: \"$NAME\""
+              echo "  firmware_components_source: $FIRMWARE/components"
+              echo "  starter_chip: $CHIP"
+            } > release.yaml
+          fi
+          cat release.yaml
+
+      - name: Compile
+        run: bash .gitea/actions/setup/compile.sh release.yaml
+
+      - name: Collect the firmware
+        env:
+          NAME: ${{ matrix.build.name }}
+          DUMP: ${{ matrix.build.dump }}
+          FILE: ${{ matrix.build.file }}
+          MANIFEST: ${{ matrix.build.manifest }}
+          VERSION: ${{ matrix.build.version }}
+          CHIP: ${{ matrix.build.chip }}
+          TITLE: ${{ matrix.build.title }}
+          # The address the devices use, not the one inside the runner (github.server_url).
+          SERVER: https://gitea.seb5594.xyz/${{ github.repository }}
+        run: |
+          python3 scripts/collect_firmware.py --build-dir ".esphome/build/lsc-$NAME" --out out \
+            --file "$FILE" --manifest "$MANIFEST" --chip "$CHIP" --version "$VERSION" --title "$TITLE" \
+            --download-url "$SERVER/releases/download/$TAG" --release-url "$SERVER/releases/tag/$TAG"
+          # Nothing updates the dump firmware by itself: no manifest for it.
+          if [ -n "$DUMP" ]; then rm -rf out/manifests; mkdir -p out/manifests; fi
+          ls -l out/files out/manifests
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: files-${{ matrix.build.file }}
+          path: out/files/*
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: manifests-${{ matrix.build.file }}
+          path: out/manifests/*
+          if-no-files-found: ignore
+
+  release:
+    name: attach to the release
+    needs: [archive, firmware]
+    if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+
+      - uses: actions/download-artifact@v3
+        with:
+          path: artifacts
+
+      - name: Publish
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          mkdir -p files manifests
+          cp artifacts/archive/* files/
+          cp artifacts/files-*/* files/
+          cp artifacts/manifests-*/* manifests/
+          # Devices with an older Action Smart-Home Custom Firmware (formerly Dynamic) look for the manifest under its old name
+          # (lsc-smart-custom-firmware-<chip>.json): the same file under both names.
+          for f in manifests/action-lsc-smart-custom-firmware-*.json; do cp "$f" "manifests/${f##*/action-}"; done
+          # The files to flash: this version.
+          bash scripts/publish_release.sh "$TAG" files false "$TAG"
+          # The manifests the firmware reads: one release that keeps the latest of each.
+          bash scripts/publish_release.sh manifests manifests true "Update manifests" \
+            "What the Firmware update entity of the devices reads. Nothing to flash here."

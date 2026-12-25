@@ -1,0 +1,148 @@
+name: Dump firmware
+
+# The dump firmware (lib/dump/dump.yaml) for the general diagnosis of a device: no
+# device detection, no automatic installation, no WiFi takeover, no pin touched. It
+# reads the Tuya configuration out of the flash and shows it on its web page and in
+# the log, and has OTA. One build per chip family.
+#
+# Built on its own, apart from the releases: whenever a file it is made of changes
+# on main, and by hand. The files go into the release "dump-firmware" (tag
+# dump-firmware), which always holds the newest ones, a file of the same name is
+# replaced. Every version release (release.yml) carries them as well.
+#
+#   tuya-dump-firmware-<chip>      <chip>: bk7231n, bk7231t, bk7238, rtl8710bn, ln882h
+#     .esphome-ota.uf2                  UART flashing (ltchiptool) and OTA over the web page
+#     .tuya-cloudcutter-ota.ug.bin      tuya-cloudcutter (Beken)
+#     .openbeken-ota.rbl                OTA from OpenBeken (Beken)
+#     .app-partition-0x11000.bin        Beken: written to flash at 0x11000
+#     .app-partition-0xb000.bin         Realtek AmebaZ: written to flash at 0xB000
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".gitea/workflows/dump.yml"
+      - "Action LSC Smart Connect Firmware/lib/dump/dump.yaml"
+      - "Action LSC Smart Connect Firmware/components/tuya_profile/**"
+      - "Action LSC Smart Connect Firmware/components/flash_dump/**"
+      - "Action LSC Smart Connect Firmware/lib/boards/**"
+      - "Action LSC Smart Connect Firmware/lib/core/**"
+      - "Action LSC Smart Connect Firmware/lib/translations/**"
+      - "Action LSC Smart Connect Firmware/components/localization/**"
+
+  workflow_dispatch:
+    inputs:
+      chip:
+        description: "all (default), bk7238, bk7231n, bk7231t, rtl8710bn or ln882h"
+        required: false
+        default: "all"
+
+permissions:
+  contents: write
+
+env:
+  FIRMWARE: Action LSC Smart Connect Firmware
+
+jobs:
+  builds:
+    name: list the builds
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+
+      - id: list
+        env:
+          CHIP: ${{ inputs.chip }}
+        run: |
+          # chip = the name of the files, board = the board file in lib/boards
+          chips='[{"chip":"bk7238","board":"bk7238"},{"chip":"bk7231n","board":"bk7231n"},{"chip":"bk7231t","board":"bk7231t"},{"chip":"rtl8710bn","board":"rtl8710bn"},{"chip":"ln882h","board":"ln882hki"}]'
+          if [ -n "$CHIP" ] && [ "$CHIP" != all ]; then
+            chips="$(printf '%s' "$chips" | jq -c --arg chip "$CHIP" '[.[] | select(.chip == $chip)]')"
+          fi
+          [ "$chips" != "[]" ] || { echo "unknown chip: $CHIP"; exit 1; }
+          echo "matrix=$chips" >> "$GITHUB_OUTPUT"
+          echo "$chips"
+
+  dump:
+    name: dump firmware ${{ matrix.build.chip }}
+    needs: builds
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        build: ${{ fromJSON(needs.builds.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: esphome
+          pip: esphome
+
+      - name: Write the build file
+        env:
+          BOARD: ${{ matrix.build.board }}
+        run: |
+          {
+            echo "packages:"
+            echo "  dump: !include $FIRMWARE/lib/dump/dump.yaml"
+            echo "substitutions:"
+            echo "  firmware_components_source: $FIRMWARE/components"
+            echo "  dump_board: $BOARD"
+          } > dump.yaml
+          cat dump.yaml
+
+      - name: Compile
+        run: bash .gitea/actions/setup/compile.sh dump.yaml
+
+      - name: Collect the firmware
+        env:
+          CHIP: ${{ matrix.build.chip }}
+        run: |
+          python3 scripts/collect_firmware.py --build-dir ".esphome/build/tuya-dump" --out out \
+            --file "tuya-dump-firmware-$CHIP" --chip "$CHIP" --version dump \
+            --title "Dump $CHIP" --download-url "https://invalid.example" --release-url "https://invalid.example"
+          rm -rf out/manifests
+          ls -l out/files
+          (cd out/files && md5sum * > "md5sums-$CHIP.txt" && cat "md5sums-$CHIP.txt")
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: dump-${{ matrix.build.chip }}
+          path: out/files/*
+
+  publish:
+    name: publish in the release dump-firmware
+    needs: dump
+    # Also when one chip failed: what was built is published, the others stay as they were.
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+
+      - uses: actions/download-artifact@v3
+        with:
+          path: artifacts
+
+      - name: Publish
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+          SHA: ${{ github.sha }}
+          # The files were called lsc-smart-dump-firmware-<chip> until 2.0.2: they go, their download counts are saved.
+          REPLACE_PREFIX: lsc-smart-dump-firmware-
+        run: |
+          mkdir -p files
+          cp artifacts/dump-*/* files/ 2> /dev/null || true
+          ls files | grep -q . || { echo "nothing was built"; exit 1; }
+          ls -l files
+          # One rolling release, tag dump-firmware, a pre-release so the version releases stay the latest.
+          bash scripts/publish_release.sh dump-firmware files true "Dump firmware (latest)" \
+            "The newest dump firmware of every chip, replaced by every build. Flash the file of your chip (tuya-dump-firmware-<chip>) onto a device to read the Tuya configuration the original firmware left in the flash: pins, product key, datapoints. It reads only, installs nothing and drives no pin. Read the whole flash out first: on a Tuya T1 the protected factory storage lies where LibreTiny keeps its own."

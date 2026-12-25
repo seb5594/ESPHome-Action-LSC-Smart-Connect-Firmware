@@ -7,7 +7,7 @@
 #   protocols/wled.yaml            WLED realtime, UDP port 21324: Hyperion,
 #                                  LedFx, Prismatik, another WLED
 #   protocols/hdmi_sync_box.yaml   colour zones of an HDMI Sync Box, only on
-#                                  lights with `hdmi_sync_box` set
+#                                  lights with `hdmi_sync_box` AUTO or a name
 #
 # While a source is picked the light is on and shows the stream and nothing
 # else, "None" ends it and switches the light off again. The protocols only
@@ -29,8 +29,10 @@
 substitutions:
   light_sync_outputs: strip
 
-  # NONE, or the device_hostname of an HDMI Sync Box whose colour zones this
-  # light shows, e.g. a wall washer next to the TV.
+  # NONE, AUTO or the device_hostname of an HDMI Sync Box whose colour zones this
+  # light shows, e.g. a wall washer next to the TV. AUTO finds the box by itself,
+  # whatever it is called; a name is the box to follow from the start (it can be
+  # changed in Home Assistant, "HDMI Sync Box Name").
   hdmi_sync_box: NONE
 
 packages:

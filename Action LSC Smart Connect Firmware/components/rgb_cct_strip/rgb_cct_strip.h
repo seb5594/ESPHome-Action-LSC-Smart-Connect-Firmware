@@ -5,6 +5,7 @@
 #include "esphome/components/light/addressable_light.h"
 #include "esphome/components/light/transformers.h"
 #include "esphome/components/output/float_output.h"
+#include "esphome/core/version.h"
 
 namespace esphome::rgb_cct_strip {
 
@@ -15,6 +16,10 @@ enum class Channel : uint8_t { RED, GREEN, BLUE };
 // Its pixels are the RGB ICs, the white LEDs follow the white tone.
 class RgbCctStripLightOutput final : public light::AddressableLight {
  public:
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  RgbCctStripLightOutput() { this->accessor_ = &this->pixel_accessor_; }
+#endif
+
   void set_strip(light::LightState *strip) { this->strip_ = static_cast<light::AddressableLight *>(strip->get_output()); }
   void set_white_ics(bool white_first) {
     this->white_ics_ = true;
@@ -45,7 +50,54 @@ class RgbCctStripLightOutput final : public light::AddressableLight {
   }
 
  protected:
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  // Hands ESPHome the RGB ICs as pixels: stored in the strip, corrected by this light and not by the strip.
+  class RgbIcAccessor final : public light::ESPColorAccessor {
+   public:
+    explicit RgbIcAccessor(const RgbCctStripLightOutput *parent) : parent_(parent) {}
+
+    Color get(int32_t index) const override { return this->own_correction_().color_uncorrect(this->get_raw(index)); }
+    Color get_raw(int32_t index) const override { return this->parent_->rgb_ic_(index).get_raw(); }
+    uint8_t get_channel(int32_t index, uint8_t channel) const override {
+      return this->own_correction_().color_uncorrect_channel(channel, this->get_channel_raw(index, channel));
+    }
+    uint8_t get_channel_raw(int32_t index, uint8_t channel) const override {
+      return this->parent_->rgb_ic_(index).get_channel_raw(channel);
+    }
+    uint8_t get_effect_data(int32_t index) const override { return this->parent_->rgb_ic_(index).get_effect_data(); }
+
+    void set(int32_t index, Color color) override {
+      color.white = 0;  // the ICs have none, it must not count as the strongest channel
+      this->set_raw(index, this->own_correction_().color_correct(color));
+    }
+    void set_raw(int32_t index, Color raw_color) override { this->parent_->rgb_ic_(index).set_raw(raw_color); }
+    void set_channel(int32_t index, uint8_t channel, uint8_t value) override {
+      this->set_channel_raw(index, channel, this->own_correction_().color_correct_channel(channel, value));
+    }
+    void set_channel_raw(int32_t index, uint8_t channel, uint8_t raw_value) override {
+      this->parent_->rgb_ic_(index).set_channel_raw(channel, raw_value);
+    }
+    void set_effect_data(int32_t index, uint8_t value) override {
+      this->parent_->rgb_ic_(index).set_effect_data(value);
+    }
+
+   protected:
+    const light::ESPColorCorrection &own_correction_() const { return this->parent_->correction_; }
+
+    const RgbCctStripLightOutput *const parent_;
+  };
+  RgbIcAccessor pixel_accessor_{this};
+#else
   light::ESPColorView get_view_internal(int32_t index) const override;
+
+  // The white ICs get their levels as they are: brightness and gamma are in them already.
+  light::ESPColorCorrection raw_{};
+#endif
+
+  // The RGB IC behind a pixel of this light, as the strip has it.
+  light::ESPColorView rgb_ic_(int32_t index) const {
+    return (*this->strip_)[this->first_rgb_() + this->step_() * index];
+  }
 
   // Index of the first RGB / white IC in the chain, every IC is RGB without
   // white ICs.
@@ -68,10 +120,6 @@ class RgbCctStripLightOutput final : public light::AddressableLight {
   // What the white LEDs show right now, 0..1 with brightness and gamma in it.
   float cold_{0.0f};
   float warm_{0.0f};
-
-  // The white ICs get their levels as they are: brightness and gamma are in
-  // them already.
-  light::ESPColorCorrection raw_{};
 };
 
 }  // namespace esphome::rgb_cct_strip

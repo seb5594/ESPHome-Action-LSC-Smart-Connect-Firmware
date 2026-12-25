@@ -1,0 +1,303 @@
+# Portuguese strings (Português, as in Portugal).
+
+substitutions:
+  # --- diagnostics ----------------------------------------------------------
+  lang_key_status: Estado
+  lang_key_wifi_signal: Sinal Wi-Fi
+  lang_key_uptime: Tempo de funcionamento
+  lang_key_days: dias
+  lang_key_hours: horas
+  lang_key_minutes: minutos
+  lang_key_ip_address: Endereço IP
+  lang_key_mac_address: Endereço MAC
+  lang_key_ssid: SSID
+  lang_key_esphome_version: Versão do ESPHome
+  lang_key_libretiny_version: Versão do LibreTiny
+  lang_key_reset_reason: Motivo do reinício
+  lang_key_reboot: Reiniciar
+  lang_key_safe_mode: Modo de segurança
+  lang_key_factory_reset: Repor definições de fábrica
+
+  # --- generic words / select options ----------------------------------------
+  lang_key_none: Nenhum
+  lang_key_default: Predefinido
+  lang_key_invert: Inverter
+  lang_key_off: Desligado
+  lang_key_on: Ligado
+  lang_key_last_state: Último estado
+  lang_key_stream: Transmissão
+
+  # --- lights ----------------------------------------------------------------
+  lang_key_sync_protocol: Protocolo de sincronização
+  lang_key_auto_off_timer: Temporizador de desligar
+  lang_key_music_mode: Modo música
+  lang_key_music_effect: Música
+  lang_key_music_sensitivity: Sensibilidade à música
+  lang_key_microphone_level: Nível do microfone
+  lang_key_led_power_limit: Limite de potência LED
+  lang_key_light_group: Grupo de luzes
+  lang_key_light_group_members: Membros do grupo de luzes
+
+  # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
+  lang_key_light_scene_night: Noite
+  lang_key_light_scene_read: Leitura
+  lang_key_light_scene_working: Trabalho
+  lang_key_light_scene_freetime: Tempo livre
+  lang_key_light_scene_soft: Arco-íris (suave)
+  lang_key_light_scene_colorful: Colorido
+  lang_key_light_scene_dazzling: Deslumbrante
+  lang_key_light_scene_gorgeous: Magnífico
+  lang_key_light_scene_music: Música
+  lang_key_light_scene_candlelight: Luz de vela
+  lang_key_light_scene_rainbow_fade: Transição arco-íris
+  lang_key_light_scene_pulse: Pulsação
+
+  # ESPHome built-in effects (whole phrases, word order differs per language)
+  lang_key_effect_random: Efeito aleatório
+  lang_key_effect_random_slow: Efeito aleatório lento
+  lang_key_effect_random_fast: Efeito aleatório rápido
+  lang_key_effect_pulse_default: Pulsação (predefinida)
+  lang_key_effect_pulse_fast: Pulsação rápida
+  lang_key_effect_pulse_slow: Pulsação lenta
+  lang_key_effect_pulse_asymmetric: Pulsação assimétrica
+  lang_key_effect_strobe: Estroboscópio
+  lang_key_effect_strobe_custom: Estroboscópio (valores próprios)
+
+  # --- sockets / power strips -------------------------------------------------
+  lang_key_socket: Tomada
+  lang_key_power_strip: Extensão múltipla
+  lang_key_child_lock: Bloqueio para crianças
+  lang_key_overload_protection: Proteção contra sobrecarga
+  lang_key_current: Corrente
+  lang_key_voltage: Tensão
+  lang_key_power: Potência
+  lang_key_energy: Energia
+  lang_key_status_led_mode: Modo do LED de estado
+  lang_key_power_on_behaviour: Comportamento ao ligar
+
+  # --- siren -------------------------------------------------------------------
+  lang_key_siren: Sirene
+  lang_key_siren_light: Luz da sirene
+  lang_key_siren_sound: Som da sirene
+  lang_key_siren_steady: Contínuo
+  lang_key_siren_pulse: Pulsado
+  lang_key_siren_two_tone: Dois tons
+  lang_key_siren_wail: Uivo
+  lang_key_siren_yelp: Uivo rápido
+  lang_key_siren_fire_alarm: Alarme de incêndio
+  lang_key_siren_co_alarm: Alarme de CO
+  lang_key_siren_sos: SOS
+  lang_key_siren_duration: Duração do alarme
+  lang_key_siren_light_mode: Modo da luz da sirene
+  lang_key_siren_light_flash: Intermitente
+  lang_key_siren_light_steady: Fixa
+  lang_key_siren_doorbell: Campainha
+  lang_key_siren_arm_chirp: Bipe ao armar
+  lang_key_siren_disarm_chirp: Bipe ao desarmar
+  lang_key_siren_volume: Volume da sirene
+  lang_key_volume_low: Baixo
+  lang_key_volume_medium: Médio
+  lang_key_volume_high: Alto
+  lang_key_siren_test_chime: Sinal de teste
+  lang_key_pair_button: Botão de emparelhamento
+
+  # --- heaters ---------------------------------------------------------------------
+  lang_key_heater: Aquecedor
+  lang_key_heater_mode: Modo de aquecimento
+  lang_key_heater_mode_day: Dia
+  lang_key_heater_mode_eco: Eco
+  lang_key_heater_mode_frost: Fr
+  lang_key_heater_eco: Modo eco
+  lang_key_heater_child_lock: Bloqueio para crianças
+  lang_key_heater_display_dimming: Atenuação do ecrã
+  lang_key_heater_timer: Temporizador
+  lang_key_heater_timer_shown: Temporizador mostrado
+  lang_key_heater_timer_hours: Temporizador de aquecimento (horas)
+  lang_key_heater_error: Relatório de erros
+
+  # --- Tuya MCU devices ---------------------------------------------------------
+  lang_key_tuya_work_mode: Modo de funcionamento
+  lang_key_tuya_mode_white: Branco
+  lang_key_tuya_mode_colour: Cor
+  lang_key_tuya_mode_scene: Cena
+  lang_key_tuya_mode_music: Música
+  lang_key_tuya_mode_sky: Céu
+  lang_key_tuya_mode_diy: Personalizado
+
+  # Scenes of the MCU lights, names as in the LSC Smart Connect app
+  lang_key_scene_rainbow: Arco-íris
+  lang_key_scene_party: Festa
+  lang_key_scene_color_fade: Transição de cores
+
+  # The four sky scenes of the Skyscape light, named after the pictures on its
+  # box, shown as "Skyscape: <name>"
+  lang_key_skyscape: Skyscape
+  lang_key_sky_blue_clouds: Céu azul com nuvens
+  lang_key_sky_golden_sun: Sol dourado sobre o mar
+  lang_key_sky_sunset: Pôr do sol laranja
+  lang_key_sky_dusk: Crepúsculo rosa e roxo
+
+  # Guessed scenes and the scene explorer (tuya_mcu/effects/scene_explorer.yaml)
+  lang_key_scene: Cena
+  lang_key_untested: não testada
+  lang_key_scene_test: Teste de cena
+  lang_key_scene_test_value: Valor do teste de cena
+  lang_key_scene_test_mode: Modo do teste de cena
+  lang_key_datapoint: Ponto de dados
+
+  # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
+  lang_key_tv_size: Tamanho da TV
+  lang_key_custom: Personalizado
+  lang_key_tv_mounting: Montagem da TV
+  lang_key_tv_mounting_stand: Num pé (esquerda, cima, direita)
+  lang_key_tv_mounting_wall: Na parede (à volta)
+  lang_key_strip_start: Início da fita
+  lang_key_strip_start_left: Em baixo à esquerda
+  lang_key_strip_start_right: Em baixo à direita
+  lang_key_segments_left: Segmentos à esquerda
+  lang_key_segments_top: Segmentos em cima
+  lang_key_segments_right: Segmentos à direita
+  lang_key_segments_bottom: Segmentos em baixo
+  lang_key_led_layout: Disposição dos LED
+  lang_key_show_led_layout: Mostrar disposição dos LED
+  lang_key_side_left: esquerda
+  lang_key_side_top: cima
+  lang_key_side_right: direita
+  lang_key_side_bottom: baixo
+  lang_key_of: de
+  lang_key_too_many: demasiados
+  lang_key_wall_washer_sync: Sincronização Wall Washer
+  lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_hdmi_sync_box_name: Nome da HDMI Sync Box
+  lang_key_hdmi_sync_box_searching: A procurar…
+  lang_key_tv_position: Posição junto à TV
+  lang_key_tv_position_left: Esquerda
+  lang_key_tv_position_centre: Centro
+  lang_key_tv_position_right: Direita
+  lang_key_flip_zones: Inverter zonas
+  lang_key_hdmi_picture: Imagem HDMI
+  lang_key_hdmi_input: Entrada HDMI
+  lang_key_picture_row_top: Linha de imagem em cima
+  lang_key_picture_row_bottom: Linha de imagem em baixo
+  lang_key_picture_column_left: Coluna de imagem à esquerda
+  lang_key_picture_column_right: Coluna de imagem à direita
+  lang_key_picture_level: Nível de sincronização da imagem
+  lang_key_level_strong: Forte
+  lang_key_level_medium: Médio
+  lang_key_level_weak: Fraco
+  lang_key_mirror_picture: Imagem espelhada
+
+  # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
+  lang_key_app_scene_iceland_blue: Azul da Islândia
+  lang_key_app_scene_glacier_express: Expresso do glaciar
+  lang_key_app_scene_sea_of_clouds: Mar de nuvens
+  lang_key_app_scene_fireworks_at_sea: Fogo de artifício no mar
+  lang_key_app_scene_dream_sea: Mar de sonho
+  lang_key_app_scene_dream_of_the_sea: Sonho do mar
+  lang_key_app_scene_spring_fishing: Pesca de primavera
+  lang_key_app_scene_neon_world: Mundo néon
+  lang_key_app_scene_planet_journey: Viagem pelos planetas
+  lang_key_app_scene_forest_day: Dia na floresta
+  lang_key_app_scene_hut_in_the_snow: Cabana na neve
+  lang_key_app_scene_firefly_night: Noite de pirilampos
+  lang_key_app_scene_city_lights: Luzes da cidade
+  lang_key_app_scene_wind_chime: Espanta-espíritos
+  lang_key_app_scene_meditation: Meditação
+  lang_key_app_scene_early_spring: Início da primavera
+  lang_key_app_scene_christmas: Natal
+  lang_key_app_scene_halloween: Halloween
+  lang_key_app_scene_valentines_day: Dia dos Namorados
+  lang_key_app_scene_party_game: Festa / jogo
+  lang_key_app_scene_party_strobe_mix: Mistura estroboscópica de festa
+
+  # --- addressable effects (effects/native/addressable.yaml) ---------------------
+  lang_key_effect_rainbow: Arco-íris
+  lang_key_effect_neon_cyberpunk_fast: Néon cyberpunk rápido
+  lang_key_effect_slow_zen_wave: Onda zen lenta
+  lang_key_effect_color_wipe: Varrimento de cor
+  lang_key_effect_glacier_ice_wipe: Varrimento de gelo
+  lang_key_effect_toxic_radiation_wipe: Varrimento de radiação tóxica
+  lang_key_effect_cylon_scanner: Cylon (scanner)
+  lang_key_effect_matrix_tracer_hyper: Rasto Matrix hiper
+  lang_key_effect_twinkle: Cintilar
+  lang_key_effect_slow_fireflies: Pirilampos lentos
+  lang_key_effect_random_twinkle: Cintilar aleatório
+  lang_key_effect_cosmic_stardust_chaotic: Poeira estelar caótica
+  lang_key_effect_fireworks: Fogo de artifício
+  lang_key_effect_supernova_explosion: Explosão de supernova
+
+  # --- music effects, after "Music: " (effects/music.yaml) -----------------------
+  lang_key_music_beat_wave: Onda de ritmo
+  lang_key_music_vu_meter: Vumímetro
+  lang_key_music_center_pulse: Pulsação a partir do centro
+  lang_key_music_beat_wave_sine: Onda de ritmo sinusoidal
+  lang_key_music_ocean_wave_center: Onda oceânica a partir do centro
+  lang_key_music_ice_vu_meter: Vumímetro de gelo
+  lang_key_music_blue_pulse_wheel: Roda azul pulsante
+  lang_key_music_tidal_sine_ripple: Ondas de maré
+  lang_key_music_bioluminescent_sparks: Faíscas bioluminescentes
+  lang_key_music_cyberpunk_tracer: Rasto cyberpunk
+
+  # --- effects that drift by chance (effects/living.yaml) ---------------------
+  lang_key_effect_aurora: Aurora boreal
+  lang_key_effect_lava_lamp: Candeeiro de lava
+  lang_key_effect_meteor_shower: Chuva de meteoros
+  lang_key_effect_plasma: Plasma
+  lang_key_effect_campfire: Fogueira
+
+  # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
+  lang_key_firmware: Firmware
+  lang_key_language_name: Português
+  lang_key_firmware_language: Idioma do firmware
+  lang_key_firmware_change_device: Mudar de dispositivo
+
+  # --- universal firmware (universal/universal.yaml) --------------------------
+  lang_key_universal_summary: Configuração Tuya
+  lang_key_universal_light: Luz
+  lang_key_white_channel: Branco
+  lang_key_light_base: Base
+  lang_key_light_head: Cabeça
+  lang_key_light_projection: Projeção
+  lang_key_light_all: Todas as luzes
+  lang_key_universal_log: Registar configuração Tuya
+  lang_key_universal_log_wifi: Registar credenciais Wi-Fi
+
+  # --- Action Smart-Home Custom Firmware (custom_firmware/custom_firmware.yaml) --------------------------------
+  # {device}, {devices} and {seconds} are filled in by the firmware.
+  lang_key_detect_status: Deteção do dispositivo
+  lang_key_detect_device: Dispositivo
+  lang_key_detect_no_device: "- não escolhido -"
+  lang_key_detect_kind: Tipo de dispositivo
+  lang_key_detect_kind_light: Luz
+  lang_key_detect_kind_socket: Tomada ou extensão múltipla
+  lang_key_detect_kind_siren: Sirene
+  lang_key_detect_kind_other: Outra coisa
+  lang_key_detect_answer: O que vê?
+  lang_key_detect_install: Instalar firmware
+  lang_key_detect_skip: Saltar pergunta
+  lang_key_detect_restart: Detetar de novo
+  lang_key_detect_auto_install: Instalar automaticamente
+  lang_key_detect_answer_none: "-"
+  lang_key_detect_answer_red: Vermelho
+  lang_key_detect_answer_green: Verde
+  lang_key_detect_answer_blue: Azul
+  lang_key_detect_answer_cold_white: Branco frio
+  lang_key_detect_answer_warm_white: Branco quente
+  lang_key_detect_answer_white: Branco (não se distingue)
+  lang_key_detect_answer_nothing: Nada mudou
+  lang_key_detect_reading: A ler o que o firmware original deixou na flash...
+  lang_key_detect_asking_mcu: A procurar um MCU Tuya...
+  lang_key_detect_listening: A escutar nos pinos...
+  lang_key_detect_which_kind: "Que tipo de dispositivo é este? Escolha-o em \"Tipo de dispositivo\"."
+  lang_key_detect_press_button: Prima uma vez o botão do dispositivo.
+  lang_key_detect_press_remote: Aponte o comando para o dispositivo e prima qualquer tecla.
+  lang_key_detect_which_colour: "A luz mostra agora uma cor. Escolha-a em \"O que vê?\"."
+  lang_key_detect_certain: "É {device}. O firmware será instalado dentro de {seconds} s, desligue \"Instalar automaticamente\" para parar."
+  lang_key_detect_likely: "Provavelmente é {device}. Prima \"Instalar firmware\" ou escolha outro em \"Dispositivo\"."
+  lang_key_detect_several: "Vários dispositivos correspondem: {devices}. Escolha o seu em \"Dispositivo\" pelo número na etiqueta."
+  lang_key_detect_none: "Nenhum dos dispositivos conhecidos corresponde. Escolha o seu em \"Dispositivo\" ou fale-nos dele no GitHub."
+  lang_key_detect_selected: "{device} escolhido. Prima \"Instalar firmware\"."
+  lang_key_detect_installing: A instalar {device}... o dispositivo reinicia quando terminar.
+  lang_key_detect_install_failed: "Não foi possível instalar {device}: o dispositivo está online? Prima \"Instalar firmware\" para tentar de novo."
+  lang_key_detect_universal: "Pronto, com os pinos do firmware original: {summary}. Um firmware feito para o seu dispositivo oferece mais (nomes, efeitos): escolha-o em \"Dispositivo\" e prima \"Instalar firmware\"."
+  lang_key_detect_universal_match: "Pronto, com os pinos do firmware original: {summary}. É {device}: \"Instalar firmware\" instala o firmware feito para ele, com mais funções."

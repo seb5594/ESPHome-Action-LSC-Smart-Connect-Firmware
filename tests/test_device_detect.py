@@ -1,10 +1,10 @@
-"""Tests of the starter firmware: the device detection (components/device_detect)
+"""Tests of the Action Smart-Home Custom Firmware: the device detection (components/device_detect)
 and the Tuya configuration with the slot plan of the universal firmware
 (components/tuya_profile).
 
-The C++ code that decides runs without ESPHome: tests/device_detect/match.cpp
-and read_tuya_flash.cpp are built with g++ around it. The flash images come
-from tests/device_detect/tuya_flash.py (needs pycryptodome).
+The C++ code that decides runs without ESPHome: tests/device_detect/match.cpp,
+probe.cpp and read_tuya_flash.cpp are built with g++ around it. The flash
+images come from tests/device_detect/tuya_flash.py (needs pycryptodome).
 
     python -m unittest tests.test_device_detect
 """
@@ -24,8 +24,9 @@ COMPONENTS = ROOT / "Action LSC Smart Connect Firmware" / "components"
 COMPONENT = COMPONENTS / "device_detect"
 PROFILE = COMPONENTS / "tuya_profile"
 PROFILE_SOURCES = ["tuya_config.cpp", "json.cpp", "tuya_storage.cpp", "aes.cpp"]
-CANDIDATES = ROOT / "Action LSC Smart Connect Firmware" / "lib" / "starter" / "candidates.yaml"
+CANDIDATES = ROOT / "Action LSC Smart Connect Firmware" / "lib" / "custom_firmware" / "candidates.yaml"
 HERE = Path(__file__).resolve().parent / "device_detect"
+STUBS = Path(__file__).resolve().parent / "stubs"
 sys.path.insert(0, str(HERE))
 
 # A device's own pins as Tuya would store them (OpenBeken's template importer).
@@ -62,6 +63,12 @@ def tuya_config(entry):
     return config
 
 
+def tuya_can_describe(entry):
+    """A pin per key: a lamp with two separate whites (Aurora) needs `w_pin` twice, no user_param_key says that."""
+    keys = [TUYA_KEYS[role] for role in entry.get("pins", {}) if role in TUYA_KEYS]
+    return bool(CORE_ROLES & set(entry.get("pins", {}))) and len(keys) == len(set(keys))
+
+
 def same_hardware(a, b):
     return all(a.get(key) == b.get(key) for key in ("pins", "tuya_mcu", "leds"))
 
@@ -75,8 +82,10 @@ class DeviceDetectTest(unittest.TestCase):
         # The components include each other as esphome/components/<name>/...
         (cls.build / "include" / "esphome").mkdir(parents=True)
         (cls.build / "include" / "esphome" / "components").symlink_to(COMPONENTS)
+        (cls.build / "include" / "esphome" / "core").symlink_to(STUBS / "esphome" / "core")
         sources = {
             "match": [COMPONENT / "candidates.cpp", *(PROFILE / name for name in PROFILE_SOURCES)],
+            "probe": [COMPONENT / "tuya_mcu_probe.cpp"],
             "read_tuya_flash": [PROFILE / name for name in PROFILE_SOURCES],
         }
         for name, files in sources.items():
@@ -105,7 +114,7 @@ class DeviceDetectTest(unittest.TestCase):
     def test_every_device_recognised_from_its_own_tuya_config(self):
         for chip, entries in self.chips.items():
             for entry in entries:
-                if not CORE_ROLES & set(entry.get("pins", {})):
+                if not tuya_can_describe(entry):
                     continue
                 with self.subTest(build=entry["build"]):
                     config = ",".join(f"{key}={value}" for key, value in tuya_config(entry).items())
@@ -131,7 +140,7 @@ class DeviceDetectTest(unittest.TestCase):
 
     def test_tuya_mcu_module_keeps_only_mcu_devices(self):
         alive, certain = self.match("bk7238", "tuya:Jsonver=1.0.0,baud=9600")
-        self.assertEqual((alive, certain), (["3224757"], False))
+        self.assertEqual((sorted(alive), certain), (["3207853", "3224757"], False))
 
     # --- the Tuya MCU ------------------------------------------------------------
 
@@ -147,6 +156,33 @@ class DeviceDetectTest(unittest.TestCase):
         self.assertNotIn("3224757", alive)
         self.assertIn("3225769", alive)
 
+    def probe(self, baud, fault="none"):
+        """What the probe finds out about an MCU at this baud rate (0: there is none)."""
+        out = subprocess.run([str(self.build / "probe"), str(baud), fault], check=True, capture_output=True,
+                             text=True, timeout=20).stdout
+        return dict(part.split("=", 1) for part in out.split())
+
+    def test_an_mcu_is_found_at_both_baud_rates(self):
+        for baud in (9600, 115200):
+            with self.subTest(baud=baud):
+                found = self.probe(baud)
+                self.assertEqual((found["answered"], found["datapoints"]), ("1", "20,21"))
+                self.assertEqual(found["product"], '{"p":"test","v":"1.0.0"}')
+
+    def test_no_mcu_is_known_within_seconds(self):
+        found = self.probe(0)
+        self.assertEqual((found["answered"], found["datapoints"]), ("0", ""))
+        self.assertLess(int(found["ms"]), 10000)
+
+    def test_noise_that_looks_like_a_long_frame_hides_no_mcu(self):
+        found = self.probe(9600, "noise")
+        self.assertEqual((found["answered"], found["datapoints"]), ("1", "20,21"))
+
+    def test_an_mcu_that_never_stops_reporting_ends_the_probe(self):
+        found = self.probe(9600, "chatty")
+        self.assertEqual((found["answered"], found["datapoints"]), ("1", "20,21"))
+        self.assertLess(int(found["ms"]), 5000)
+
     # --- questions -----------------------------------------------------------------
 
     def test_kind_button_colour_narrow_the_mood_lights(self):
@@ -156,6 +192,34 @@ class DeviceDetectTest(unittest.TestCase):
         self.assertEqual(alive, ["3004154"])
         alive, _ = self.match("bk7231n", "kind:light", "button:14", "colour:6:white")
         self.assertEqual(alive, ["3004154"])
+
+    # --- why devices drop out (the debug log of the Action Smart-Home Custom Firmware) -------------------------
+
+    def drops(self, chip, *steps):
+        """Every device the steps rule out, with the reason the trace gives."""
+        result = subprocess.run([str(self.build / "match"), str(self.build / f"{chip}.txt"), *steps],
+                                check=True, capture_output=True, text=True,
+                                env={**os.environ, "MATCH_TRACE": "1"})
+        return dict(line[4:].split(": ", 1) for line in result.stderr.splitlines() if line.startswith("out "))
+
+    def test_every_dropped_device_has_a_reason(self):
+        steps = ("tuya:rl1_pin=6,rl2_pin=7,rl3_pin=8,rl4_pin=14,bt1_pin=10,netled1_pin=23",)
+        for chip_steps in (("bk7231n", *steps), ("bk7231n", "kind:light", "button:14", "colour:6:red"),
+                           ("bk7238", "mcu:yes:20,21,22,23,24,25,26,54,63,64")):
+            with self.subTest(steps=chip_steps):
+                chip = chip_steps[0]
+                alive, _ = self.match(*chip_steps)
+                drops = self.drops(*chip_steps)
+                everyone = {entry["build"] for entry in self.chips[chip]}
+                self.assertEqual(set(drops), everyone - set(alive))
+                self.assertTrue(all(reason.strip() for reason in drops.values()))
+
+    def test_reasons_name_what_contradicts(self):
+        drops = self.drops("bk7231n", "kind:light", "button:14", "colour:6:red")
+        self.assertIn("the answer was red", drops["3004154"])
+        self.assertTrue(any("the answer was light" in reason for reason in drops.values()))
+        drops = self.drops("bk7238", "mcu:no")
+        self.assertIn("no Tuya MCU answered", drops["3224757"])
 
     # --- safety ----------------------------------------------------------------------
 
@@ -185,14 +249,14 @@ class DeviceDetectTest(unittest.TestCase):
     LIGHT_BAR = STRIP.replace("LEDS", "33,irpin:26,irfunc:1")
     MONITOR_STRIP = STRIP.replace("LEDS", "88,irfunc:0")
 
-    def read_flash(self, upk, address=0x1EE000, schema=False, slots=(), wifi="plain", baud_cfg=None):
+    def read_flash(self, upk, address=0x1EE000, schema=False, slots=(), wifi="plain", baud_cfg=None, protected=None):
         """What the firmware logs and plans for a flash image with this user_param_key."""
         try:
             import tuya_flash
         except ImportError:
             self.skipTest("needs pycryptodome")
         image = self.build / "flash.bin"
-        image.write_bytes(tuya_flash.flash_image(upk, address, schema, wifi, baud_cfg))
+        image.write_bytes(tuya_flash.flash_image(upk, address, schema, wifi, baud_cfg, protected))
         environment = dict(os.environ, TUYA_EXPECT_SSID=tuya_flash.WIFI_SSID,
                            TUYA_EXPECT_PASSWORD=tuya_flash.WIFI_PASSWORD)
         result = subprocess.run([str(self.build / "read_tuya_flash"), str(image), *map(str, slots)],
@@ -215,6 +279,16 @@ class DeviceDetectTest(unittest.TestCase):
                 self.assertIn("  P7  button 1, active low  (bt1_pin)", log)
                 values = dict(line.split("=", 1) for line in out.splitlines() if "=" in line and ": " not in line)
                 self.assertEqual((values["rl1_pin"], values["module"]), ("8", "CB2S"))
+
+    def test_a_protected_storage_before_the_main_one_does_not_hide_it(self):
+        # A Tuya T1 (BK7238): the factory data in a storage of its own at 0x1E4000 (no configuration in it), the
+        # storage with everything at 0x1F5000. The first one found must not be the only one read.
+        out = self.read_flash(self.PLUG, 0x1F5000, schema=True, protected=0x1E4000)
+        log = self.lines(out, "log: ")
+        self.assertEqual(log[0], "Tuya storage at 0x1F5000")
+        self.assertIn("Product key: keyabcdefgh1234", log)
+        self.assertIn("  P8  relay 1, active high  (rl1_pin)", log)
+        self.assertIn("Datapoints (schema sch123): 5", log)
 
     def test_empty_flash_has_no_storage(self):
         image = self.build / "empty.bin"

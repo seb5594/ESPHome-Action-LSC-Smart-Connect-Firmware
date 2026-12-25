@@ -1,4 +1,4 @@
-"""Device detection of the starter firmware: which device is this, which firmware does it need.
+"""Device detection of the Action Smart-Home Custom Firmware: which device is this, which firmware does it need.
 
 See device_detect.md in this folder.
 """
@@ -12,7 +12,7 @@ from esphome.const import CONF_ID
 
 CODEOWNERS = ["@seb5594"]
 DEPENDENCIES = ["update", "tuya_profile"]
-AUTO_LOAD = ["button", "select", "switch", "text_sensor"]
+AUTO_LOAD = ["button", "localization", "select", "switch", "text_sensor"]
 
 device_detect_ns = cg.esphome_ns.namespace("device_detect")
 DeviceDetect = device_detect_ns.class_("DeviceDetect", cg.Component)
@@ -35,7 +35,6 @@ CONF_LEDS = "leds"
 CONF_UPDATE_ID = "update_id"
 CONF_TUYA_PROFILE_ID = "tuya_profile_id"
 CONF_MANIFEST = "manifest"
-CONF_LANGUAGE = "language"
 CONF_MESSAGES = "messages"
 CONF_MCU_TX_PIN = "mcu_tx_pin"
 CONF_MCU_RX_PIN = "mcu_rx_pin"
@@ -52,7 +51,7 @@ CONF_SKIP = "skip"
 CONF_RESTART = "restart"
 CONF_AUTO_INSTALL = "auto_install"
 
-# The roles of lib/starter/candidates.yaml, in the order of `enum class Role`.
+# The roles of lib/custom_firmware/candidates.yaml, in the order of `enum class Role`.
 ROLES = [
     "relay", "led", "status_led", "button", "red", "green", "blue", "cold", "warm", "white",
     "sel", "cf", "cf1", "ir", "mic", "power", "clock", "buzzer", "light", "data",
@@ -81,7 +80,7 @@ def pin_number(value):
 
 def manifest_template(value):
     value = cv.string_strict(value)
-    for key in ("{build}", "{language}"):
+    for key in ("{build}",):
         if key not in value:
             raise cv.Invalid(f"the manifest URL needs {key}")
     return value
@@ -111,11 +110,9 @@ CONFIG_SCHEMA = cv.Schema(
         # Reads the Tuya configuration and runs the universal firmware.
         cv.Required(CONF_TUYA_PROFILE_ID): cv.use_id(TuyaProfile),
 
-        # URL of a release manifest, {build} and {language} are filled in.
+        # URL of a release manifest, {build} is filled in.
         cv.Required(CONF_MANIFEST): manifest_template,
 
-        # Language of the firmware to install.
-        cv.Required(CONF_LANGUAGE): cv.string_strict,
         cv.Required(CONF_MESSAGES): cv.Schema({cv.Required(key): cv.string for key in MESSAGES}),
 
         # The UART of a Tuya MCU: asked only when nothing else is on these pins.
@@ -176,7 +173,7 @@ async def to_code(config):
     cg.add(var.set_update(await cg.get_variable(config[CONF_UPDATE_ID])))
     cg.add(var.set_profile(await cg.get_variable(config[CONF_TUYA_PROFILE_ID])))
     cg.add(var.set_manifest(config[CONF_MANIFEST]))
-    cg.add(var.set_language(config[CONF_LANGUAGE]))
+    cg.add(var.set_translator(cg.RawExpression("&esphome::localization::tr")))
     for index, key in enumerate(MESSAGES):
         message = cg.RawExpression(f"static_cast<esphome::device_detect::Message>({index})")
         cg.add(var.set_message(message, config[CONF_MESSAGES][key]))

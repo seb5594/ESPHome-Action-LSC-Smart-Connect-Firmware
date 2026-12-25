@@ -11,6 +11,9 @@
 #               (drivers/rgb_cct.yaml)
 #   uart        TX pin of a hardware UART behind an inverter, e.g. the HDMI
 #               Sync Box (drivers/uart.yaml)
+#
+# The Neon LED Strip has an LN882H instead of a Beken chip and a strip driver of
+# its own (components/ln882h_spi_led_strip), its device file defines the light.
 
 substitutions:
   device_led_driver: beken_spi

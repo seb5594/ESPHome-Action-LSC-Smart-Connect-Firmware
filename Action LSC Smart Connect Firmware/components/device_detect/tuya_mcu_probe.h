@@ -32,6 +32,7 @@ class TuyaMcuProbe {
   void send_(uint8_t command, const std::vector<uint8_t> &data = {});
   void next_(Step step);
   void handle_(uint8_t command, const std::vector<uint8_t> &data);
+  void ask_at_(uint32_t baud_rate);
   bool next_baud_rate_();
 
   Hardware *hardware_{nullptr};

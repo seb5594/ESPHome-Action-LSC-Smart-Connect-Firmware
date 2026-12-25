@@ -1,0 +1,21 @@
+# One effect: slow fades from colour to colour, round and round. Included as an item of an `effects:` list:
+#
+#   - !include
+#     file: ../../lib/light/effects/colour_fade.yaml
+#     vars: { fade_name: Blue / Green, fade_colours: "{0, 0, 1}, {0, 1, 0}" }
+#
+# A step every 2 s with a fade of 2 s: the state of the light goes out once per step, not ten times a second.
+
+lambda:
+  name: ${fade_name}
+  update_interval: 2s
+  lambda: |-
+    static const float COLOURS[][3] = {${fade_colours}};
+    static size_t step = 0;
+    if (initial_run)
+      step = 0;
+    const float *colour = COLOURS[step++ % (sizeof(COLOURS) / sizeof(COLOURS[0]))];
+    auto call = id(main_light).turn_on();
+    call.set_rgb(colour[0], colour[1], colour[2]);
+    call.set_transition_length(2000);
+    call.perform();

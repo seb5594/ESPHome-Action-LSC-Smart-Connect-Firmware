@@ -15,15 +15,17 @@
 # unused and the IR receiver only logs what it gets.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
   device_product_brand: LSC Battletron
   device_product_name: Monitor LED Strip (90 cm)
   device_product_names: { de: Monitor-LED-Streifen (90 cm) }
   device_product_id: 3218223
-  device_firmware_build: 3
+  device_firmware_build: 4
   device_researched_by: seb5594
 
   device_led_count: 88

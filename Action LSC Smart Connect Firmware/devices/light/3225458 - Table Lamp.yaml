@@ -1,0 +1,43 @@
+### LSC Smart Connect Decorative Table Lamp (Action item no. 3225458)
+## RGB + CCT table lamp ("LSC Smart Connect Smarte Tischlampe") on a BP5758D LED driver
+#
+# EXPERIMENTAL, not tested with this project yet: tell us how it goes. The pins and channels come from the Tuya
+# configuration of the original firmware (read from the flash of the device with the kickstart firmware and
+# ltchiptool, upk2esphome):
+#
+#   clock P6, data P26 (iicscl, iicsda)
+#   red OUT3, green OUT2, blue OUT1, cold white OUT5, warm white OUT4
+#   current 12 mA for red, green and blue, 14 mA for the whites
+#
+# The driver: the Tuya configuration does not name the chip, but it holds the keys of the currents (drgbcur, dccur,
+# dwcur), and upk2esphome (libretiny-eu/upk2esphome, parts/bulb.py) takes those keys for a BP5758D. The channels
+# in the configuration count from 0 (iicr 2, iicg 1, iicb 0, iicc 4, iicw 3), ESPHome counts OUT1..OUT5 from 1.
+# If the light still shows wrong colours, a channel is swapped: change device_bp5758d_channel_*.
+#
+# The device detection offers it: clock and data are its pins (scripts/devices.py, PIN_ROLES).
+#
+# Chip: BK7238 (Tuya T1).
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: bk7238
+  device_type: light/bp5758d/rgbww
+
+  device_product_name: Decorative Table Lamp
+  device_product_names: { de: Smarte Tischlampe }
+  device_product_id: 3225458
+  device_firmware_build: 2
+  device_researched_by: seb5594
+
+  device_pin_clock: P6
+  device_pin_data: P26
+
+  device_bp5758d_channel_red: "3"
+  device_bp5758d_channel_green: "2"
+  device_bp5758d_channel_blue: "1"
+  device_bp5758d_channel_cold_white: "5"
+  device_bp5758d_channel_warm_white: "4"
+  device_bp5758d_current_color: "12"
+  device_bp5758d_current_white: "14"

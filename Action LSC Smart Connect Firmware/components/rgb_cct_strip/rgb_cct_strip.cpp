@@ -21,11 +21,13 @@ light::LightTraits RgbCctStripLightOutput::get_traits() {
   return traits;
 }
 
+#if ESPHOME_VERSION_CODE < VERSION_CODE(2026, 11, 0)
 light::ESPColorView RgbCctStripLightOutput::get_view_internal(int32_t index) const {
-  auto view = (*this->strip_)[this->first_rgb_() + this->step_() * index];
+  auto view = this->rgb_ic_(index);
   view.raw_set_color_correction(&this->correction_);
   return view;
 }
+#endif
 
 void RgbCctStripLightOutput::update_state(light::LightState *state) {
   // An effect paints the RGB ICs, white only shows without one.
@@ -69,9 +71,14 @@ void RgbCctStripLightOutput::set_whites_(float cold, float warm) {
   levels[static_cast<uint8_t>(this->cold_white_channel_)] = light::to_uint8_scale(cold);
   levels[static_cast<uint8_t>(this->warm_white_channel_)] = light::to_uint8_scale(warm);
   for (int32_t i = this->first_white_(); i < this->strip_->size(); i += 2) {
+    // Brightness and gamma are in the levels already, so past the colour correction of the strip.
     auto view = (*this->strip_)[i];
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+    view.set_raw(Color(levels[0], levels[1], levels[2]));
+#else
     view.raw_set_color_correction(&this->raw_);
     view.set_rgb(levels[0], levels[1], levels[2]);
+#endif
   }
 }
 

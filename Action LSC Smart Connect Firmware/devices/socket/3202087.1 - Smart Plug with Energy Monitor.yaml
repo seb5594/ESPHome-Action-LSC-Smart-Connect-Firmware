@@ -6,29 +6,38 @@
 # nonsense:
 #
 #   variant   relay LED  network LED  BL0937 SEL  CF   CF1
-#   1         P9         P0           P11         P7   P8   (default)
-#   2         P9         P11          P1          P6   P8   (same as 3202087.2)
+#   2         P9         P11          P1          P6   P8   (default, confirmed)
+#   1         P9         P0           P11         P7   P8   (OpenBeken list, not confirmed)
 #
-# Research: OpenBeken device list, https://www.elektroda.com/rtvforum/topic4161922.html
-# and https://www.elektroda.com/rtvforum/viewtopic.php?p=21833006#21833006.
+# Variant 2 is confirmed by the configuration of an original firmware (1.0.2, read by the dump firmware and by
+# ltchiptool): the board of 3202087.2, so it takes over that plug's tested current factor. The original firmware
+# switches off above 18 A (over_cur 18000), here as the overload limit; its voltage limits (above 280 V, below
+# 170 V) have no counterpart in this firmware.
+#
+# Research: seb5594 (configuration of the original firmware), OpenBeken device list,
+# https://www.elektroda.com/rtvforum/topic4161922.html and
+# https://www.elektroda.com/rtvforum/viewtopic.php?p=21833006#21833006.
 # Implemented from these sources, not tested with this project yet: tell us
 # how it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7238.yaml
-  socket: !include ../../lib/socket/power_socket.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7238
+  device_type: socket/power_socket
+
   device_product_name: Smart Plug with Energy Monitor
   device_product_names: { de: Smarte Steckdose mit Verbrauchsmessung }
   device_product_id: 3202087.1
-  device_researched_by: elektroda.com community
+  device_firmware_build: 3
+  device_researched_by: seb5594, elektroda.com community
   device_reference:     https://www.elektroda.com/rtvforum/topic4161922.html
 
-  device_variant: 1
+  device_variant: 2
   device_variants:
-    1: { network_led: P0, network_led_inverted: false, sel: P11, cf: P7, cf1: P8 }
-    2: { network_led: P11, network_led_inverted: true, sel: P1, cf: P6, cf1: P8 }
+    1: { network_led: P0, network_led_inverted: false, sel: P11, cf: P7, cf1: P8, current_factor: "1.0", overload: "15.5" }
+    2: { network_led: P11, network_led_inverted: true, sel: P1, cf: P6, cf1: P8, current_factor: "0.450158", overload: "18" }
 
   device_pin_socket_relays: [P24]
   device_pin_socket_leds: [P9]
@@ -39,3 +48,5 @@ substitutions:
   device_pin_bl0937_sel: ${ device_variants[device_variant | string].sel }
   device_pin_bl0937_cf: ${ device_variants[device_variant | string].cf }
   device_pin_bl0937_cf1: ${ device_variants[device_variant | string].cf1 }
+  device_energy_current_multiplier: ${ device_variants[device_variant | string].current_factor }
+  socket_overload_current: ${ device_variants[device_variant | string].overload }

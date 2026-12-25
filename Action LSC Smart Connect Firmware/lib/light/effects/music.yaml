@@ -80,7 +80,7 @@
       static float phase = 0.0f;
       float level = id(microphone_level).state;
       if (std::isnan(level) || level < 0.0f) level = 0.0f;
-      phase += 0.04f + level * 0.006f;
+      phase = fmodf(phase + 0.04f + level * 0.006f, ${light_effect_period});
 
       for (int i = 0; i < it.size(); i++) {
         const float sine = sinf(i * 0.2f + phase);
@@ -167,7 +167,7 @@
       static float phase = 0.0f;
       float level = id(microphone_level).state;
       if (std::isnan(level) || level < 0.0f) level = 0.0f;
-      phase += 0.03f + level * 0.008f;
+      phase = fmodf(phase + 0.03f + level * 0.008f, ${light_effect_period});
 
       const int size = it.size();
       const float frequency = 15.0f / size;

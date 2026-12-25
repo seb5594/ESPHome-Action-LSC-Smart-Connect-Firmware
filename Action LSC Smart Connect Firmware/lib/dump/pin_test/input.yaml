@@ -1,0 +1,11 @@
+# One pin of the pin test as input with pull-up: its level on the page and in the log.
+# Included by ../pin_test.yaml with `vars: { pin: P14, debounce: 20ms }`, floating pins take a longer debounce.
+
+binary_sensor:
+  - platform: gpio
+    name: Input ${pin}
+    pin: { number: "${pin}", mode: { input: true, pullup: true } }
+    filters:
+      - delayed_on_off: ${debounce}
+    on_state:
+      - logger.log: { format: "${pin}: %s", args: ['x ? "high" : "low"'], level: INFO }

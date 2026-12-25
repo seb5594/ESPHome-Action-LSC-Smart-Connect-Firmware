@@ -1,0 +1,41 @@
+# LSC Smart Connect Smart LED Strip Kit, 4 strips (Action 3225770, "Smart LED-Streifen")
+# The box says LSC Smart Connect, the Smart Life app calls it "Eurodomest Smart LED Strip Kit".
+#
+# Addressable RGB strips with a microphone, IR receiver and one key, Tuya T1-U-HL (BK7238). A short-lived product:
+# it left the Action website after a very short time and is documented nowhere else.
+#
+# EXPERIMENTAL, not tested with this project yet: tell us how it goes. Implemented from the backup of the Tuya
+# configuration of the author's own kit (docs/products/dumps.yaml, confirmed): category 0503 / cmod rgb,
+# "module": "T1-U-HL" with "em_sys_env": "T1", product key keyruxdxgav5kujk, firmware 1.0.28,
+#   mosi: 16        LED data on P16 (SPI MOSI)
+#   LedNum: 120     120 LEDs
+#   colororder: 2   order of the colours; 0 = RGB and 1 = RBG are confirmed by other devices, 2 is read as GRB (the
+#                   next permutation, and the usual order of the strips): swap device_led_channel_colors if the
+#                   colours are wrong
+#   ctrl_pin: 22    enables the supply of the LEDs, high = on (ctrl_lv 1)
+#   key_pin: 21     key, low while pressed (key_lv 0)
+#   irpin: 9        IR receiver (customcode 00ff, 21 keys in irfunset, not decoded here: the codes go into the log)
+#   micpin: 20      microphone on an ADC pin (micproc 200, sensimin 270, sensimax 300; the sensitivity is not used)
+# The same product key and firmware as the Wall Washer Light (3225769), another configuration.
+#
+# The device ID, UUID, keys and WiFi of the backup are not kept anywhere in this project.
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: bk7238
+  device_type: light/addressable/led_strip
+
+  device_product_name: Smart LED Strip Kit
+  device_product_names: { de: Smarter LED-Streifen (Set) }
+  device_product_id: 3225770
+  device_firmware_build: 2
+  device_researched_by: seb5594
+
+  device_led_count: 120
+  device_led_channel_colors: GRB
+  device_pin_power_supply: P22
+  device_pin_power_button: P21
+  device_pin_ir_receiver: P9
+  device_pin_microphone: P20

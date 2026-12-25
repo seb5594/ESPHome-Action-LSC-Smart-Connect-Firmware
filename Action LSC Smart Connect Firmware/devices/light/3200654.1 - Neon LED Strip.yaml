@@ -1,0 +1,162 @@
+# LSC Smart Connect Neon LED Strip (Action 3200654.1), LN882HKI
+#
+# EXPERIMENTAL, not tested with this project yet: tell us how it goes. Colour zones, white channel and remote
+# build for the LN882H, nobody has put this firmware on the strip so far.
+#
+# How it is built:
+#   - ESPHome's `spi` bus and with it `spi_led_strip` do not exist on the LN882H ("only available on ESP32, ESP8266, RP2").
+#     The colour zones use the project's own component instead, components/ln882h_spi_led_strip: the SPI0 peripheral of
+#     the LN882H SDK, one 16 bit word per LED bit on the MOSI pin (P6). The timing is not measured on the device.
+#   - The white channel is PWM on P7. The LN882H core of LibreTiny has no `analogWrite` (yet), so this file builds
+#     with the LibreTiny fork that adds it on the timers of the chip (branch feature/ln882h-pwm of
+#     https://github.com/seb5594/libretiny, pinned below) and calls it from a template output: ESPHome refuses its
+#     own `libretiny_pwm` on this chip since 2026.11.0. Once LibreTiny has it, both go.
+#   - remote_receiver and GPIO work.
+#
+# Teardown: https://www.elektroda.com/rtvforum/topic4083817.html
+#
+# Hardware (LN882HKI):
+#   P6  (A6)   WS2811 style data line of the colour zones (SPI0 MOSI)
+#   P7  (A7)   PWM of the white channel
+#   P11 (A11)  hardware mode switch between colour and white LEDs
+#   P21 (B5)   IR receiver
+#   36 colour zones with 6 LEDs each, colour order GRB, driver SM16703
+#
+# How the original firmware switches modes:
+#   colour mode   white PWM (P7) at 100 %, P11 high impedance (input)
+#   white mode    P11 output high, P7 dims the white LEDs
+#   off           P11 output low
+#
+# From a flash dump of the original firmware (TuyaOS for the LN882H, built 2023-01-09, 1.1.8, never paired): it
+# has a button driver (app_light_button.c) and the remote, the music mode takes its data from the app (no
+# microphone on the strip, the ADC only measures the chip temperature). The pins are not in the code and not in
+# the Tuya storage (only the cloud keys are there): where the button sits is not known yet. GPIOA9 held low at
+# start-up puts the original firmware into its factory test mode.
+#
+# Original remote (NEC, address 0xEF00):
+#   0x0003 on   0x0002 off   0x0004 red   0x0005 green   0x0006 blue   0x0007 white
+
+packages:
+  board: !include ../../lib/boards/ln882hki.yaml
+
+substitutions:
+  device_product_name: Neon LED Strip
+  device_product_names: { de: Neon-LED-Streifen }
+  device_product_id: 3200654.1
+  device_firmware_build:  2
+  device_researched_by: elektroda.com community, seb5594
+  device_reference:     https://www.elektroda.com/rtvforum/topic4083817.html
+
+  # Nobody has run this on the strip yet: the log says what works. Not needed any more once it does.
+  debug: true
+
+  device_led_count: 36
+  device_pin_led_data: P6
+  device_pin_white: P7
+  device_pin_ir_receiver: P21
+
+# LibreTiny with analogWrite() for the LN882H, for the white channel (see above).
+ln882x:
+  framework:
+    version: 1.14.0
+    source: https://github.com/seb5594/libretiny.git#b9657348e19a5df4d2948900c63b175eee65ee78
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [ln882h_spi_led_strip]
+
+output:
+  - platform: template
+    id: white_pwm
+    type: float
+    write_action:
+      - lambda: |-
+          analogWriteFrequency(4000);  // against coil whine
+          analogWriteResolution(10);
+          analogWrite(${device_pin_white[1:]}, lroundf(state * 1023));
+
+  # The white light reaches the PWM only while the colour zones are off: in
+  # colour mode the original firmware keeps the PWM at 100 %.
+  - platform: template
+    id: white_level
+    type: float
+    write_action:
+      - lambda: |-
+          if (!id(neon_color).remote_values.is_on())
+            id(white_pwm).set_level(state);
+
+# The mode switch on P11 (Arduino pin 11 = PA11) decides which LEDs get power:
+# high impedance the colour zones, high the white LEDs, low none.
+light:
+  # Colour zones
+  - platform: ln882h_spi_led_strip
+    id: neon_color
+    name: RGB
+    pin: ${device_pin_led_data}
+    chipset: SM16703
+    channel_colors: GRB
+    num_leds: ${device_led_count}
+    on_turn_on:
+      - light.turn_off: { id: neon_white, transition_length: 0s }
+      - output.set_level: { id: white_pwm, level: 100% }
+      - lambda: pinMode(11, INPUT);
+    on_turn_off:
+      - lambda: |-
+          pinMode(11, OUTPUT);
+          digitalWrite(11, LOW);
+
+  # White channel
+  - platform: monochromatic
+    id: neon_white
+    name: White
+    output: white_level
+    on_turn_on:
+      - light.turn_off: { id: neon_color, transition_length: 0s }
+      - lambda: |-
+          pinMode(11, OUTPUT);
+          digitalWrite(11, HIGH);
+    on_turn_off:
+      - if:
+          condition:
+            light.is_off: neon_color
+          then:
+            - lambda: |-
+                pinMode(11, OUTPUT);
+                digitalWrite(11, LOW);
+
+remote_receiver:
+  pin: ${device_pin_ir_receiver}
+  dump: nec
+
+binary_sensor:
+  - platform: remote_receiver
+    id: remote_on
+    nec: { address: 0xEF00, command: 0x0003 }
+    on_press:
+      - light.turn_on: neon_color
+  - platform: remote_receiver
+    id: remote_off
+    nec: { address: 0xEF00, command: 0x0002 }
+    on_press:
+      - light.turn_off: neon_color
+      - light.turn_off: neon_white
+  - platform: remote_receiver
+    id: remote_red
+    nec: { address: 0xEF00, command: 0x0004 }
+    on_press:
+      - light.turn_on: { id: neon_color, red: 100%, green: 0%, blue: 0% }
+  - platform: remote_receiver
+    id: remote_green
+    nec: { address: 0xEF00, command: 0x0005 }
+    on_press:
+      - light.turn_on: { id: neon_color, red: 0%, green: 100%, blue: 0% }
+  - platform: remote_receiver
+    id: remote_blue
+    nec: { address: 0xEF00, command: 0x0006 }
+    on_press:
+      - light.turn_on: { id: neon_color, red: 0%, green: 0%, blue: 100% }
+  - platform: remote_receiver
+    id: remote_white
+    nec: { address: 0xEF00, command: 0x0007 }
+    on_press:
+      - light.turn_on: neon_white

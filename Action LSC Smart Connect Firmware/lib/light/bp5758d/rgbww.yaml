@@ -1,0 +1,86 @@
+# Light type: RGB + tunable white (RGBCCT) on a BP5758D LED driver
+#
+# The driver sits on two wires (clock and data) and drives five channels with
+# a current of its own each, instead of five PWM pins. ESPHome:
+# https://esphome.io/components/output/bp5758d/
+#
+# Device definitions set device_pin_clock and device_pin_data (the Tuya
+# configuration calls them iicscl and iicsda) and the channel of every colour
+# (OUT1..OUT5, 1..5). The Tuya configuration counts from 0 (iicr, iicg, iicb,
+# iicc, iicw): add 1. The keys drgbcur, dccur and dwcur (the currents) are what
+# tells that a device has this driver.
+# Optional hardware: see ../shared/optional_hardware.yaml.
+
+substitutions:
+  device_cold_white_temperature: 6500K
+  device_warm_white_temperature: 2700K
+
+  # The OUT pin of the driver every colour is on, 1..5.
+  device_bp5758d_channel_red: "3"
+  device_bp5758d_channel_green: "2"
+  device_bp5758d_channel_blue: "1"
+  device_bp5758d_channel_cold_white: "5"
+  device_bp5758d_channel_warm_white: "4"
+
+  # mA per channel, 0..90. Start low and raise it with the LEDs in sight: too
+  # much heats the driver and the LEDs.
+  device_bp5758d_current_color: "12"
+  device_bp5758d_current_white: "14"
+
+  # Sync (../sync/receiver.yaml): a stream drives these outputs.
+  light_sync_outputs: red green blue cold_white warm_white
+
+packages:
+  base: !include ../shared/base.yaml
+  sync: !include ../sync/receiver.yaml
+
+  # Effects extend the light below, their order is the order in Home Assistant.
+  hardware: !include ../shared/optional_hardware.yaml
+  effects_app_scenes_color: !include ../effects/app_scenes/color.yaml
+  effects_app_scenes_white: !include ../effects/app_scenes/white.yaml
+  effects_native: !include ../effects/native/generic.yaml
+  effects_ambient: !include ../effects/ambient.yaml
+
+bp5758d:
+  clock_pin: ${device_pin_clock}
+  data_pin: ${device_pin_data}
+
+output:
+  - platform: bp5758d
+    id: output_red
+    channel: ${device_bp5758d_channel_red}
+    current: ${device_bp5758d_current_color}
+  - platform: bp5758d
+    id: output_green
+    channel: ${device_bp5758d_channel_green}
+    current: ${device_bp5758d_current_color}
+  - platform: bp5758d
+    id: output_blue
+    channel: ${device_bp5758d_channel_blue}
+    current: ${device_bp5758d_current_color}
+  - platform: bp5758d
+    id: output_cold_white
+    channel: ${device_bp5758d_channel_cold_white}
+    current: ${device_bp5758d_current_white}
+  - platform: bp5758d
+    id: output_warm_white
+    channel: ${device_bp5758d_channel_warm_white}
+    current: ${device_bp5758d_current_white}
+
+light:
+  - platform: rgbww
+    red: output_red
+    green: output_green
+    blue: output_blue
+    cold_white: output_cold_white
+    warm_white: output_warm_white
+    cold_white_color_temperature: ${device_cold_white_temperature}
+    warm_white_color_temperature: ${device_warm_white_temperature}
+
+    # Either the RGB or the white LEDs are on, never both (like the Tuya app).
+    color_interlock: true
+    constant_brightness: true
+
+    # Smoother dimming at the low end.
+    gamma_correct: 2.8
+    <<: !include ../shared/body.yaml

@@ -6,6 +6,48 @@
 # a unit like "2600Hz" is not accepted there.
 
 script:
+  # --- building blocks ------------------------------------------------------------
+  # Every sound below is made of these two, so a pattern is one line instead of
+  # six per beep. The sounds wait for them (script.wait), siren_stop_sounds
+  # stops them together with the sounds.
+
+  # `count` beeps at the current frequency: tone and light on for `on_ms`,
+  # both off for `off_ms`. `level` is the share of the volume (1 = 100 %).
+  - id: siren_beeps
+    mode: restart
+    parameters: { count: int, on_ms: int, off_ms: int, level: float }
+    then:
+      - repeat:
+          count: !lambda return count;
+          then:
+            - output.set_level: { id: siren_buzzer, level: !lambda return level; }
+            - script.execute: siren_flash_on
+            - delay: !lambda return on_ms;
+            - output.turn_off: siren_buzzer
+            - script.execute: siren_flash_off
+            - delay: !lambda return off_ms;
+
+  # One run up and down between 2.0 and 3.0 kHz in steps of 200 Hz, `step_ms`
+  # per step (ten steps). The light toggles at the top.
+  - id: siren_sweep
+    mode: restart
+    parameters: { step_ms: int }
+    then:
+      - repeat:
+          count: 10
+          then:
+            - output.libretiny_pwm.set_frequency:
+                id: siren_buzzer
+                frequency: !lambda return 3000 - 200 * abs(5 - (int) iteration);
+            - if:
+                condition:
+                  lambda: return iteration == 5;
+                then:
+                  - script.execute: siren_flash_toggle
+            - delay: !lambda return step_ms;
+
+  # --- the alarm sounds -------------------------------------------------------------
+
   # Continuous 2.6 kHz tone, the light flashes once per second.
   - id: siren_sound_steady
     mode: restart
@@ -30,12 +72,8 @@ script:
           condition:
             switch.is_on: siren
           then:
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 180ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 180ms
+            - script.execute: { id: siren_beeps, count: 1, on_ms: 180, off_ms: 180, level: 1.0 }
+            - script.wait: siren_beeps
 
   # Alternating 2.1 / 2.9 kHz, like an emergency vehicle.
   - id: siren_sound_two_tone
@@ -53,8 +91,7 @@ script:
             - script.execute: siren_flash_off
             - delay: 350ms
 
-  # Rising and falling tone between 2.0 and 3.0 kHz, 0.6 s per run. The light
-  # toggles at the top, so it flashes once every two runs.
+  # Rising and falling tone, 0.6 s per run: the light flashes once every two runs.
   - id: siren_sound_wail
     mode: restart
     then:
@@ -63,29 +100,10 @@ script:
           condition:
             switch.is_on: siren
           then:
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2000 }
-            - delay: 60ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2200 }
-            - delay: 60ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2400 }
-            - delay: 60ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2600 }
-            - delay: 60ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2800 }
-            - delay: 60ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 3000 }
-            - script.execute: siren_flash_toggle
-            - delay: 60ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2800 }
-            - delay: 60ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2600 }
-            - delay: 60ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2400 }
-            - delay: 60ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2200 }
-            - delay: 60ms
+            - script.execute: { id: siren_sweep, step_ms: 60 }
+            - script.wait: siren_sweep
 
-  # The same sweep as the wail, but four times as fast (0.25 s per run).
+  # The same sweep as the wail, but faster (0.25 s per run).
   - id: siren_sound_yelp
     mode: restart
     then:
@@ -94,27 +112,8 @@ script:
           condition:
             switch.is_on: siren
           then:
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2000 }
-            - delay: 25ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2200 }
-            - delay: 25ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2400 }
-            - delay: 25ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2600 }
-            - delay: 25ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2800 }
-            - delay: 25ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 3000 }
-            - script.execute: siren_flash_toggle
-            - delay: 25ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2800 }
-            - delay: 25ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2600 }
-            - delay: 25ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2400 }
-            - delay: 25ms
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2200 }
-            - delay: 25ms
+            - script.execute: { id: siren_sweep, step_ms: 25 }
+            - script.wait: siren_sweep
 
   # Fire alarm, temporal-three pattern of ISO 8201 / NFPA 72: three 0.5 s
   # tones with 0.5 s pauses, then 1.5 s silence.
@@ -126,24 +125,8 @@ script:
           condition:
             switch.is_on: siren
           then:
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 500ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 500ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 500ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 500ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 500ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 500ms
+            - script.execute: { id: siren_beeps, count: 3, on_ms: 500, off_ms: 500, level: 1.0 }
+            - script.wait: siren_beeps
             - delay: 1000ms
 
   # Carbon monoxide alarm, temporal-four pattern (NFPA 720): four 0.1 s tones
@@ -156,30 +139,8 @@ script:
           condition:
             switch.is_on: siren
           then:
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 100ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 100ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 100ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 100ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 100ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 100ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 100ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 100ms
+            - script.execute: { id: siren_beeps, count: 4, on_ms: 100, off_ms: 100, level: 1.0 }
+            - script.wait: siren_beeps
             - delay: 4900ms
 
   # S O S in Morse code: 0.2 s dots, 0.6 s dashes, 0.2 s between signals,
@@ -192,62 +153,14 @@ script:
           condition:
             switch.is_on: siren
           then:
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 200ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 200ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 200ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 200ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 200ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 200ms
+            - script.execute: { id: siren_beeps, count: 3, on_ms: 200, off_ms: 200, level: 1.0 }
+            - script.wait: siren_beeps
             - delay: 400ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 600ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 200ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 600ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 200ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 600ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 200ms
+            - script.execute: { id: siren_beeps, count: 3, on_ms: 600, off_ms: 200, level: 1.0 }
+            - script.wait: siren_beeps
             - delay: 400ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 200ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 200ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 200ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 200ms
-            - output.set_level: { id: siren_buzzer, level: 100% }
-            - script.execute: siren_flash_on
-            - delay: 200ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 200ms
+            - script.execute: { id: siren_beeps, count: 3, on_ms: 200, off_ms: 200, level: 1.0 }
+            - script.wait: siren_beeps
             - delay: 1200ms
 
   # Silence: stops every sound and switches the light off.
@@ -262,58 +175,43 @@ script:
       - script.stop: siren_sound_fire_alarm
       - script.stop: siren_sound_co_alarm
       - script.stop: siren_sound_sos
+      - script.stop: siren_beeps
+      - script.stop: siren_sweep
       - rtttl.stop: { id: siren_melody }
       - output.turn_off: siren_buzzer
       - switch.turn_off: siren_light
 
-  # Short and quiet confirmation beep (30 % of the volume). Short signals are
-  # left out while the alarm sounds.
-  - id: siren_test_chime
+  # --- short signals -----------------------------------------------------------------
+  # Quiet (30 % of the volume) and left out while the alarm sounds.
+
+  # `count` chirps of `on_ms` at `frequency`, 120 ms apart.
+  - id: siren_signal
     mode: single
+    parameters: { count: int, frequency: int, on_ms: int }
     then:
       - if:
           condition:
             switch.is_off: siren
           then:
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 2500 }
-            - output.set_level: { id: siren_buzzer, level: 30% }
-            - script.execute: siren_flash_on
-            - delay: 80ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
+            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: !lambda return frequency; }
+            - script.execute:
+                id: siren_beeps
+                count: !lambda return count;
+                on_ms: !lambda return on_ms;
+                off_ms: 120
+                level: 0.3
+
+  # Short confirmation beep.
+  - id: siren_test_chime
+    then:
+      - script.execute: { id: siren_signal, count: 1, frequency: 2500, on_ms: 80 }
 
   # One chirp, e.g. when the alarm system arms.
   - id: siren_chirp_once
-    mode: single
     then:
-      - if:
-          condition:
-            switch.is_off: siren
-          then:
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 3000 }
-            - output.set_level: { id: siren_buzzer, level: 30% }
-            - script.execute: siren_flash_on
-            - delay: 60ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
+      - script.execute: { id: siren_signal, count: 1, frequency: 3000, on_ms: 60 }
 
   # Two chirps, e.g. when the alarm system disarms.
   - id: siren_chirp_twice
-    mode: single
     then:
-      - if:
-          condition:
-            switch.is_off: siren
-          then:
-            - output.libretiny_pwm.set_frequency: { id: siren_buzzer, frequency: 3000 }
-            - output.set_level: { id: siren_buzzer, level: 30% }
-            - script.execute: siren_flash_on
-            - delay: 60ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
-            - delay: 120ms
-            - output.set_level: { id: siren_buzzer, level: 30% }
-            - script.execute: siren_flash_on
-            - delay: 60ms
-            - output.turn_off: siren_buzzer
-            - script.execute: siren_flash_off
+      - script.execute: { id: siren_signal, count: 2, frequency: 3000, on_ms: 60 }

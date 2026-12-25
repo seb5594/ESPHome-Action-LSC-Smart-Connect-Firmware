@@ -3,7 +3,8 @@
 #
 # Pins and calibration from a tested ESPHome configuration, the silk screen of
 # the board matches it. The same board is known as the second version of
-# 3202087.1.
+# 3202087.1, whose original configuration (firmware 1.0.2, product key
+# keykmm3rjyqy5r8p) gives the same pins: the device detection takes either.
 #
 # Research: Dimitry, https://devices.esphome.io/devices/LSC-Plug-3202087.2/
 # Implemented from that source, not tested with this project yet: tell us how
@@ -14,14 +15,16 @@
 # without testing. If your plug worked with those, tell us.
 
 packages:
-  board: !include ../../lib/boards/bk7238.yaml
-  socket: !include ../../lib/socket/power_socket.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7238
+  device_type: socket/power_socket
+
   device_product_name: Power Plug 20 A with Energy Monitor
   device_product_names: { de: Zwischenstecker 20 A mit Verbrauchsmessung }
   device_product_id: 3202087.2
-  device_firmware_build: 3
+  device_firmware_build: 4
   device_researched_by: Dimitry
   device_reference:     https://devices.esphome.io/devices/LSC-Plug-3202087.2/
 
@@ -41,3 +44,6 @@ substitutions:
   # The current of the tested plug reads too high without this factor,
   # voltage and power are right.
   device_energy_current_multiplier: "0.450158"
+
+  # The original firmware of this board switches off above 18 A (over_cur 18000).
+  socket_overload_current: "18"

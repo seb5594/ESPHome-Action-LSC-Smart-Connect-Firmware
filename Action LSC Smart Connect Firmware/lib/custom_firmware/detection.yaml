@@ -1,0 +1,77 @@
+# The device detection of the Action Smart-Home Custom Firmware (components/device_detect),
+# with the texts translated while the device runs (components/localization). Needs the board file (pins of
+# the Tuya MCU UART), the translations, `update: release_update` with the id
+# firmware_update, which installs the firmware it finds, and tuya_profile
+# (../universal/universal.yaml), which reads the Tuya configuration.
+
+substitutions:
+  # Seconds between a certain detection and the installation.
+  starter_auto_install_delay: 30s
+
+  # Whether the device installs the firmware it recognised without asking, on the first start. The switch
+  # "Install Automatically" keeps what it was set to afterwards. (custom_firmware.yaml: off on the BK7238.)
+  starter_auto_install_restore_mode: RESTORE_DEFAULT_ON
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [device_detect]
+
+device_detect:
+  chip: ${board_chip}
+  candidates: !include candidates.yaml
+  update_id: firmware_update
+  tuya_profile_id: universal_profile
+  manifest: "${prebuilt_devices_manifest}#{build}"
+  mcu_tx_pin: ${board_pin_mcu_tx}
+  mcu_rx_pin: ${board_pin_mcu_rx}
+  auto_install_delay: ${starter_auto_install_delay}
+  messages:
+    reading: ${lang_key_detect_reading}
+    asking_mcu: ${lang_key_detect_asking_mcu}
+    listening: ${lang_key_detect_listening}
+    which_kind: ${lang_key_detect_which_kind}
+    press_button: ${lang_key_detect_press_button}
+    press_remote: ${lang_key_detect_press_remote}
+    which_colour: ${lang_key_detect_which_colour}
+    certain: ${lang_key_detect_certain}
+    likely: ${lang_key_detect_likely}
+    several: ${lang_key_detect_several}
+    none: ${lang_key_detect_none}
+    selected: ${lang_key_detect_selected}
+    installing: ${lang_key_detect_installing}
+    install_failed: ${lang_key_detect_install_failed}
+    universal: ${lang_key_detect_universal}
+    universal_match: ${lang_key_detect_universal_match}
+  status:
+    name: ${lang_key_detect_status}
+  device:
+    name: ${lang_key_detect_device}
+    no_device: ${lang_key_detect_no_device}
+  kind:
+    name: ${lang_key_detect_kind}
+    kinds:
+      none: ${lang_key_detect_answer_none}
+      light: ${lang_key_detect_kind_light}
+      socket: ${lang_key_detect_kind_socket}
+      siren: ${lang_key_detect_kind_siren}
+      other: ${lang_key_detect_kind_other}
+  answer:
+    name: ${lang_key_detect_answer}
+    answers:
+      none: ${lang_key_detect_answer_none}
+      red: ${lang_key_detect_answer_red}
+      green: ${lang_key_detect_answer_green}
+      blue: ${lang_key_detect_answer_blue}
+      cold_white: ${lang_key_detect_answer_cold_white}
+      warm_white: ${lang_key_detect_answer_warm_white}
+      white: ${lang_key_detect_answer_white}
+      nothing: ${lang_key_detect_answer_nothing}
+  install:
+    name: ${lang_key_detect_install}
+  skip:
+    name: ${lang_key_detect_skip}
+  restart:
+    name: ${lang_key_detect_restart}
+  auto_install:
+    name: ${lang_key_detect_auto_install}
+    restore_mode: ${starter_auto_install_restore_mode}

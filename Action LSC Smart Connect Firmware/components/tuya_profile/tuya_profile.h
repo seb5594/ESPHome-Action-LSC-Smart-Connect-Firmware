@@ -78,8 +78,8 @@ class TuyaProfile : public Component {
   }
 
   // An addressable strip: its output takes the number of LEDs before it
-  // starts (`set_count`, the output's set_num_leds()).
-  void set_addressable_light(light::LightState *light, Component *output, void (*set_count)(uint16_t)) {
+  // starts. `set_count` gives it to the output, false when that failed.
+  void set_addressable_light(light::LightState *light, Component *output, bool (*set_count)(uint16_t)) {
     this->lights_[LightType::ADDRESSABLE].light = light;
     this->lights_[LightType::ADDRESSABLE].outputs.push_back({Role::DATA, output, nullptr});
     this->set_led_count_ = set_count;
@@ -100,6 +100,15 @@ class TuyaProfile : public Component {
 
   // The whole configuration into the log, line by line.
   void log_config();
+
+  // The WiFi network of the original firmware, SSID and password in plain text, into the log. For tests only.
+  void log_wifi();
+
+  // What tools/tuya_profile.py writes, into the log line by line: a device file to start from, a plain ESPHome
+  // configuration of the hardware, the original configuration as JSON (tuya_export.h). No secrets in any of them.
+  void log_device_file();
+  void log_esphome_config();
+  void log_config_json();
 
  protected:
   template <typename T>
@@ -169,7 +178,7 @@ class TuyaProfile : public Component {
   EnergySlot energy_;
   std::vector<EntityBase *> energy_sensors_;
   std::map<LightType, LightSlot> lights_;
-  void (*set_led_count_)(uint16_t){nullptr};
+  bool (*set_led_count_)(uint16_t){nullptr};
   InternalGPIOPin *power_supply_pin_{nullptr};
 #ifdef USE_TEXT_SENSOR
   text_sensor::TextSensor *summary_sensor_{nullptr};

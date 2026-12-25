@@ -1,25 +1,40 @@
 # LSC Smart Connect Power Strip, 3 sockets + 2 USB ports (Action 3211131 [01/25])
-# BK7231N, BL0937 energy monitoring.
+# CBU module (BK7231N), BL0937 energy monitoring, 16 A.
+#
+# Everything below is the configuration of the original firmware (1.1.15, user_param_key of a flash dump, the
+# same as ltchiptool reads): relays P7, P6, P24 (active high), their LEDs P26, P8, P23 (active low), the button
+# for all sockets P15, the WiFi LED P16 (active low), BL0937 with CF P14, CF1 P9, SEL P17 (sel_pin_lv 1).
+# Three channels: the USB ports have no relay of their own and stay powered.
+#
+# What the original firmware also does, and where it is here:
+#   over_cur 17000     switches off above 17 A: socket_overload_current below
+#   resistor 1         a 1 mOhm shunt: the default calibration of the LSC plugs (0.00107) is for the same shunt
+#   over_vol / lose_vol 0, vol_def 0   no over- or undervoltage protection
+#   datapoints 38 / 40 / 41   power-on behaviour, LED mode, child lock: "Power-On Behaviour", "Status LED
+#                      Mode", "Child Lock" of this firmware
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  socket: !include ../../lib/socket/power_socket.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: socket/power_socket
+
   device_product_name: Power Strip (3 Sockets + 2 USB)
   device_product_names: { de: Steckdosenleiste (3 Steckdosen + 2 USB) }
   device_product_id: 3211131 [01/25]
-  device_firmware_build: 2
+  device_firmware_build: 3
   device_researched_by: seb5594
 
-  device_pin_socket_relays: [P07, P06, P24]
-  device_pin_socket_leds: [P26, P08, P23]
+  device_pin_socket_relays: [P7, P6, P24]
+  device_pin_socket_leds: [P26, P8, P23]
   device_pin_button: P15
   device_pin_status_led: P16
-  device_status_led_inverted: false
+  device_status_led_inverted: true
 
   device_pin_bl0937_sel: P17
   device_pin_bl0937_cf: P14
-  device_pin_bl0937_cf1: P09
+  device_pin_bl0937_cf1: P9
 
-  # Calibration of the 16 A strip
+  # The original firmware switches off above 17 A (over_cur 17000), the strip is rated 16 A.
+  socket_overload_current: "17"

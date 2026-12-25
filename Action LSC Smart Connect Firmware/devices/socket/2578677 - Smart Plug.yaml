@@ -7,13 +7,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  socket: !include ../../lib/socket/power_socket.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: socket/power_socket
+
   device_product_name: Smart Plug
   device_product_names: { de: Smarte Steckdose }
   device_product_id: 2578677
+  device_firmware_build:  2
   device_researched_by: elektroda.com community
   device_reference:     https://www.elektroda.com/rtvforum/topic3951680.html
 

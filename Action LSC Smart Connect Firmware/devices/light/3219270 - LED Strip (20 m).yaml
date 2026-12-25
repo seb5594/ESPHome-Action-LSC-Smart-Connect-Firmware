@@ -10,3 +10,4 @@ packages:
 
 substitutions:
   device_product_id: 3219270
+  device_firmware_build:  2

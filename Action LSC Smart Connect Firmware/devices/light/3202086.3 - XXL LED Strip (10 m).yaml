@@ -28,14 +28,16 @@
 # https://github.com/tuya-cloudcutter/tuya-cloudcutter/issues/856), seb5594.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
   device_product_name: XXL LED Strip (10 m)
   device_product_names: { de: XXL-LED-Streifen (10 m) }
   device_product_id: 3202086.3
-  device_firmware_build: 3
+  device_firmware_build: 4
   device_researched_by: BasvanderHelm, seb5594
   device_reference:     https://github.com/tuya-cloudcutter/tuya-cloudcutter/issues/856
 

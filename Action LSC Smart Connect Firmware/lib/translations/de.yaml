@@ -15,6 +15,7 @@ substitutions:
   lang_key_ssid: SSID
   lang_key_esphome_version: ESPHome-Version
   lang_key_libretiny_version: LibreTiny-Version
+  lang_key_reset_reason: Neustart-Grund
   lang_key_reboot: Neustarten
   lang_key_safe_mode: Abgesicherter Modus
   lang_key_factory_reset: Werkseinstellungen
@@ -36,6 +37,8 @@ substitutions:
   lang_key_music_sensitivity: Musik-Empfindlichkeit
   lang_key_microphone_level: Mikrofonpegel
   lang_key_led_power_limit: LED-Leistungsbegrenzung
+  lang_key_light_group: Lichtgruppe
+  lang_key_light_group_members: Mitglieder der Lichtgruppe
 
   lang_key_light_scene_night: Nacht
   lang_key_light_scene_read: Lesen
@@ -98,16 +101,31 @@ substitutions:
   lang_key_siren_test_chime: Kurzer Testton
   lang_key_pair_button: Kopplungstaste
 
+  # --- Heizgeräte ---------------------------------------------------------------------
+  lang_key_heater: Heizung
+  lang_key_heater_mode: Heizmodus
+  lang_key_heater_mode_day: Tag
+  lang_key_heater_mode_eco: Eco
+  lang_key_heater_mode_frost: Fr
+  lang_key_heater_eco: Eco-Modus
+  lang_key_heater_child_lock: Kindersicherung
+  lang_key_heater_display_dimming: Display dimmen
+  lang_key_heater_timer: Timer
+  lang_key_heater_timer_shown: Angezeigter Timer
+  lang_key_heater_timer_hours: Heiz-Timer (Stunden)
+  lang_key_heater_error: Fehlermeldung
+
   # --- Tuya MCU devices ---------------------------------------------------------
   lang_key_tuya_work_mode: Betriebsmodus
   lang_key_tuya_mode_white: Weiß
   lang_key_tuya_mode_colour: Farbe
   lang_key_tuya_mode_scene: Szene
   lang_key_tuya_mode_music: Musik
+  lang_key_tuya_mode_sky: Himmel
+  lang_key_tuya_mode_diy: DIY
 
   lang_key_scene_rainbow: Regenbogen
-  lang_key_scene_party_1: Party 1
-  lang_key_scene_party_2: Party 2
+  lang_key_scene_party: Party
   lang_key_scene_color_fade: Farbverlauf
 
   lang_key_skyscape: Skyscape
@@ -120,6 +138,8 @@ substitutions:
   lang_key_untested: ungetestet
   lang_key_scene_test: Szenen-Test
   lang_key_scene_test_value: Szenen-Testwert
+  lang_key_scene_test_mode: Szenen-Testmodus
+  lang_key_datapoint: Datenpunkt
 
   # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
   lang_key_tv_size: TV-Größe
@@ -144,11 +164,24 @@ substitutions:
   lang_key_too_many: zu viele
   lang_key_wall_washer_sync: Wall-Washer-Sync
   lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_hdmi_sync_box_name: HDMI-Sync-Box-Name
+  lang_key_hdmi_sync_box_searching: Suche …
   lang_key_tv_position: Position am TV
   lang_key_tv_position_left: Links
   lang_key_tv_position_centre: Mitte
   lang_key_tv_position_right: Rechts
   lang_key_flip_zones: Zonen umdrehen
+  lang_key_hdmi_picture: HDMI-Bild
+  lang_key_hdmi_input: HDMI-Eingang
+  lang_key_picture_row_top: Bildzeile oben
+  lang_key_picture_row_bottom: Bildzeile unten
+  lang_key_picture_column_left: Bildspalte links
+  lang_key_picture_column_right: Bildspalte rechts
+  lang_key_picture_level: Bild-Sync-Stärke
+  lang_key_level_strong: Stark
+  lang_key_level_medium: Mittel
+  lang_key_level_weak: Schwach
+  lang_key_mirror_picture: Bild spiegeln
 
   # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
   lang_key_app_scene_iceland_blue: Islandblau
@@ -210,15 +243,22 @@ substitutions:
 
   # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
   lang_key_firmware: Firmware
+  lang_key_language_name: Deutsch
   lang_key_firmware_language: Firmware-Sprache
   lang_key_firmware_change_device: Gerät wechseln
 
   # --- universal firmware (universal/universal.yaml) --------------------------
   lang_key_universal_summary: Tuya-Konfiguration
   lang_key_universal_light: Licht
+  lang_key_white_channel: Weiß
+  lang_key_light_base: Sockel
+  lang_key_light_head: Kopf
+  lang_key_light_projection: Projektion
+  lang_key_light_all: Alle Lichter
   lang_key_universal_log: Tuya-Konfiguration protokollieren
+  lang_key_universal_log_wifi: WLAN-Zugangsdaten protokollieren
 
-  # --- starter firmware (starter/starter.yaml) --------------------------------
+  # --- Action Smart-Home Custom Firmware (custom_firmware/custom_firmware.yaml) --------------------------------
   lang_key_detect_status: Geräteerkennung
   lang_key_detect_device: Gerät
   lang_key_detect_no_device: "- nicht gewählt -"

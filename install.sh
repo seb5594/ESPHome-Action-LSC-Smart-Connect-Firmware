@@ -2,7 +2,7 @@
 # Installs the firmware folder into your ESPHome configuration and creates
 # device files, for the Terminal app of Home Assistant or any Linux shell.
 #
-#   curl -fsSL https://raw.githubusercontent.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/main/install.sh | sh
+#   curl -fsSL https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/raw/branch/main/install.sh | sh
 #       install or update "Action LSC Smart Connect Firmware" (latest release)
 #
 #   ... | sh -s -- list
@@ -26,7 +26,7 @@ set -eu
 REPOSITORY="seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware"
 FOLDER="Action LSC Smart Connect Firmware"
 ASSET="Action-LSC-Smart-Connect-Firmware.zip"
-SELF="curl -fsSL https://raw.githubusercontent.com/$REPOSITORY/main/install.sh | sh -s --"
+SELF="curl -fsSL https://gitea.seb5594.xyz/$REPOSITORY/raw/branch/main/install.sh | sh -s --"
 
 ref=""
 dir=""
@@ -60,9 +60,9 @@ download() {
   fi
 }
 
-# Without a ref: the archive of the latest release. With a ref: the GitHub
-# archive of that branch or tag. Either way the firmware takes its components
-# from the installed folder, a build never needs GitHub.
+# Without a ref: the archive of the latest release. With a ref: the archive of
+# that branch or tag. Either way the firmware takes its components from the
+# installed folder, a build downloads nothing from this project.
 install() {
   esphome_dir=$(find_esphome_dir)
   command -v unzip >/dev/null 2>&1 || fail "needs unzip"
@@ -72,9 +72,9 @@ install() {
   if [ -n "$url" ]; then
     :
   elif [ -z "$ref" ]; then
-    url="https://github.com/$REPOSITORY/releases/latest/download/$ASSET"
+    url="https://gitea.seb5594.xyz/$REPOSITORY/releases/latest/download/$ASSET"
   else
-    url="https://github.com/$REPOSITORY/archive/$ref.zip"
+    url="https://gitea.seb5594.xyz/$REPOSITORY/archive/$ref.zip"
   fi
   say "Downloading $url"
   download "$url" "$work/firmware.zip" || fail "download failed"
@@ -83,8 +83,12 @@ install() {
   source_dir=$(find "$work/unpacked" -maxdepth 2 -type d -name "$FOLDER" | head -n 1)
   [ -n "$source_dir" ] || fail "no \"$FOLDER\" in the download"
 
+  # Copied next to the old folder first: a full disk must not leave you without the firmware.
+  fresh="$esphome_dir/.$FOLDER.new"
+  rm -rf "$fresh"
+  cp -R "$source_dir" "$fresh" || { rm -rf "$fresh"; fail "could not copy the firmware to $esphome_dir"; }
   rm -rf "${esphome_dir:?}/$FOLDER"
-  mv "$source_dir" "$esphome_dir/$FOLDER"
+  mv "$fresh" "$esphome_dir/$FOLDER"
   say "Installed: $esphome_dir/$FOLDER ($(firmware_version "$esphome_dir"))"
   say "Next, list the devices:     $SELF list"
   say "Then create a device file:  $SELF new <article number or name> <device name>"
@@ -110,7 +114,7 @@ list_devices() {
   [ -d "$esphome_dir/$FOLDER" ] || fail "not installed yet, run without a command first"
   device_files | while read -r file; do
     title=$(basename "$file" .yaml)
-    chip=$(sed -n 's#^ *board: !include .*/boards/\([a-z0-9]*\)\.yaml.*#\1#p' "$file")
+    chip=$(sed -n 's#^ *device_chip: *\([a-z0-9]*\).*#\1#p; s#^ *board: !include .*/boards/\([a-z0-9]*\)\.yaml.*#\1#p' "$file" | head -n 1)
     case "$file" in */incomplete/*) note=" (unfinished)" ;; *) note="" ;; esac
     printf '%-9s %s%s\n' "${chip:-?}" "$title" "$note"
   done | sort -b -k2
@@ -142,6 +146,9 @@ find_device() {
 new_device() {
   [ $# -eq 2 ] || fail "usage: new <article number or name> <device name>, e.g. new 3202087.2 kitchen-plug"
   name=$(printf '%s' "$2" | tr 'A-Z_ ' 'a-z--')
+  case "$name" in
+    "" | -* | *- | *[!a-z0-9-]*) fail "\"$2\" can not be a device name: use letters, digits and hyphens, e.g. kitchen-plug" ;;
+  esac
   esphome_dir=$(find_esphome_dir)
   device=$(find_device "$1")
   title=$(basename "$device" .yaml)

@@ -6,20 +6,22 @@
 # Research: https://www.elektroda.com/rtvforum/topic3921333.html
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/pwm/rgbww.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/pwm/rgbww
+
   device_product_name: Mood Light
   device_product_names: { de: Stimmungslicht }
   device_product_id: 3004154
-  device_firmware_build: 2
+  device_firmware_build: 3
   device_researched_by: elektroda.com community, seb5594
   device_reference:     https://www.elektroda.com/rtvforum/topic3921333.html
 
-  device_pin_red: P08
+  device_pin_red: P8
   device_pin_green: P24
   device_pin_blue: P26
-  device_pin_cold_white: P07
-  device_pin_warm_white: P06
+  device_pin_cold_white: P7
+  device_pin_warm_white: P6
   device_pin_power_button: P14

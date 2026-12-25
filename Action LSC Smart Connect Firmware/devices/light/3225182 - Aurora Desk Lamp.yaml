@@ -1,0 +1,313 @@
+# LSC Smart Connect Aurora Desk Lamp (Action 3225182, rechargeable table lamp), BK7238
+#
+# https://www.action.com/de-de/p/3225182/lsc-smart-connect-aufladbare-tischlampe/
+#
+# EXPERIMENTAL, not tested with this project yet as a whole: the pins are those the author found on his own lamp with
+# the pin test firmware (lib/dump/pin_test.yaml), each one tried by hand; the datapoints and the Tuya data come
+# from the backup of the Tuya storage (docs/products/dumps.yaml, schema e1o3bj2o in docs/products/schemas).
+#
+# The lamp has no Tuya MCU that does the work: the BK7238 (T1 module, original firmware 0.0.38) drives all LEDs
+# with PWM, the Tuya MCU hub of an earlier version of this file never got an answer ("Initialization failed at
+# init_state 0"). The original firmware's pins are built into it (no user_param_key), so they were measured:
+#
+#   projection on the ceiling   red P7, green P26, blue P6, white P24     RGBW, PWM, the main light
+#   centre of the head           data P16 (addressable LEDs), supply P22     light "Head"
+#   base light                   cold white P9, warm white P8                tunable white
+#
+# The head's two lights are independent: the PWM channels light the projection on the ceiling only, the
+# addressable LEDs on P16 light the centre part of the head itself and need P22 (their supply) switched on, the
+# PWM channels work without it. How many LEDs the centre has is not known (substitution below).
+#
+# The original Tuya schema (docs/products/schemas/e1o3bj2o.json) names the same parts: 101 / 102 / 103 up, mid
+# and down light, 104 the mode of the upper light, 110 its brightness, 107 / 108 music. Those are functions of
+# the original firmware (scenes, music), they have no datapoint here.
+#
+# The keys sit on P20 and P28 and are read as voltages (ADC), not as high / low: at rest P20 is at 1.56 V and P28
+# at 2.45 V, a press pulls the line to 0 V. The mode key pulls P20 alone, the power key P28 (P20 drops with it).
+# They were told apart by the author's pin test log (06:46 P20 only, 06:48 both lines), not confirmed on every unit.
+# No battery: the author's lamp has none (Action's page calls it rechargeable), so there is no charge state to read.
+#
+# Credits: seb5594 (backup, schema, pin test).
+
+packages:
+  device: !include ../../lib/device.yaml
+  settings: !include ../../lib/light/pwm/settings.yaml
+  base_outputs: !include ../../lib/light/pwm/outputs/cwww.yaml
+  sub_devices: !include ../../lib/features/sub_devices.yaml
+
+  # The countdown of the original (datapoint 26) for each of the three lights; the projection has its own.
+  head_timer: !include
+    file: ../../lib/features/auto_off_timer.yaml
+    vars:
+      timer_id: head
+      timer_index: 0
+      timer_name: ${lang_key_auto_off_timer} ${lang_key_light_head}
+      timer_action:
+        light.turn_off: head_light
+  base_timer: !include
+    file: ../../lib/features/auto_off_timer.yaml
+    vars:
+      timer_id: base
+      timer_index: 0
+      timer_name: ${lang_key_auto_off_timer} ${lang_key_light_base}
+      timer_action:
+        light.turn_off: base_light
+
+substitutions:
+  device_chip: bk7238
+  device_type: light/pwm/rgbw
+
+  device_product_name:    Aurora Desk Lamp
+  device_product_names:   { de: Aurora-Tischlampe }
+  device_product_id:      3225182
+  device_firmware_build:  2
+  device_researched_by:   seb5594
+
+  # The projection on the ceiling: RGB and one white channel.
+  device_pin_red: P7
+  device_pin_green: P26
+  device_pin_blue: P6
+  device_pin_white: P24
+
+  # The base light: cold and warm white.
+  device_pin_cold_white: P9
+  device_pin_warm_white: P8
+
+  # The centre of the head: addressable LEDs and their supply.
+  device_head_led_count: 32  # the real count is unknown, 32 are lit for sure
+
+  # The colour modes of the original, named by their colours. The mode key steps through them by these names.
+  fade_blue_green: ${lang_key_detect_answer_blue} / ${lang_key_detect_answer_green}
+  fade_blue_red: ${lang_key_detect_answer_blue} / ${lang_key_detect_answer_red}
+  fade_red_green: ${lang_key_detect_answer_red} / ${lang_key_detect_answer_green}
+  fade_all: ${lang_key_detect_answer_red} / ${lang_key_detect_answer_green} / ${lang_key_detect_answer_blue}
+
+# One sub-device per light in Home Assistant, each with its own timer. `relation: child` says they are parts of the
+# lamp (lib/features/sub_devices.yaml keeps it away from an ESPHome before 2026.11.0, which doesn't know it).
+esphome:
+  devices:
+    - id: projection_device
+      name: ${lang_key_light_projection}
+      relation: child
+    - id: head_device
+      name: ${lang_key_light_head}
+      relation: child
+    - id: base_device
+      name: ${lang_key_light_base}
+      relation: child
+
+datetime:
+  - id: !extend light_auto_off_duration
+    device_id: projection_device
+  - id: !extend head_auto_off_duration
+    device_id: head_device
+  - id: !extend base_auto_off_duration
+    device_id: base_device
+
+# The supply of the head LEDs stays on: with it on from the start the keys answered in the pin test, and the head
+# LEDs stay dark without data.
+switch:
+  - platform: gpio
+    id: head_supply
+    pin: P22
+    restore_mode: ALWAYS_ON
+    internal: true
+  # The master switch of the original (datapoint 20, "switch_led"): on while any light is on, switches all three.
+  - platform: template
+    id: all_lights
+    name: ${lang_key_light_all}
+    icon: mdi:lightbulb-group
+    lambda: |-
+      return id(main_light).remote_values.is_on() || id(head_light).remote_values.is_on() ||
+             id(base_light).remote_values.is_on();
+    turn_on_action:
+      - light.turn_on: main_light
+      - light.turn_on: head_light
+      - light.turn_on: base_light
+    turn_off_action:
+      - light.turn_off: main_light
+      - light.turn_off: head_light
+      - light.turn_off: base_light
+
+# The keys: the key chip scans its keys once per second (about every 1.03 s, the pulses of both keys lie on the
+# same raster, so a touch is reported up to a second late, nothing in the firmware can change that). A touched key
+# pulls its line to 0 V for about 30 ms at each scan, for as long as it is touched. P28 is the power key (switches
+# all lights), P20 the mode key (steps through the colour modes of the projection). Each line is read every 20 ms.
+# A pulse starts a press when the same line was quiet for 1.3 s, further pulses of a held key are part of it; the
+# other key is not held back by it. The power key pulls P20 as well at times, so P28 wins when both fall within
+# 100 ms. Both voltages are in Home Assistant (diagnostic) and in the log when they move by 0.3 V.
+globals:
+  - id: key_last_p20
+    type: uint32_t
+    initial_value: "0"
+  - id: key_last_p28
+    type: uint32_t
+    initial_value: "0"
+  - id: key_mode_index
+    type: int
+    initial_value: "0"
+
+sensor:
+  - platform: adc
+    id: key_adc_p20
+    name: Key Line P20
+    pin: P20
+    update_interval: 20ms
+    accuracy_decimals: 2
+    entity_category: diagnostic
+    filters: [{ delta: 0.3 }]
+    on_value:
+      - logger.log: { format: "Key line P20: %.2f V", args: ["x"], level: INFO }
+    on_value_range:
+      - below: 0.5
+        then:
+          - lambda: |-
+              // The first seconds after the start do not count, a line may still settle.
+              const uint32_t now = millis();
+              const bool fresh = now > 5000 && now - id(key_last_p20) > 1300;
+              id(key_last_p20) = now;
+              if (fresh)
+                id(key_mode).execute();
+  - platform: adc
+    id: key_adc_p28
+    name: Key Line P28
+    pin: P28
+    update_interval: 20ms
+    accuracy_decimals: 2
+    entity_category: diagnostic
+    filters: [{ delta: 0.3 }]
+    on_value:
+      - logger.log: { format: "Key line P28: %.2f V", args: ["x"], level: INFO }
+    on_value_range:
+      - below: 2.2  # the power key pulls its line only to about 1.8-2.0 V, from 2.45 V idle
+        then:
+          - lambda: |-
+              const uint32_t now = millis();
+              const bool fresh = now > 5000 && now - id(key_last_p28) > 1300;
+              id(key_last_p28) = now;
+              if (fresh)
+                id(key_power).execute();
+
+script:
+  - id: key_power
+    mode: restart
+    then:
+      - logger.log: "Key: power"
+      - switch.toggle: all_lights
+  - id: key_mode
+    mode: restart
+    then:
+      # Wait for a pulse of the power key that comes with this one.
+      - delay: 100ms
+      - if:
+          condition:
+            lambda: return millis() - id(key_last_p28) < 1300;
+          then:
+            - logger.log: "Key: mode ignored (power key)"
+          else:
+            - logger.log: "Key: mode"
+            - lambda: |-
+                // None (the colour as set), then the colour modes of the original's projection and Aurora.
+                static const char *const modes[] = {
+                    "None",
+                    "${fade_blue_green}",
+                    "${fade_blue_red}",
+                    "${fade_red_green}",
+                    "${fade_all}",
+                    "${lang_key_effect_aurora}",
+                };
+                id(key_mode_index) = (id(key_mode_index) + 1) % (sizeof(modes) / sizeof(modes[0]));
+                auto call = id(main_light).turn_on();
+                call.set_effect(modes[id(key_mode_index)]);
+                call.perform();
+
+light:
+  # The projection on the ceiling: the colour modes of the original, as slow fades between its colours, and the
+  # colours of the northern lights (green, blue, violet).
+  - id: !extend main_light
+    device_id: projection_device
+    effects:
+      - !include
+        file: ../../lib/light/effects/colour_fade.yaml
+        vars: { fade_name: "${fade_blue_green}", fade_colours: "{0, 0, 1}, {0, 1, 0}" }
+      - !include
+        file: ../../lib/light/effects/colour_fade.yaml
+        vars: { fade_name: "${fade_blue_red}", fade_colours: "{0, 0, 1}, {1, 0, 0}" }
+      - !include
+        file: ../../lib/light/effects/colour_fade.yaml
+        vars: { fade_name: "${fade_red_green}", fade_colours: "{1, 0, 0}, {0, 1, 0}" }
+      - !include
+        file: ../../lib/light/effects/colour_fade.yaml
+        vars: { fade_name: "${fade_all}", fade_colours: "{1, 0, 0}, {0, 1, 0}, {0, 0, 1}" }
+      - lambda:
+          name: ${lang_key_effect_aurora}
+          update_interval: 1s
+          lambda: |-
+            static float phase = 0.0f;
+            phase = fmodf(phase + 0.12f, ${light_effect_period});
+            float red, green, blue;
+            hsv_to_rgb((int) (200.0f + 80.0f * sinf(phase)) % 360, 0.9f, 1.0f, red, green, blue);
+            auto call = id(main_light).turn_on();
+            call.set_rgb(red, green, blue);
+            call.set_transition_length(1000);
+            call.perform();
+  - platform: cwww
+    id: base_light
+    device_id: base_device
+    name: ${lang_key_light_base}
+    cold_white: output_cold_white
+    warm_white: output_warm_white
+    cold_white_color_temperature: 6500K
+    warm_white_color_temperature: 2700K
+    constant_brightness: true
+    gamma_correct: 2.8
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 0s
+    icon: mdi:lamps
+    on_turn_on:
+      - script.execute: base_auto_off_timer
+    on_turn_off:
+      - script.stop: base_auto_off_timer
+  - platform: beken_spi_led_strip
+    id: head_light
+    device_id: head_device
+    name: ${lang_key_light_head}
+    pin: P16
+    num_leds: ${device_head_led_count}
+    chipset: ws2812
+    channel_colors: GRB
+    default_transition_length: 0s
+    restore_mode: RESTORE_DEFAULT_OFF
+    icon: mdi:led-strip-variant
+    on_turn_on:
+      - script.execute: head_auto_off_timer
+    on_turn_off:
+      - script.stop: head_auto_off_timer
+    effects:
+      # The original's changing mode of the centre: bands of green, blue and violet that wander and breathe.
+      - addressable_lambda:
+          name: ${lang_key_effect_aurora}
+          update_interval: 30ms
+          lambda: |-
+            static float phase[3] = {0.0f, 0.0f, 0.0f};
+            static float speed[3] = {0.012f, 0.007f, 0.004f};
+            for (int w = 0; w < 3; w++) {
+              if (random_float() < 0.005f)
+                speed[w] = clamp(speed[w] + (random_float() - 0.5f) * 0.006f, 0.002f, 0.02f);
+              phase[w] = fmodf(phase[w] + (w == 1 ? -speed[w] : speed[w]), ${light_effect_period});
+            }
+            const int size = it.size();
+            for (int i = 0; i < size; i++) {
+              const float x = size > 1 ? (float) i / (size - 1) : 0.5f;
+              const float a = sinf(x * 6.0f + phase[0]) * 0.5f + 0.5f;
+              const float b = sinf(x * 11.0f + phase[1]) * 0.5f + 0.5f;
+              const float c = sinf(x * 3.0f + phase[2]) * 0.5f + 0.5f;
+              const float value = powf(a * b, 1.4f) * (0.35f + 0.65f * c);
+              float red, green, blue;
+              hsv_to_rgb((int) (120.0f + 160.0f * c) % 360, 0.85f, value, red, green, blue);
+              it[i] = Color(red * 255, green * 255, blue * 255);
+            }
+      - addressable_rainbow:
+          name: ${lang_key_effect_rainbow}
+          speed: 20
+          width: ${device_head_led_count}

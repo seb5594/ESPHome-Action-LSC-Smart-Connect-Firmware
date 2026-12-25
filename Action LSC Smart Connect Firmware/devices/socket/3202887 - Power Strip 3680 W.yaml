@@ -9,13 +9,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  socket: !include ../../lib/socket/power_socket.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: socket/power_socket
+
   device_product_name: Power Strip 3680 W
   device_product_names: { de: Steckdosenleiste 3680 W }
   device_product_id: 3202887
+  device_firmware_build:  2
   device_researched_by: elektroda.com (OpenBeken device list)
   device_reference:     https://www.elektroda.com/rtvforum/viewtopic.php?p=21264621#21264621
 

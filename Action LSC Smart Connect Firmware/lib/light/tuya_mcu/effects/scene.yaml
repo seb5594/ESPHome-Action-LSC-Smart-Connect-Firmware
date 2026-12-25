@@ -6,9 +6,13 @@
 #     vars:
 #       scene_name: ${lang_key_scene_rainbow}
 #       scene_value: 0x0011
+#       scene_mode: ${lang_key_tuya_mode_sky}
 #
 # scene_value is the raw value the Tuya app writes to the scene datapoint
-# (device_tuya_dp_scene, see ../datapoints/scene.yaml), two bytes.
+# (device_tuya_dp_scene, see ../datapoints/scene.yaml), two bytes. scene_mode is
+# the work mode the MCU is put in before (a name of device_tuya_work_modes):
+# the Skyscape light has "Sky" and "Scene" and the scenes do not all belong to
+# the same one.
 #
 # The other way round, when the lamp itself switches to this scene (the "Mode"
 # key of the remote), the light takes it over as its effect.
@@ -22,6 +26,7 @@ light:
             - script.execute:
                 id: light_send_scene
                 value: ${scene_value}
+                mode: "${scene_mode}"
             - script.wait: light_send_scene
             - script.execute: light_effect_hold
             - script.wait: light_effect_hold

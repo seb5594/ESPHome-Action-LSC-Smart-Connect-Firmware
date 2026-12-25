@@ -11,7 +11,7 @@ light:
           lambda: |-
             // Soft waves of light cyan, ice blue and cool white
             static float phase = 0.0f;
-            phase += 0.02f;
+            phase = fmodf(phase + 0.02f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float wave = sinf(phase + i * 0.25f);
               it[i] = Color(30 * (1.0f + wave), 150 + 50 * wave, 255);
@@ -23,7 +23,7 @@ light:
           lambda: |-
             // Deep blue sea with bright, icy flashes passing by
             static float phase = 0.0f;
-            phase += 0.05f;
+            phase = fmodf(phase + 0.05f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float wave = sinf(phase - i * 0.15f);
               if (wave > 0.85f)
@@ -38,7 +38,7 @@ light:
           lambda: |-
             // Slowly drifting pastel blue and white
             static float phase = 0.0f;
-            phase += 0.01f;
+            phase = fmodf(phase + 0.01f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float noise = sinf(phase + i * 0.1f) * cosf(phase * 0.7f - i * 0.15f);
               it[i] = Color(140 + 50 * noise, 180 + 40 * noise, 255);
@@ -65,7 +65,7 @@ light:
           lambda: |-
             // Deep blue, aqua and a touch of violet
             static float phase = 0.0f;
-            phase += 0.015f;
+            phase = fmodf(phase + 0.015f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float wave = sinf(phase + i * 0.2f);
               it[i] = Color(40 + 40 * wave, 100 + 80 * wave, 200 + 55 * sinf(phase * 1.5f));
@@ -76,7 +76,7 @@ light:
           update_interval: 35ms
           lambda: |-
             static float phase = 0.0f;
-            phase += 0.015f;
+            phase = fmodf(phase + 0.015f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float wave = sinf(phase - i * 0.08f);
               it[i] = Color(0, 60 + 40 * wave, 130 + 60 * wave);
@@ -87,7 +87,7 @@ light:
           update_interval: 40ms
           lambda: |-
             static float phase = 0.0f;
-            phase += 0.02f;
+            phase = fmodf(phase + 0.02f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float wave = sinf(phase + i * 0.3f);
               it[i] = Color(0, 180 + 50 * wave, 150 + 40 * wave);
@@ -99,7 +99,7 @@ light:
           lambda: |-
             // Fast changes between electric cyan and neon pink
             static float phase = 0.0f;
-            phase += 0.04f;
+            phase = fmodf(phase + 0.04f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++)
               it[i] = sinf(phase + i * 0.3f) > 0.0f ? Color(0, 255, 255) : Color(255, 0, 128);
 
@@ -131,7 +131,7 @@ light:
           lambda: |-
             // Fresh greens and yellows like sun through leaves
             static float phase = 0.0f;
-            phase += 0.02f;
+            phase = fmodf(phase + 0.02f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float wave = sinf(phase + i * 0.4f);
               it[i] = Color(80 + 60 * wave, 180 + 75 * wave, 20);
@@ -143,7 +143,7 @@ light:
           lambda: |-
             // Wintry blue with a few glowing fire places
             static float phase = 0.0f;
-            phase += 0.03f;
+            phase = fmodf(phase + 0.03f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               if (i % 7 == 0)
                 it[i] = Color(240, 110 + sinf(phase * 4 + i) * 15, 25);
@@ -156,7 +156,7 @@ light:
           update_interval: 30ms
           lambda: |-
             static float phase = 0.0f;
-            phase += 0.02f;
+            phase = fmodf(phase + 0.02f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float flash = sinf(phase + i * 0.6f) * cosf(phase * 0.4f + i * 0.3f);
               it[i] = flash > 0.65f ? Color(140, 240, 10) : Color(2, 12, 4);
@@ -190,7 +190,7 @@ light:
           lambda: |-
             // Very slow breathing in a warm, dimmed gold
             static float phase = 0.0f;
-            phase += 0.01f;
+            phase = fmodf(phase + 0.01f, ${light_effect_period});
             const float level = (sinf(phase) + 1.0f) / 2.0f;
             for (int i = 0; i < it.size(); i++)
               it[i] = Color(120 * level, 60 * level, 10 * level);
@@ -201,7 +201,7 @@ light:
           update_interval: 40ms
           lambda: |-
             static float phase = 0.0f;
-            phase += 0.02f;
+            phase = fmodf(phase + 0.02f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float wave = sinf(phase + i * 0.2f);
               it[i] = Color(130 + 40 * wave, 200 + 45 * wave, 110 + 30 * wave);
@@ -212,7 +212,7 @@ light:
           update_interval: 30ms
           lambda: |-
             static float phase = 0.0f;
-            phase += 0.03f;
+            phase = fmodf(phase + 0.03f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++)
               it[i] = sinf(phase + i * 0.5f) > 0.0f ? Color(220, 0, 0) : Color(0, 180, 20);
 
@@ -221,7 +221,7 @@ light:
           update_interval: 35ms
           lambda: |-
             static float phase = 0.0f;
-            phase += 0.04f;
+            phase = fmodf(phase + 0.04f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float wave = sinf(phase + i * 0.4f);
               if (wave > 0.2f)
@@ -237,7 +237,7 @@ light:
           update_interval: 40ms
           lambda: |-
             static float phase = 0.0f;
-            phase += 0.02f;
+            phase = fmodf(phase + 0.02f, ${light_effect_period});
             for (int i = 0; i < it.size(); i++) {
               const float wave = sinf(phase + i * 0.25f);
               it[i] = Color(255, 40 + 40 * wave, 100 + 50 * wave);

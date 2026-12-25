@@ -1,0 +1,156 @@
+# The checks of the project, also as .github/workflows/validate.yml. The runner is
+# an Alpine host without Python or Docker: .gitea/actions/setup installs what is
+# needed, and the checks of all devices run in one job, so the runner is not
+# flooded with small jobs.
+name: Validate
+
+on:
+  push:
+    # Not for tags (the release builds those), not for changes that only touch text.
+    branches: ["**"]
+    paths-ignore:
+      - "README.md"
+      - "README.de.md"
+      - "CHANGELOG.md"
+      - "docs/*.md"
+      - "LICENSE"
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, to notice when a new ESPHome release breaks something.
+    - cron: "17 4 * * 1"
+
+env:
+  FIRMWARE: Action LSC Smart Connect Firmware
+
+# A newer push replaces a run that is still going.
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    # The builds take a while, so on a push they only run when code changed
+    # (components/, lib/); by hand, weekly and for pull requests they always do.
+    name: what changed
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.diff.outputs.build }}
+      targets: ${{ steps.targets.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: ./.gitea/actions/setup
+
+      # One firmware per kind of device, listed in the script.
+      - id: targets
+        run: echo "targets=$(python3 scripts/validate.py --matrix)" >> "$GITHUB_OUTPUT"
+
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          build=true
+          if [ "$EVENT" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            git diff --name-only "$BEFORE" HEAD 2> /dev/null | grep -qE "^$FIRMWARE/(components|lib)/" || build=false
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "build the firmware: $build"
+
+  tests:
+    name: scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # pycryptodome writes the Tuya storage for the device detection tests,
+      # g++ builds the detection around them.
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: tests
+          pip: pyyaml pycryptodome
+
+      - name: Run the tests
+        run: python -m unittest discover -s tests -v
+
+      # README.md, docs/devices.md, the device finder and the device lists of the custom
+      # firmware and the flasher website are generated from the device files, the product
+      # lexicon from docs/products.
+      - name: Generated files up to date
+        run: |
+          python scripts/devices.py docs --check
+          python "$FIRMWARE/tools/product_database.py" build --check
+
+      # install.sh runs in the busybox shell of the Home Assistant Terminal app.
+      - name: Check the shell scripts
+        run: |
+          shellcheck --shell=sh install.sh
+          shellcheck scripts/*.sh .gitea/actions/setup/*.sh
+
+  config:
+    # Every file in devices/ (unfinished ones included), the custom firmware and the
+    # dump firmware of every chip. New devices need no change here.
+    name: configuration of every firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: esphome
+          pip: esphome
+
+      - name: Validate
+        run: python scripts/validate.py --jobs 2
+
+  minimum-version:
+    # The same with the oldest ESPHome release that lib/core/core.yaml promises
+    # (min_version), so that promise stays true. Devices that ask for a newer one
+    # themselves are skipped.
+    name: oldest supported ESPHome
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read min_version
+        id: min
+        run: |
+          echo "version=$(sed -n 's/^ *min_version: *//p' "$FIRMWARE/lib/core/core.yaml")" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: esphome-${{ steps.min.outputs.version }}
+          pip: esphome==${{ steps.min.outputs.version }}
+
+      - name: Validate
+        run: python scripts/validate.py --jobs 2
+
+  compile:
+    # One after the other: the runner has other things to do as well.
+    name: compile ${{ matrix.target }}
+    needs: [config, changes]
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        target: ${{ fromJSON(needs.changes.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: esphome
+          pip: esphome
+
+      - name: Write a device file like a user would
+        env:
+          TARGET: ${{ matrix.target }}
+        run: python scripts/validate.py --write "$TARGET" --out ci-test.yaml
+
+      - name: Compile
+        run: bash .gitea/actions/setup/compile.sh ci-test.yaml

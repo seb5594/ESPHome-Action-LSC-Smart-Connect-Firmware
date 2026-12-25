@@ -1,0 +1,1129 @@
+# First-hand backups of the Tuya storage of Action devices (flash dumps read with the dump firmware or a
+# programmer). CONFIRMED: everything here comes from a device in our hands and counts as certain. The
+# Cloudcutter profiles (cloudcutter.yaml) and Tasmota / OpenBeken templates are weighed against it, not the other way round.
+#
+# Written by hand from the backups. What does NOT belong here, whatever the backup holds: the keys and IDs of the
+# Tuya cloud (uuid, auth_key, psk_key, local key, the id of gw_di, tuya_seed, ble_beaconkey, token, pin,
+# gw_ai) and the WiFi network (gw_wsm: ssid, password). The product key, the schema and the firmware versions are public (the
+# Cloudcutter database lists them for every product).
+#
+# Fields (all optional except article or name):
+#   article          Action article number as in docs/catalog.yaml, "" when not known
+#   name, brand      what the product is called
+#   gen              generation, when a product exists twice
+#   chip             from em_sys_env of the storage, or noted otherwise
+#   module           the Tuya module (user_param_key: module)
+#   product_key      gw_di pk
+#   factory_product  gw_bi fac_pin: the product of the production line. NOT the product key (the Mousepad and
+#                    the Panel Lights share a product key and have their own factory product)
+#   schema_id        gw_di s_id, or the name of the schema in the storage
+#   versions         firmware (swv), base (bv), protocol (pv), lan (lpv), cad (cadv), cd (cdv), mcu (mst_tp_N / mst_ver_N)
+#   user_param_key   the hardware configuration as the backup holds it (null: none, the pins are built into the firmware)
+#   datapoints       "id type mode details", see tools/product_database.py
+#   storage          what else the storage holds, without contents
+#   notes            what is worth knowing, and where a guess is a guess
+
+dumps:
+  - article: "3224757"
+    name: Ceiling Skyscape Light
+    brand: LSC Smart Connect
+    chip: bk7238
+    chip_source: project (no em_sys_env in this backup)
+    module: ""
+    product_key: ""
+    factory_product: 0wafbgj0knrntpim
+    schema_id: e1ne00ho
+    versions: { }
+    user_param_key: null
+    tuya_mcu: { baud: 9600 }
+    wifi_set_up: false
+    pairing: { sm_mode: 3 }
+    original_ap: SmartLife
+    datapoints:
+      - "20 bool rw"
+      - "21 enum rw [sky, music, white, colour, scene, diy]"
+      - "22 value rw 10..1000 step 1 scale 0"
+      - "23 value rw 0..1000 step 1 scale 0"
+      - "24 string rw maxlen 255"
+      - "26 value rw 0..86400 step 1 scale 0"
+      - "28 string wr maxlen 255"
+      - "34 bool rw"
+      - "54 bool rw"
+      - "63 bool rw"
+      - "64 raw rw"
+      - "65 bool rw"
+    notes:
+      - The device info (gw_di) is missing in this backup, so the product key is not known; the schema is found by its shape.
+      - A Tuya MCU does the work (baud_cfg 9600), the module has no pins of its own in the configuration.
+
+  - article: "3218147"
+    name: Frameless Ceiling Light
+    brand: LSC Smart Connect
+    chip: bk7231n
+    chip_source: project
+    datapoints:
+      - "20 bool rw"
+      - "21 enum rw [white, colour, scene, music]"
+      - "22 value rw 10..1000 step 1 scale 0"
+      - "23 value rw 0..1000 step 1 scale 0"
+      - "24 string rw maxlen 255"
+      - "25 string rw maxlen 255"
+      - "26 value rw 0..86400 step 1 scale 0"
+      - "27 string wr maxlen 255"
+      - "28 string wr maxlen 255"
+      - "29 string wr maxlen 255"
+      - "31 raw rw"
+      - "32 raw rw"
+      - "33 raw rw"
+      - "34 bool rw"
+    datapoint_names:
+      20: "switch_led: on/off"
+      21: "work_mode: operating mode"
+      22: "bright_value: white brightness"
+      23: "temp_value: colour temperature"
+      24: "colour_data: colour (HSV string)"
+      25: "scene_data: scene"
+      26: "countdown: countdown in seconds"
+      27: "music_data: music data"
+      28: "control_data: real-time control"
+      29: "debug_data: gamma debug"
+      31: "sleep_mode: fall-asleep programme"
+      32: "wakeup_mode: wake-up programme"
+      33: "power_memory: behaviour after a power loss"
+      34: "do_not_disturb: do-not-disturb mode"
+    notes:
+      - Predecessor of the Ceiling Skyscape Light. The datapoints (id, type, mode, limits) are from a backup of the owner. The names are the Tuya standard codes for these ids (the schema does not store a name), so they are a mapping, not a read value.
+      - Same set as the Skyscape without 54 63 64 65 and with the standard light datapoints 22, 23, 25, 29, 31 to 33, because the Skyscape hands the whole job to a Tuya MCU.
+
+  - article: "3017060"
+    name: Eurodomest HDMI Sync Box
+    gen: 1
+    brand: Eurodomest (LSC)
+    chip: bk7231n
+    chip_source: em_sys_env
+    product_key: aceyfgaokqwk4nzj
+    factory_product: aceyfgaokqwk4nzj
+    schema_id: er8l48
+    versions: { firmware: 1.0.7, base: "40.00", protocol: "2.2", lan: "3.3", cad: 1.0.3, cd: 1.0.0 }
+    user_param_key: null
+    wifi_set_up: true
+    region: EU
+    country: { factory: CN }
+    original_ap: SmartLife
+    datapoints:
+      - "20 bool rw"
+      - "21 enum rw [colour, scene, music, app_music]"
+      - "24 string rw maxlen 255"
+      - "26 value rw 0..86400 step 1 scale 0"
+      - "27 string wr maxlen 255"
+      - "51 raw rw"
+      - "52 raw rw"
+      - "61 raw rw"
+      - "101 bool rw"
+      - "107 value rw 1..8 step 1 scale 0"
+      - "108 value rw 9..16 step 1 scale 0"
+      - "109 value rw 1..8 step 1 scale 0"
+      - "110 value rw 9..16 step 1 scale 0"
+      - "111 enum rw [Strong, Medium, Weak]"
+      - "112 enum rw [Strong, Medium, Weak]"
+    notes:
+      - No user_param_key: the pins are built into the firmware (the project has them from the teardown, see the device file).
+      - The key of the Tuya cloud and the WiFi of the backup are not kept here.
+
+  - article: "3225765"
+    name: Eurodomest HDMI Sync Box
+    gen: 2
+    brand: Eurodomest (LSC)
+    chip: bk7238
+    chip_source: Tuya T1 module (dump of the owner)
+    product_key: qlacxsuaivz6ucvj
+    schema_id: e1mx5ljs
+    versions: { firmware: 1.0.5, base: "40.00", protocol: "2.3", lan: "3.5", cad: 1.0.5, cd: 1.0.0, mcu: [{ type: 9, version: 1.0.5 }] }
+    user_param_key: null
+    wifi_set_up: false
+    country: { factory: CN, active: DE }
+    datapoints:
+      - "20 bool rw"
+      - "21 enum rw [colour, scene, music, app_music]"
+      - "24 string rw maxlen 255"
+      - "26 value rw 0..86400 step 1 scale 0"
+      - "27 string wr maxlen 255"
+      - "51 raw rw"
+      - "52 raw rw"
+      - "61 raw rw"
+      - "101 bool rw"
+      - "107 value rw 1..8 step 1 scale 0"
+      - "108 value rw 9..16 step 1 scale 0"
+      - "109 value rw 1..8 step 1 scale 0"
+      - "110 value rw 9..16 step 1 scale 0"
+      - "111 enum rw [Strong, Medium, Weak]"
+      - "112 enum rw [Strong, Medium, Weak]"
+      - "120 bool rw trigger direct"
+    storage: [rcs.active, kv.ccode.mf, kv.ccode.avtive, mcast.meta.syn, last_reset_info_new]
+    notes:
+      - Second generation, Action 3225765, on the market since about 2026-05. Firmware 1.0.5, application "tuyaos_linklite_hdmi_mcast_02", built 2025-10-21 for the T1.
+      - Same datapoints as generation 1 plus 120 (bool, trigger direct, purpose unknown). Different product key and a BK7238 instead of the BK7231N.
+      - Pins from the code of a full flash dump (the app is not encrypted on this T1, only the CRC of every 32 bytes has to go): LED data on UART2 (P0, driver uart_lumina as on generation 1), the pin that holds the data line low on P24 (the same code gives P8 on generation 1), SPI slave with DMA on P14..P17, button on P26 (user_button.c), microphone on ADC channel 3 (as generation 1), which is P20 on the BK7238. See the device file 3225765.
+      - The storage key mcast.meta.syn (also on the Wall Washer Light) and the name "mcast" of the application point to a multicast sync between box and wall washers in the original firmware.
+
+  - article: "3225769"
+    name: Wall Washer Light
+    brand: LSC Smart Connect
+    chip: bk7238
+    chip_source: module T1-U-HL
+    module: T1-U-HL
+    product_key: keyruxdxgav5kujk
+    schema_id: e1nnlrk4
+    versions: { firmware: 1.0.28, base: "40.00", protocol: "2.3", lan: "3.5", cad: 1.0.5, cd: 1.0.0, mcu: [{ type: 9, version: 1.0.28 }] }
+    user_param_key:
+      CS: 15
+      Jsonver: 1.1.4
+      LedNum: 18
+      SCL: 14
+      aging: 1
+      beaconrc: 0
+      brifollow: 0
+      brightstep: 20
+      category: "0503"
+      cmod: rgb
+      colormax: 100
+      colormin: 10
+      colororder: 0
+      colorpfun: 0
+      control_priority: 1
+      crc: 117
+      defbright: 100
+      defcolor: r
+      gmkb: 60
+      gmkg: 60
+      gmkr: 80
+      gmwb: 75
+      gmwg: 70
+      gmwr: 100
+      irfunc: 0
+      ismusic: 0
+      k1dfunc: 0
+      key_lv: 0
+      key_pin: 6
+      keyfunc: 1
+      knum: 1
+      ktime: 3
+      miso: 17
+      module: T1-U-HL
+      mosi: 16
+      notdisturb: 0
+      onoffmode: 0
+      pairt: 18
+      pmemory: 1
+      prodagain: 1
+      remdmode: 0
+      rgbt: 20
+      rstbr: 50
+      rstcor: r
+      rstmode: 2
+      rstnum: 3
+      sfunc: 1
+      slidemod: 0
+      title20: 0
+      totallen: 18
+      wfcfg: spcl_auto
+      wfct: 3
+    wifi_set_up: false
+    country: { factory: CN, active: DE }
+    datapoints:
+      - "20 bool rw"
+      - "21 enum rw [white, colour, scene, music]"
+      - "24 string rw maxlen 255"
+      - "26 value rw 0..86400 step 1 scale 0"
+      - "27 string wr maxlen 255"
+      - "34 bool rw"
+      - "51 raw rw"
+      - "61 raw rw"
+    storage: [ap_info_v2, bt_encrpt_v2, kv.meta.report, rcs.active]
+    notes:
+      - LedNum 18 / totallen 18 are Tuya's count of single LEDs; the teardown found 3 WS2811 as 3 addressable pixels (the device file uses 3), 18 = 3 pixels x 6 LEDs is a guess.
+      - Generic SPI strip firmware (category 0503, mosi 16), the same family as the Mousepad and the Panel Lights.
+
+  - article: "3206528"
+    name: Battletron Desk LED Strip (3 m)
+    brand: LSC Battletron
+    chip: bk7231n
+    chip_source: em_sys_env
+    module: CBU
+    product_key: keyj3w8cmutjmwk5
+    factory_product: jwiudkdzdd7agu2o
+    schema_id: e1kvh474
+    versions: { firmware: 1.3.1, base: "40.00", protocol: "2.3", lan: "3.5", cad: 1.0.5, cd: 1.0.0, mcu: [{ type: 9, version: 1.3.1 }] }
+    user_param_key: {0err: 70, 1err: 40, adclimit: 1200, aging: 0, beaconrc: 1, bitseq: 0, brifollow: 1, brightstep: 20, category: "0503", cdtime1: 5, cmod: "rgb", colormax: 100, colormaxp: 100, colormin: 10, colororder: 0, colorpfun: 1, crc: 106, CS: 15, ctrl_lv: 1, ctrl_pin: 7, customcode: "00ff", defbright: 100, defcolor: "r", gmkb: 60, gmkg: 60, gmkr: 80, gmwb: 75, gmwg: 70, gmwr: 100, irfunc: 1, irfunset: "[[2", irpin: 26, ismusic: 1, Jsonver: "1.1.4", k1dfunc: 0, key_lv: 0, key_pin: 24, keyfunc: 1, knum: 1, ktime: 3, leaderr: 15, LedNum: 36, micpin: 23, micproc: 300, miso: 17, module: "CBU", mosi: 16, notdisturb: 0, onoffmode: 0, pairt: 180, pmemory: 1, remdmode: 0, rstbr: 50, rstcor: "r", rstmode: 2, rstnum: 3, SCL: 14, sensimax: 1000, sensimin: 850, sfunc: 1, slidemod: 0, starterr: 20, title20: 0, totallen: 500, wfcfg: "prod"}
+    wifi_set_up: false
+    country: { factory: CN }
+    datapoints:
+      - "20 bool rw"
+      - "21 enum rw [white, colour, scene, music]"
+      - "24 string rw maxlen 255"
+      - "26 value rw 0..86400 step 1 scale 0"
+      - "27 string wr maxlen 255"
+      - "34 bool rw"
+      - "47 value ro 1..1024 step 1 scale 0"
+      - "51 raw rw"
+      - "52 raw rw"
+      - "53 value rw 1..1000 step 1 scale 0"
+      - "61 raw rw"
+    storage: [em_sys_env, mf_test_close, timer_arr, tls_ca_cnt, wf_start_md]
+    notes:
+      - First-hand backup of the owner (the file was named after the Neon strip, the content is this strip). It matches the device file pin for pin - data P16 (mosi), LED supply P7 (ctrl_pin, active high), the one key P24 (key_pin, knum 1, active low), IR receiver P26, microphone P23 - and 36 LEDs (LedNum), colour order 0, RGB (category 0503, cmod rgb).
+      - The remote (irfunset, NEC address 00ff, customcode) - Tuya function number and NEC command, the common 21-key remote - 2:45 3:46 95:47 19:44 23:40 27:43 20:07 24:15 29:09 21:16 26:19 30:0d 6:0c 85:18 7:5e 94:08 5:1c 93:5a. What the function numbers do is not documented; the device file lists the codes.
+      - Microphone settings of the original firmware - sensimin 850, sensimax 1000, adclimit 1200, micproc 300.
+      - The schema adds 34 (bool), 47 (value 1..1024, read only, probably the number of LEDs) and 53 (value 1..1000) to the standard light datapoints; their meaning is a guess.
+
+  - article: "3207958"
+    name: Battletron Light Bar
+    brand: Battletron (LSC)
+    chip: bk7231n
+    chip_source: em_sys_env
+    product_key: ""
+    schema_id: fqiu7g
+    user_param_key: null
+    wifi_set_up: false
+    storage: [fqiu7g, em_sys_env, kv.meta.report, localkey.meta.syn]
+    notes:
+      - This backup holds no device info and no configuration, only a schema name (fqiu7g, empty) - the device was never set up with the cloud. The pins are built into the firmware.
+
+  - article: "3202653.1"
+    name: Battletron XXL Gaming Mousepad
+    brand: Battletron (LSC)
+    chip: bk7231n
+    chip_source: em_sys_env
+    module: CBU
+    product_key: keyj3w8cmutjmwk5
+    factory_product: abzh7n2iezjxzied
+    schema_id: e1motd28
+    versions: { firmware: 1.3.1, base: "40.00", protocol: "2.3", lan: "3.5", cad: 1.0.5, cd: 1.0.0, mcu: [{ type: 9, version: 1.3.1 }] }
+    user_param_key:
+      CS: 15
+      Jsonver: 1.1.4
+      LedNum: 12
+      SCL: 14
+      aging: 0
+      brifollow: 0
+      brightstep: 20
+      category: "0503"
+      cmod: rgb
+      colormax: 100
+      colormin: 10
+      colororder: 0
+      colorpfun: 0
+      crc: 8
+      defbright: 100
+      defcolor: b
+      gmkb: 60
+      gmkg: 60
+      gmkr: 80
+      gmwb: 75
+      gmwg: 70
+      gmwr: 100
+      irfunc: 0
+      ismusic: 0
+      k1dfunc: 0
+      key_lv: 0
+      key_pin: 6
+      keyfunc: 1
+      knum: 1
+      ktime: 5
+      lfunc: 1
+      miso: 17
+      module: CBU
+      mosi: 16
+      onoffmode: 0
+      pairt: 180
+      pmemory: 1
+      remdmode: 0
+      rstbr: 50
+      rstcor: b
+      rstmode: 0
+      rstnum: 3
+      sfunc: 4
+      slidemod: 0
+      title20: 0
+      totallen: 500
+      wfcfg: spcl_auto
+      wfct: 3
+    wifi_set_up: false
+    country: { factory: CN }
+    original_ap: SmartLife
+    datapoints: []
+    storage: [ble_beaconkey, mcast.meta.syn, kv.meta.report]
+    notes:
+      - Shares its product key and firmware (1.3.1) with the Panel Lights; what tells them apart is the user_param_key (c_pin, irpin, LedNum) and the factory product.
+      - No schema stored (never paired with the cloud).
+
+  - article: "3218223"
+    name: Battletron Monitor LED Strip (90 cm)
+    brand: Battletron (LSC)
+    chip: bk7231n
+    chip_source: project (no em_sys_env in this backup)
+    product_key: ""
+    schema_id: e1mofpmk
+    user_param_key: null
+    wifi_set_up: false
+    datapoints:
+      - "20 bool rw"
+      - "21 enum rw [white, colour, scene, music]"
+      - "24 string rw maxlen 255"
+      - "26 value rw 0..86400 step 1 scale 0"
+      - "27 string wr maxlen 255"
+      - "46 value ro 1..10000 step 1 scale 0"
+      - "47 value ro 1..1024 step 1 scale 0"
+      - "51 raw rw"
+      - "52 raw rw"
+      - "53 value rw 1..1000 step 1 scale 0"
+      - "61 raw rw"
+    storage: [ble_beaconkey, mcast.meta.syn]
+    notes:
+      - Datapoints 46 and 47 (read only, 1..10000 and 1..1024) are not in the other strips; they look like sensor values of the microphone (guess).
+      - No device info and no configuration in this backup, the pins are built into the firmware.
+
+  - article: "3211131"
+    name: Power Strip (3 Sockets + 2 USB)
+    brand: LSC Smart Connect
+    chip: bk7231n
+    chip_source: em_sys_env
+    module: CBU
+    product_key: keyjup78v54myhan
+    schema_id: e1kirr2o
+    versions: { firmware: 1.1.15, base: "40.00", protocol: "2.2", lan: "3.4", cad: 1.0.5, cd: 1.0.0, mcu: [{ type: 100, version: 1.0.6 }] }
+    user_param_key:
+      bt_type: 0
+      ch_cddpid1: 9
+      ch_cddpid2: 10
+      ch_cddpid3: 11
+      ch_dpid1: 1
+      ch_dpid2: 2
+      ch_dpid3: 3
+      ch_num: 3
+      chip_type: 0
+      crc: 74
+      ele_fun_en: 1
+      ele_pin: 14
+      jv: 1.0.6
+      led1_lv: 0
+      led1_pin: 26
+      led2_lv: 0
+      led2_pin: 8
+      led3_lv: 0
+      led3_pin: 23
+      lose_vol: 0
+      module: CBU
+      net_trig: 2
+      netled1_lv: 0
+      netled1_pin: 16
+      netled_reuse: 0
+      netn_led: 0
+      nety_led: 0
+      over_cur: 17000
+      over_vol: 0
+      reset_t: 3
+      resistor: 1
+      rl1_lv: 1
+      rl1_pin: 7
+      rl2_lv: 1
+      rl2_pin: 6
+      rl3_lv: 1
+      rl3_pin: 24
+      sel_pin_lv: 1
+      sel_pin_pin: 17
+      total_bt_lv: 0
+      total_bt_pin: 15
+      total_stat: 2
+      vi_pin: 9
+      vol_def: 0
+    wifi_set_up: true
+    region: EU
+    datapoints:
+      - "1 bool rw"
+      - "2 bool rw"
+      - "3 bool rw"
+      - "9 value rw 0..86400 step 1 scale 0"
+      - "10 value rw 0..86400 step 1 scale 0"
+      - "11 value rw 0..86400 step 1 scale 0"
+      - "17 value ro 0..50000 step 100 scale 3"
+      - "18 value ro 0..30000 step 1 scale 0"
+      - "19 value ro 0..80000 step 1 scale 1"
+      - "20 value ro 0..5000 step 1 scale 1"
+      - "21 value ro 0..5 step 1 scale 0"
+      - "22 value ro 0..1000000 step 1 scale 0"
+      - "23 value ro 0..1000000 step 1 scale 0"
+      - "24 value ro 0..1000000 step 1 scale 0"
+      - "25 value ro 0..1000000 step 1 scale 0"
+      - "26 bitmap ro maxlen 6"
+      - "38 enum rw [off, on, memory]"
+      - "40 enum rw [relay, pos, none, on]"
+      - "41 bool rw"
+      - "42 string rw maxlen 255"
+      - "43 string rw maxlen 255"
+      - "44 string rw maxlen 255"
+    notes:
+      - Matches the device file pin for pin (relays P7 P6 P24, LEDs P26 P8 P23, button P15, status LED P16, BL0937 CF P14, CF1 P9, SEL P17).
+      - DP 1 to 3 are the relays, 9 to 11 their countdowns (ch_dpid, ch_cddpid). 17 to 26 are the energy values of the Tuya plug category, as the plug backup (schema fgn36o) names them - 17 energy (kWh), 18 current (mA), 19 power (W, scale 1), 20 voltage (V, scale 1), 22 to 25 calibration, 26 fault - 38 power-on state, 40 LED mode, 41 to 44 are the strip's own (not in the plug).
+      - mcu type 100 version 1.0.6 equals the configuration version (jv 1.0.6) here, so this "MCU" is the configuration, not a chip (confirmed by a second backup, the plug with jv 1.0.4 and sub-MCU 1.0.4).
+
+  - article: "3200654.1"
+    name: Neon LED Strip
+    brand: LSC Smart Connect
+    chip: ln882h
+    chip_source: project
+    product_key: ""
+    user_param_key: null
+    wifi_set_up: false
+    storage: [tuya_seed, gw_ai, gw_wsm]
+    notes:
+      - This backup holds nothing of use: no configuration, no device info, no schema. The LN882H stores the Tuya data differently from the Beken chips (see tuya_profile.md).
+  - article: "3216802"
+    name: Panel Lights
+    brand: LSC Smart Connect
+    chip: bk7231n
+    chip_source: module CBU
+    module: CBU
+    product_key: keyj3w8cmutjmwk5
+    factory_product: duxmr5beo0hrowle
+    schema_id: ""
+    versions: { firmware: 1.3.1, base: "40.00", protocol: "2.3", lan: "3.5", cad: 1.0.5, cd: 1.0.0, mcu: [{ type: 9, version: 1.3.1 }] }
+    user_param_key:
+      0err: 70
+      1err: 40
+      CS: 15
+      Jsonver: 1.0.6
+      LedNum: 12
+      SCL: 14
+      aging: 1
+      beaconrc: 1
+      bitseq: 0
+      brifollow: 1
+      brightmax: 100
+      brightmin: 10
+      brightstep: 10
+      c_lv: 1
+      c_pin: 24
+      cagt: 10
+      category: "0504"
+      cdtime1: 1
+      cmod: rgbc
+      colormax: 100
+      colormaxp: 100
+      colormin: 10
+      colororder: 0
+      colorpfun: 1
+      crc: 98
+      customcode: 00ef
+      defbright: 100
+      defcolor: c
+      gmkb: 60
+      gmkg: 60
+      gmkr: 80
+      gmwb: 75
+      gmwg: 70
+      gmwr: 100
+      irfunc: 1
+      irfunset: "[[1,17],[5,'00'],[95,'01'],[14,'02'],[15,'03'],[86,'07'],[85,'0b'],[12,'0f'],[13,13],[19,'04'],[23,'05'],[27,'06'],[62,12],[48,10],[52,11],[21,'08'],[25,'09'],[31,'0a'],[61,'0c'],[65,'0d'],[66,'0e']]"
+      irpin: 26
+      ismusic: 0
+      k1dfunc: 3
+      key_lv: 0
+      key_pin: 28
+      keyfunc: 1
+      knum: 1
+      ktime: 5
+      leaderr: 15
+      miso: 17
+      module: CBU
+      mosi: 16
+      notdisturb: 0
+      onoffmode: 0
+      pairt: 60
+      pmemory: 1
+      prodagain: 0
+      pwmhz: 1000
+      remdmode: 0
+      rgbt: 10
+      rgbtoch: 220
+      rgbtocs: 0
+      rgbtowh: 35
+      rgbtows: 700
+      rstbr: 50
+      rstcor: c
+      rstmode: 1
+      sfunc: 5
+      slidemod: 0
+      starterr: 20
+      title20: 0
+      totallen: 500
+      wfcfg: spcl_auto
+      wfct: 3
+    wifi_set_up: false
+    original_ap: SmartLife
+    datapoints: []
+    notes:
+      - Matches the device file (button P28, IR P26, data P16, 12 LEDs, white channel P24).
+      - Product key and firmware as the Mousepad XXL, other configuration; the schema is not stored (the s_id is empty).
+
+  - article: ""
+    name: Unidentified RGBCW light on a two-wire LED driver
+    brand: LSC Smart Connect (assumed)
+    chip: bk7238
+    chip_source: module T1-U-HL
+    module: T1-U-HL
+    product_key: keytfesxxsqewnqy
+    versions: { firmware: 1.0.43 }
+    user_param_key:
+      Jsonver: 1.0.0
+      brightmax: 100
+      brightmin: 10
+      bleonoff: 1
+      cagt: 20
+      category: "0505"
+      cmod: rgbcw
+      colormax: 100
+      colormin: 10
+      colorpfun: 0
+      control_priority: 1
+      crc: 42
+      cwmaxp: 100
+      cwtype: 0
+      dccur: 14
+      defbright: 100
+      defcolor: c
+      deftemp: 100
+      dmod: 6
+      drgbcur: 12
+      dwcur: 14
+      gmkb: 60
+      gmkg: 60
+      gmkr: 80
+      gmwb: 75
+      gmwg: 70
+      gmwr: 100
+      iicb: 0
+      iicc: 4
+      iicg: 1
+      iicr: 2
+      iicscl: 6
+      iicsda: 26
+      iicw: 3
+      mixway: 0
+      module: T1-U-HL
+      notdisturb: 0
+      onoffmode: 0
+      onofftime: 800
+      pairt: 18
+      pmemory: 1
+      prodagain: 0
+      remdmode: 3
+      remote_switch: 1
+      rgbt: 10
+      rstbr: 50
+      rstcor: r
+      rstnum: 3
+      title20: 1
+      wfcfg: spcl_auto
+      wfct: 10
+      wt: 20
+    wifi_set_up: true
+    datapoints: []
+    notes:
+      - Logged by the dump firmware (Tuya storage at 0x1F5000). Which product it is, is not known yet.
+      - dmod 6 with the clock on P6 and the data on P26: the "light on a two-wire driver" family; no driver in the project's light packages reads iicr..iicw yet.
+
+  - article: "3225770"
+    name: Smart LED Strip Kit (4 strips)
+    brand: Eurodomest (LSC)
+    chip: bk7238
+    chip_source: em_sys_env "T1" (the name of the BK7238 in the storage) and module T1-U-HL
+    module: T1-U-HL
+    product_key: keyruxdxgav5kujk
+    factory_product: m7yp6tm7rfpq0av1
+    schema_id: e1noaxt4
+    versions: { firmware: 1.0.28, base: "40.00", protocol: "2.3", lan: "3.5", cad: 1.0.5, cd: 1.0.0, mcu: [{ type: 9, version: 1.0.28 }] }
+    user_param_key:
+      0err: 70
+      1err: 40
+      CS: 15
+      Jsonver: 1.1.4
+      LedNum: 120
+      SCL: 14
+      adclimit: 1000
+      aging: 0
+      beaconrc: 1
+      bitseq: 0
+      brifollow: 1
+      brightstep: 20
+      category: "0503"
+      cdtime1: 5
+      cmod: rgb
+      colormax: 100
+      colormaxp: 85
+      colormin: 10
+      colororder: 2
+      colorpfun: 1
+      control_priority: 1
+      crc: 124
+      ctrl_lv: 1
+      ctrl_pin: 22
+      customcode: "00ff"
+      defbright: 100
+      defcolor: r
+      gmkb: 60
+      gmkg: 60
+      gmkr: 100
+      gmwb: 75
+      gmwg: 70
+      gmwr: 100
+      irfunc: 1
+      irfunset: "[[2,45],[3,46],[95,47],[19,44],[23,40],[27,43],[20,'07'],[24,15],[29,'09'],[21,16],[26,19],[30,'0d'],[6,'0c'],[7,18],[33,'5e'],[94,'08'],[93,'1c'],[85,'5a'],[16,42],[18,52],[17,'4a']]"
+      irpin: 9
+      ismusic: 1
+      k1dfunc: 0
+      key_lv: 0
+      key_pin: 21
+      keyfunc: 1
+      knum: 1
+      ktime: 3
+      leaderr: 15
+      micpin: 20
+      micproc: 200
+      miso: 17
+      module: T1-U-HL
+      mosi: 16
+      notdisturb: 0
+      onoffmode: 1
+      pairt: 180
+      pmemory: 1
+      remdmode: 2
+      rgbtoch: 220
+      rgbtocs: 0
+      rstbr: 50
+      rstcor: r
+      rstmode: 2
+      rstnum: 3
+      sensimax: 300
+      sensimin: 270
+      sfunc: 1
+      slidemod: 0
+      starterr: 20
+      title20: 0
+      totallen: 500
+      wfcfg: spcl_auto
+      wfct: 3
+    wifi_set_up: true
+    country: { active: DE }
+    original_ap: SmartLife
+    pairing: { wf_start_md: 4 }
+    datapoints: []
+    storage: [rcs.active, em_sys_env, timer_arr]
+    notes:
+      - A short-lived product, gone from the Action website after a very short time and not documented anywhere else (owner's report). Action article 3225770 ("Smart LED-Streifen" on the Action website).
+      - Same product key and firmware (1.0.28) as the Wall Washer Light, other configuration: 120 LEDs on the SPI data line P16 (mosi), supply enable P22 (ctrl_pin, high), key P21, IR receiver P9, microphone on the ADC pin P20 (sensimin 270, sensimax 300), colour order 2. Everything a cut-to-length strip firmware needs is in it, so the generic strip package of the project fits.
+      - The schema (e1noaxt4) is stored but its datapoints were not part of the report.
+      - The storage key em_sys_env holds T1 here and bk7231n on the BK7231N devices: it names the chip family, a second way to read the chip.
+
+  - name: Power Strip (4 sockets)
+    brand: LSC Smart Connect (assumed)
+    origin: openbeken
+    chip: bk7231n
+    chip_source: module CB3S
+    module: CB3S
+    product_key: keyjup78v54myhan
+    factory_product: z7vfikqqhyl9qjsl
+    versions:
+      firmware: 1.1.17
+      base: '40.00'
+      protocol: '2.2'
+      lan: '3.4'
+      cad: 1.0.5
+      cd: 1.0.0
+      mcu:
+      - {type: 9, version: 1.1.17}
+    user_param_key: {bt_type: 0, ch_cddpid1: 9, ch_cddpid2: 10, ch_cddpid3: 11, ch_cddpid4: 12, ch_dpid1: 1, ch_dpid2: 2, ch_dpid3: 3, ch_dpid4: 4, ch_num: 4, crc: 28, ffc_select: 0, jv: 1.0.5, module: CB3S, net_trig: 4, netled1_lv: 0, netled1_pin: 23, netled_reuse: 1,
+      reset_t: 5, rl1_lv: 1, rl1_pin: 14, rl2_lv: 1, rl2_pin: 6, rl3_lv: 1, rl3_pin: 7, rl4_lv: 1, rl4_pin: 8, total_bt_lv: 0, total_bt_pin: 10, total_stat: 2}
+    wifi_set_up: false
+    original_ap: SmartLife
+    notes: ['A strip with four sockets and no energy meter (no ele_pin, vi_pin, sel_pin_pin). The same product key as the Power Strip (3 Sockets + 2 USB, 3211131) and the same family of keys, so the product key names the firmware family of the strip, not
+        the article.', 'netled_reuse 1 and no led pins: the one LED on P23 serves as the WiFi LED and as the socket indicator (guess). total_bt P10 is the common button.', Which Action article this is is not known.]
+    article: ''
+
+  - name: Device without a configuration (product key keycs439tffj9cw5)
+    origin: openbeken
+    chip_source: not in the backup
+    product_key: keycs439tffj9cw5
+    factory_product: yrg6a649fkozp1hw
+    versions:
+      firmware: 1.0.4
+      base: '40.00'
+      protocol: '2.3'
+      lan: '3.5'
+      cad: 1.0.5
+      cd: 1.0.0
+      mcu:
+      - {type: 9, version: 1.0.4}
+    wifi_set_up: false
+    original_ap: SmartLife
+    notes: ['No user_param_key and no schema: the pins are built into the firmware and the device was never paired. Protocol 2.3 / LAN 3.5 and CAD 1.0.5 are those of the newer lights (BK7231N CB modules from 2023 on, T1 modules). Which product it is is not
+        known.']
+    article: ''
+
+  - article: '3202086'
+    name: XXL LED Strip (10 m)
+    brand: LSC Smart Connect
+    origin: openbeken
+    chip: bk7231n
+    chip_source: em_sys_env
+    module: CBU
+    product_key: keyj3w8cmutjmwk5
+    factory_product: loviwk7hxqixrpsz
+    schema_id: 000004re20
+    versions: {firmware: 1.0.18, base: '40.00', protocol: '2.2', lan: '3.3', cad: 1.0.3, cd: 1.0.0}
+    user_param_key: {0err: 85, 1err: 70, CS: 15, Jsonver: 1.0.5, LedNum: 40, SCL: 14, adclimit: 2400, aging: 1, bitseq: 0, brifollow: 0, brightmax: 87, brightmin: 10, brightstep: 20, c_lv: 1, c_pin: 9, cagt: 20, category: '0505', cdtime1: 60, cdtime2: 120,
+      cdtime3: 180, cmod: rgbcw, colormax: 100, colormaxp: 100, colormin: 10, colororder: 1, colorpfun: 1, crc: 96, ctrl_lv: 1, ctrl_pin: 6, customcode: 00ef, defbright: 100, defcolor: r, gmkb: 72, gmkg: 72, gmkr: 75, gmwb: 75, gmwg: 70, gmwr: 100, irfunc: 1,
+      irpin: 26, ismusic: 1, k1dfunc: 0, key_lv: 0, key_pin: 7, keyfunc: 1, knum: 1, ktime: 5, leaderr: 55, micpin: 23, micproc: 800, miso: 17, module: CBU, mosi: 16, onoffmode: 0, pairt: 180, pmemory: 1, prodagain: 0, pwmhz: 1000, remdmode: 0, rgbt: 20,
+      rstbr: 50, rstcor: r, rstmode: 2, rstnum: 3, sensimax: 300, sensimin: 80, sfunc: 1, slidemod: 0, starterr: 55, title20: 0, totallen: 1000, w_lv: 1, w_pin: 24, wfcfg: spcl_auto, wfct: 3, wt: 20}
+    wifi_set_up: true
+    region: EU
+    original_ap: SmartLife
+    datapoints: [20 bool rw, '21 enum rw [white, colour, scene, music]', 22 value rw 10..1000 step 1 scale 0, 23 value rw 0..1000 step 1 scale 0, 24 string rw maxlen 255, 26 value rw 0..86400 step 1 scale 0, 27 string wr maxlen 255, 46 value ro 1..10000
+        step 1 scale 0, 47 value ro 1..1024 step 1 scale 0, 51 raw rw, 52 raw rw, 53 value rw 1..1000 step 1 scale 0, 61 raw rw]
+    notes: ['Identical, key for key, to the Cloudcutter entries of the XXL LED Strip 3202086 (v1.0.0 and v1.0.18), so the article is certain.', 'The first generation: SPI data on P16 plus two PWM white channels (c_pin P9, w_pin P24), supply enable P6, key
+        P7, IR P26, microphone P23. The datapoints 46 and 47 (read only) are shared with the Battletron Monitor LED Strip, probably the microphone.']
+
+  - article: '3218147'
+    name: Frameless Ceiling Light (assumed)
+    brand: LSC Smart Connect
+    origin: openbeken
+    chip: bk7231n
+    chip_source: em_sys_env
+    product_key: keyxfw4hcv4xw99k
+    factory_product: meab2mizwcpzio9u
+    schema_id: e1msozj0
+    versions:
+      firmware: 1.0.3
+      base: '40.00'
+      protocol: '2.3'
+      lan: '3.5'
+      cad: 1.0.5
+      cd: 1.0.0
+      mcu:
+      - {type: 9, version: 1.0.3}
+    wifi_set_up: false
+    original_ap: SmartLife
+    datapoints: [20 bool rw, '21 enum rw [white, colour, scene, music]', 22 value rw 10..1000 step 1 scale 0, 23 value rw 0..1000 step 1 scale 0, 24 string rw maxlen 255, 25 string rw maxlen 255, 26 value rw 0..86400 step 1 scale 0, 27 string wr maxlen 255,
+      28 string wr maxlen 255, 29 string wr maxlen 255, 31 raw rw, 32 raw rw, 33 raw rw, 34 bool rw]
+    notes: ['The article is an assumption: the datapoints (14, ids 20 to 29 and 31 to 34) are exactly those of the Frameless Ceiling Light backup, and no other product we know has this set. The backup holds no user_param_key, the pins are built into the
+        firmware (the project has them from other sources, see the device file).']
+
+  - name: Light with extra raw datapoints (schema e1mo65kg)
+    origin: openbeken
+    chip: bk7231n
+    chip_source: em_sys_env
+    schema_id: e1mo65kg
+    wifi_set_up: false
+    datapoints: [20 bool rw, '21 enum rw [white, colour, scene, music]', 22 value rw 10..1000 step 1 scale 0, 23 value rw 0..1000 step 1 scale 0, 24 string rw maxlen 255, 25 string rw maxlen 255, 26 value rw 0..86400 step 1 scale 0, 27 string wr maxlen 255,
+      28 string wr maxlen 255, 29 string rw maxlen 255, 30 raw rw, 31 raw rw, 32 raw rw, 33 raw rw, 34 bool rw, 35 raw rw, 41 bool rw, 82 raw rw, 209 raw rw, 210 raw rw]
+    notes: ['A light with the standard datapoints 20 to 29 and 31 to 35 plus 41 (bool), 82, 209 and 210 (raw). Datapoint 30 and 35 (raw) are not in the Frameless Ceiling Light; 82, 209 and 210 are not in any other backup. No device info and no configuration
+        in the backup, so the product is not known.']
+    article: ''
+
+  - article: '3202087'
+    name: Smart Plug with Energy Monitor
+    brand: LSC Smart Connect
+    origin: openbeken
+    chip: bk7231n
+    chip_source: module CB2S
+    module: CB2S
+    product_key: keyjup78v54myhan
+    factory_product: jrsr2b2exkdoiq31
+    versions:
+      firmware: 1.1.17
+      base: '40.00'
+      protocol: '2.2'
+      lan: '3.4'
+      cad: 1.0.5
+      cd: 1.0.0
+      mcu:
+      - {type: 9, version: 1.1.17}
+    user_param_key: {bt1_lv: 0, bt1_pin: 7, bt1_type: 0, ch1_stat: 0, ch_cddpid1: 9, ch_dpid1: 1, ch_num: 1, chip_type: 0, crc: 62, ele_fun_en: 1, ele_pin: 26, ffc_select: 1, jv: 1.0.4, led1_lv: 1, led1_pin: 6, lose_vol: 180, module: CB2S, net_trig: 2, netled1_lv: 1,
+      netled1_pin: 10, netled_reuse: 1, over_cur: 17800, over_vol: 264, reset_t: 5, resistor: 1, rl1_lv: 1, rl1_pin: 8, rl1_type: 0, sel_pin_lv: 1, sel_pin_pin: 11, vi_pin: 24, vol_def: 0}
+    wifi_set_up: false
+    original_ap: SmartLife
+    notes: ['Matches the device file of 3202087 pin for pin (relay P8, LED P6, key P7, status LED P10, BL0937 SEL P11, CF P26, CF1 P24). The Cloudcutter entry of the v1.3.5 plug is a WB2S with the same pins (module and firmware differ), so a pin-for-pin
+        match does not tell the module: the module name is the part that does.']
+
+  - article: '3202086.2'
+    name: XXL LED Strip (10 m)
+    brand: LSC Smart Connect
+    origin: openbeken
+    chip: bk7231n
+    chip_source: module CBU
+    module: CBU
+    product_key: keyj3w8cmutjmwk5
+    factory_product: hsltadjcxvc7l2jk
+    versions:
+      firmware: 1.1.8
+      base: '40.00'
+      protocol: '2.3'
+      lan: '3.5'
+      cad: 1.0.5
+      cd: 1.0.0
+      mcu:
+      - {type: 9, version: 1.1.8}
+    user_param_key: {0err: 70, 1err: 40, CS: 15, Jsonver: 1.0.5, LedNum: 40, SCL: 14, adclimit: 1250, aging: 0, bitseq: 0, brifollow: 1, brightmax: 100, brightmin: 10, brightstep: 20, c_lv: 1, c_pin: 6, category: '0505', cdtime1: 60, cdtime2: 120, cdtime3: 180,
+      cmod: rgbcw, colormax: 100, colormaxp: 100, colormin: 10, colororder: 1, colorpfun: 1, crc: 70, ctrl_lv: 1, ctrl_pin: 22, customcode: 00ff, defbright: 100, defcolor: c, deftemp: 100, gmkb: 60, gmkg: 60, gmkr: 80, gmwb: 75, gmwg: 70, gmwr: 100, irfunc: 1,
+      irpin: 26, ismusic: 1, k1dfunc: 0, key_lv: 0, key_pin: 20, keyfunc: 1, knum: 1, ktime: 5, leaderr: 15, micpin: 23, micproc: 300, miso: 17, module: CBU, mosi: 16, onoffmode: 1, pairt: 180, pmemory: 1, pwmhz: 1000, remdmode: 0, rstbr: 50, rstcor: c,
+      rstnum: 3, rsttemp: 100, rstmode: 2, sensimax: 750, sensimin: 50, sfunc: 1, slidemod: 2, starterr: 20, title20: 0, totallen: 1000, w_lv: 1, w_pin: 24, wfcfg: spcl_auto, wfct: 3}
+    wifi_set_up: false
+    original_ap: SmartLife
+    notes: ['The second version of the XXL LED Strip (40 LEDs, order RBG, supply P22, key P20, IR P26, microphone P23, SPI data P16). The Tuya configuration says c_pin 6 and w_pin 24: cold white on P6, warm white on P24. The device file had them the other
+        way round (from the devices.esphome.io page, never tested) and was corrected to this backup.', 'Article .2 is a reading: the pins match no other version, and the firmware 1.1.8 is newer than the 1.0.18 of the first version.']
+
+  - article: '3211131'
+    name: Power Strip (3 Sockets + 2 USB)
+    brand: LSC Smart Connect
+    origin: openbeken
+    chip: bk7231n
+    chip_source: module CBU
+    module: CBU
+    product_key: keyjup78v54myhan
+    factory_product: mjpq7ehn8nupe4vn
+    user_param_key: {crc: 74, jv: 1.0.6, module: CBU, ch_num: 3}
+    wifi_set_up: false
+    notes: ['A second backup of the 3-socket strip (OpenBeken project): the same user_param_key, key for key, with the same factory product mjpq7ehn8nupe4vn as the first backup. It confirms that the configuration is the same across units (crc 74). Only the
+        identifying keys are repeated here.']
+
+  - name: Strip-family device (product key keyj3w8cmutjmwk5, firmware 1.1.2)
+    origin: openbeken
+    chip: bk7231n
+    chip_source: em_sys_env
+    product_key: keyj3w8cmutjmwk5
+    versions:
+      firmware: 1.1.2
+      base: '40.00'
+      protocol: '2.3'
+      lan: '3.5'
+      cad: 1.0.5
+      cd: 1.0.0
+      mcu:
+      - {type: 9, version: 1.1.2}
+    wifi_set_up: false
+    notes: ['No configuration and no schema, only the device info. The product key is the one of the whole strip family (3008407, 3202086, 3202653.1, 3216802), the firmware 1.1.2 sits between 1.0.18 and 1.1.8. Which strip it is is not known.']
+    article: ''
+
+  - article: '3202087'
+    name: Smart Plug with Energy Monitor
+    brand: LSC Smart Connect
+    origin: openbeken
+    chip: bk7231n
+    chip_source: module CB2S
+    module: CB2S
+    product_key: keyjup78v54myhan
+    factory_product: ewtmo9yydoyaam53
+    schema_id: fgn36o
+    versions:
+      firmware: 1.1.17
+      base: '40.00'
+      protocol: '2.2'
+      lan: '3.4'
+      cad: 1.0.5
+      cd: 1.0.0
+      mcu:
+      - {type: 100, version: 1.0.4}
+    user_param_key: {bt1_lv: 0, bt1_pin: 7, bt1_type: 0, ch1_stat: 0, ch_cddpid1: 9, ch_dpid1: 1, ch_num: 1, chip_type: 0, crc: 98, ele_fun_en: 1, ele_pin: 26, ffc_select: 1, jv: 1.0.4, led1_lv: 1, led1_pin: 6, lose_vol: 180, module: CB2S, net_trig: 4, netled1_lv: 1,
+      netled1_pin: 10, netled_reuse: 1, over_cur: 17800, over_vol: 264, reset_t: 5, resistor: 1, rl1_lv: 1, rl1_pin: 8, rl1_type: 0, sel_pin_lv: 1, sel_pin_pin: 11, vi_pin: 24, vol_def: 0}
+    wifi_set_up: true
+    original_ap: SmartLife
+    datapoints: [1 bool rw, 9 value rw 0..86400 step 1 scale 0, 17 value ro 0..50000 step 100 scale 3, 18 value ro 0..30000 step 1 scale 0, 19 value ro 0..80000 step 1 scale 1, 20 value ro 0..5000 step 1 scale 1, 21 value ro 0..5 step 1 scale 0, 22 value
+        ro 0..1000000 step 1 scale 0, 23 value ro 0..1000000 step 1 scale 0, 24 value ro 0..1000000 step 1 scale 0, 25 value ro 0..1000000 step 1 scale 0, 26 bitmap ro maxlen 6, '38 enum rw [off, on, memory]', '40 enum rw [relay, pos, none, on]']
+    datapoint_names: {1: 'switch_1: relay', 9: countdown_1, 17: 'add_ele: energy (kWh, scale 3)', 18: 'cur_current: current (mA)', 19: 'cur_power: power (W, scale 1)', 20: 'cur_voltage: voltage (V, scale 1)', 21: test_bit, 22: 'voltage_coe: calibration',
+      23: 'electric_coe: calibration', 24: 'power_coe: calibration', 25: 'electricity_coe: calibration', 26: fault, 38: 'relay_status: power-on state', 40: 'light_mode: LED mode'}
+    notes: ['The same hardware as the other 3202087 backup (relay P8, LED P6, key P7, status LED P10, BL0937 SEL P11, CF P26, CF1 P24), another configuration revision: crc 98 instead of 62 and net_trig 4 instead of 2, firmware 1.1.17 with jv 1.0.4.', 'The
+        names of the datapoints are the Tuya standard codes of the plug category (the schema stores none), so they are a mapping, not a read value. The sub-MCU entry of type 100 has the version 1.0.4 = jv: it is the version of the configuration, not a chip
+        (the 3-socket strip shows the same with 1.0.6).']
+
+  - name: LED Strip (60 LEDs, RGB + cold/warm white PWM)
+    brand: LSC Smart Connect (assumed)
+    origin: openbeken
+    chip: bk7231n
+    chip_source: module CBU
+    module: CBU
+    schema_id: e1mprz1s
+    user_param_key: {0err: 70, 1err: 40, CS: 15, Jsonver: 1.0.3, LedNum: 60, SCL: 14, adclimit: 2400, aging: 0, beaconrc: 0, bitseq: 0, brifollow: 0, brightmax: 50, brightmin: 10, brightstep: 20, c_lv: 1, c_pin: 8, category: '0505', cdtime1: 60, cdtime2: 120,
+      cdtime3: 180, cmod: rgbcw, colormax: 50, colormaxp: 50, colormin: 10, colororder: 2, colorpfun: 1, crc: 93, ctrl_lv: 1, ctrl_pin: 22, customcode: 00ef, cwmaxp: 100, defbright: 100, defcolor: c, deftemp: 0, gmkb: 60, gmkg: 60, gmkr: 80, gmwb: 75, gmwg: 70,
+      gmwr: 100, irfunc: 1, irpin: 26, ismusic: 1, k1dfunc: 3, key_lv: 0, key_pin: 9, keyfunc: 1, knum: 1, ktime: 3, leaderr: 15, micpin: 23, micproc: 800, miso: 17, module: CBU, mosi: 16, notdisturb: 0, onoffmode: 1, pairt: 606, pmemory: 1, pwmhz: 1000,
+      remdmode: 0, rstbr: 50, rstcor: c, rstmode: 2, rstnum: 3, rsttemp: 0, sensimax: 300, sensimin: 100, sfunc: 5, slidemod: 2, starterr: 20, title20: 1, totallen: 2000, w_lv: 1, w_pin: 7, wfcfg: spcl_auto, wfct: 3}
+    wifi_set_up: true
+    region: EU
+    datapoints: [20 bool rw, '21 enum rw [white, colour, scene, music]', 22 value rw 10..1000 step 1 scale 0, 23 value rw 0..1000 step 1 scale 0, 24 string rw maxlen 255, 26 value rw 0..86400 step 1 scale 0, 27 string wr maxlen 255, 33 raw rw, 46 value ro
+        1..10000 step 1 scale 0, 47 value ro 1..1024 step 1 scale 0, 52 raw rw, 53 value rw 1..1000 step 1 scale 1, 56 raw rw, 61 raw rw]
+    notes: ['60 addressable LEDs (colororder 2) on P16 plus cold white on P8 and warm white on P7 (PWM), supply P22, key P9, IR P26, microphone P23, totallen 2000. No device info in the backup, so no product key; the pin set matches none of the project''s
+        strips. The datapoint 53 has scale 1, the Monitor Strip and the XXL Strip have it without.', Colour order 2 has no confirmation yet (0 = RGB and 1 = RBG are); read as GRB.]
+    article: ''
+
+  - name: Single-colour bulb (white, category 0501)
+    brand: LSC Smart Connect (assumed)
+    origin: openbeken
+    chip: bk7231t
+    chip_source: em_sys_env BK7231S_2M (the S variant of the BK7231T with 2 MB flash) and module WBLC5
+    module: WBLC5
+    product_key: keytg5kq8gvkv9dh
+    schema_id: 0000031z9j
+    versions: {firmware: 2.9.15, base: '40.00', protocol: '2.2', lan: '3.3', cad: 1.0.2, cd: 1.0.0}
+    user_param_key: {Jsonver: 1.1.8, brightmax: 100, brightmin: 10, c_lv: 1, c_pin: 24, cagt: 40, category: '0501', cmod: c, colormax: 100, colormin: 10, crc: 61, cwmaxp: 100, cwtype: 0, defbright: 100, defcolor: c, deftemp: 100, dmod: 0, module: WBLC5,
+      onoffmode: 1, pmemory: 1, prodagain: 1, pwmhz: 3000, remdmode: 0, rgbt: 0, rstbr: 50, rstcor: c, rstnum: 3, rsttemp: 100, title20: 1, wfcfg: spcl_auto, wfct: 3, wt: 0}
+    wifi_set_up: true
+    region: EU
+    original_ap: SmartLife
+    datapoints: [20 bool rw, '21 enum rw [white, colour, scene, music]', 22 value rw 10..1000 step 1 scale 0, 25 string rw maxlen 255, 26 value rw 0..86400 step 1 scale 0, 28 string wr maxlen 255, 30 raw rw, 31 raw rw, 32 raw rw, 33 raw rw, 41 bool rw]
+    notes: ['One white PWM channel on P24, 3000 Hz, active high; dmod 0. A bulb of the family of product key keytg5kq8gvkv9dh (all the white and colour bulbs); the datapoint set is the one of a white bulb, without the colour (24) and temperature (23) datapoints.',
+      'Which Action article this is is not known. The module WBLC5 is the ''LC'' (lamp) module of the WB family, a BK7231T.']
+    article: ''
+
+  - article: '3202088'
+    name: Smart Plug with Energy Monitor
+    brand: LSC Smart Connect
+    origin: openbeken
+    chip: bk7231t
+    chip_source: em_sys_env BK7231S_2M and module WB2S
+    module: WB2S
+    product_key: keym9qkuywghyrvs
+    schema_id: ell13w
+    versions: {firmware: 1.3.5, base: '40.00', protocol: '2.2', lan: '3.3', cad: 1.0.2, cd: 1.0.0}
+    user_param_key: {bt1_lv: 0, bt1_pin: 7, bt1_type: 0, ch1_stat: 0, ch_cddpid1: 9, ch_dpid1: 1, ch_num: 1, chip_type: 0, crc: 10, ele_pin: 26, ffc_select: 1, jv: 1.2.0, led1_lv: 1, led1_pin: 8, lose_vol: 180, module: WB2S, net_trig: 2, netled1_lv: 1, netled1_pin: 10,
+      netled_reuse: 1, over_cur: 17800, over_vol: 264, reset_t: 5, resistor: 1, rl1_lv: 1, rl1_pin: 6, rl1_type: 0, sel_pin_lv: 1, sel_pin_pin: 11, vi_pin: 24, vol_def: 0}
+    wifi_set_up: true
+    region: EU
+    original_ap: SmartLife
+    datapoints: [1 bool rw, 9 value rw 0..86400 step 1 scale 0, 17 value ro 0..50000 step 100 scale 3, 18 value ro 0..30000 step 1 scale 0, 19 value ro 0..80000 step 1 scale 1, 20 value ro 0..5000 step 1 scale 1, 21 value ro 0..5 step 1 scale 0, 22 value
+        ro 0..100000000 step 1 scale 0, 23 value ro 0..100000000 step 1 scale 0, 24 value ro 0..1000000000 step 1 scale 0, 25 value ro 0..1000000 step 1 scale 0, 26 bitmap ro maxlen 6, '38 enum rw [off, on, memory]', '39 enum rw [relay, pos, none, on]']
+    notes: ['Identical, key for key, to the Cloudcutter entry ''lsc-3202087-plug-with-energy-monitoring-v1.3.5''. The pins (relay P6, LED P8, key P7, status LED P10, BL0937 SEL P11, CF P26, CF1 P24) are those of the device file 3202088 (BK7231T); the CB2S
+        plugs with the relay on P8 are 3202087. So the article is 3202088 by the pins; the Cloudcutter file name says 3202087.', 'A different product key and schema from the CB2S plugs (keyjup78v54myhan), and the LED mode is datapoint 39 here, 40 on the
+        newer plugs.']
+
+  - article: 3202087.1-2
+    name: Smart Plug with Energy Monitor
+    brand: LSC Smart Connect
+    chip: bk7238
+    chip_source: em_sys_env (T1)
+    module: T1-2S-NL
+    product_key: keykmm3rjyqy5r8p
+    schema_id: e1n2e16w
+    versions:
+      firmware: 1.0.2
+      base: '40.00'
+      protocol: '2.3'
+      lan: '3.5'
+      cad: 1.0.5
+      cd: 1.0.0
+      mcu:
+      - {type: 9, version: 1.0.2}
+    user_param_key: {ble_pair_time: 30, bt1_lv: 0, bt1_pin: 26, ch1_stat: 2, ch_cddpid1: 9, ch_dpid1: 1, ch_num: 1, chip_type: 0, crc: 73, ele_fun_en: 1, ele_pin: 6, ffc_select: 0, jv: 1.0.2, led1_lv: 0, led1_pin: 9, lose_vol: 170, module: T1-2S-NL, net_trig: 2,
+      netled1_lv: 0, netled1_pin: 11, netled_reuse: 0, netn_led: 0, nety_led: 1, over_cur: 18000, over_vol: 280, reset_t: 3, resistor: 1, rl1_lv: 1, rl1_pin: 24, sel_pin_lv: 1, sel_pin_pin: 1, vi_pin: 8, vol_def: 0}
+    wifi_set_up: true
+    country: { active: DE }
+    datapoints:
+      - "1 bool rw"
+      - "9 value rw 0..86400 step 1 scale 0"
+      - "17 value ro 0..50000 step 100 scale 3 trigger direct"
+      - "18 value ro 0..30000 step 1 scale 0"
+      - "19 value ro 0..80000 step 1 scale 1"
+      - "20 value ro 0..5000 step 1 scale 1"
+      - "21 value ro 0..5 step 1 scale 0"
+      - "22 value ro 0..1000000 step 1 scale 0"
+      - "23 value ro 0..1000000 step 1 scale 0"
+      - "24 value ro 0..1000000 step 1 scale 0"
+      - "25 value ro 0..1000000 step 1 scale 0"
+      - "26 bitmap ro maxlen 6"
+      - "38 enum rw [off, on, memory]"
+      - "39 bool rw"
+      - "40 enum rw [relay, pos, none, on]"
+      - "41 bool rw"
+      - "42 string rw maxlen 255"
+      - "43 string rw maxlen 255"
+      - "44 string rw maxlen 255"
+    storage: [RLY_STAT, measure_rslt, ap_info_v2, bt_encrpt_v2, kv.meta.report, timer_arr, timer_full_key, rcs.active, kv.ccode.avtive]
+    notes: ['First-hand backup of the owner (earlier the same configuration from the OpenBeken list), ltchiptool reads the same: relay P24, LED P9, key P26, status LED P11 (active low), BL0937 SEL P1, CF P6, CF1 P8, 1 mOhm shunt. That is variant 2 of the device file 3202087.1 and the board of 3202087.2, so variant 2 is the default now. The other one (3202087.1-1, from the OpenBeken list) has the status LED elsewhere and is not confirmed.',
+      'Protection of the original firmware: off above 18 A (over_cur 18000), above 280 V (over_vol) and below 170 V (lose_vol), which shows the units of these keys.',
+      'The schema: 17 energy (kWh, scale 3), 18 current (mA), 19 power (W, scale 1), 20 voltage (V, scale 1), 21 to 26 test, calibration and fault values, 38 power-on behaviour, 39 a switch of its own (on the CB2S strips 39 is missing and 40 is the LED mode), 40 LED mode, 41 child lock, 42 to 44 timers.',
+      'New keys: ble_pair_time (30 s of BLE pairing), storage RLY_STAT (relay state), measure_rslt (HEX:01, probably the result of the energy calibration; guess), ap_info_v2 (the WiFi network, not kept here).']
+
+  - name: Device with an own product key (pk inlakmu7zngkf35i)
+    origin: openbeken
+    product_key: inlakmu7zngkf35i
+    firmware_key: keyespmfhdd3nejx
+    schema_id: fau4i0
+    versions:
+      firmware: 1.0.6
+      base: '40.00'
+      protocol: '2.3'
+      lan: '3.5'
+      cad: 1.0.5
+      cd: 1.0.0
+      mcu:
+      - {type: 9, version: 1.0.6}
+    wifi_set_up: false
+    storage: [rcs.active, tuya_seed, wf_start_md, timer_arr]
+    notes: ['The first backup where the product key (pk) and the firmware key (firmk) differ: pk inlakmu7zngkf35i has no ''key'' prefix, firmk keyespmfhdd3nejx has. The HDMI Sync Boxes show the same kind of pk without the prefix (aceyfgaokqwk4nzj, qlacxsuaivz6ucvj):
+        a product registered on the maker''s own Tuya account, built from a firmware template (firmk). So pk names the product, firmk the family it was built from (a reading).', 'No user_param_key and no schema in the backup, the time zone setting is +00:00
+        (the others +01:00); chip and product are not known.']
+    article: ''
+
+  - article: "3225182"
+    name: Aurora Desk Lamp
+    brand: LSC Smart Connect
+    origin: first-hand
+    chip: bk7238
+    chip_source: em_sys_env of the storage (T1)
+    module: ""
+    product_key: keyys93savt95hcu
+    factory_product: qjfe3uha8xfvn99b
+    schema_id: e1o3bj2o
+    versions: { firmware: 0.0.38, base: "40.00", protocol: "2.3", lan: "3.5", cad: 1.0.5, cd: 1.0.0, mcu: [{ type: 9, version: 0.0.38 }] }
+    user_param_key: null
+    wifi_set_up: true
+    pairing: { sm_mode: -1 }
+    original_ap: SmartLife
+    datapoints:
+      - "20 bool rw switch_led"
+      - "21 enum rw work_mode [white, colour, scene, music]"
+      - "22 value rw 10..1000 step 1 scale 0 bright_value"
+      - "23 value rw 0..1000 step 1 scale 0 temp_value"
+      - "24 string rw maxlen 255 colour_data"
+      - "26 value rw 0..86400 step 1 scale 0 countdown"
+      - "27 string wr maxlen 255 music_data"
+      - "28 string wr maxlen 255 control_data"
+      - "101 bool rw up_light"
+      - "102 bool rw mid_light"
+      - "103 bool rw down_light"
+      - "104 enum rw up_light_mode [1, 2, 3, 4, 5, 6, 7, 8]"
+      - "105 raw rw local_music"
+      - "106 enum rw mode_switch [colour, mode]"
+      - "107 enum rw music_mode [1, 2, 3, 4, 5, 6]"
+      - "108 value rw 1..100 step 1 scale 0 music_speed"
+      - "109 value ro 0..1440 step 1 scale 0 countdown_time"
+      - "110 value rw 10..1000 step 1 scale 0 up_bright"
+    storage: [ap_info_v2, em_sys_env, gw_ai, gw_bi, gw_di, gw_wsm, is_stride, kv.ccode.avtive, kv.ccode.mf, last_reset_info_new, rcs.active, timer_arr, tls_ca_cnt, wf_start_md]
+    notes:
+      - Category dd (strip light) in the schema service, the standard datapoints 20..28 plus three lighting zones (101 up, 102 mid, 103 down) with their own modes and an upper brightness (110).
+      - The storage has no user_param_key and no schema (never paired), the pins are built into the original firmware. The schema comes from the schema service (docs/products/schemas/e1o3bj2o.json).
+      - "No Tuya MCU does the work: the Dynamic firmware and a Tuya MCU light got no answer on P10/P11, the BK7238 drives the LEDs itself. Pins found with the pin test firmware (lib/dump/pin_test.yaml), each tried by hand: the projection on the ceiling red P7, green P26, blue P6, white P24 (RGBW, PWM); the centre of the head is addressable LEDs on P16 with the supply P22 (independent of the PWM channels); base light cold white P9, warm white P8. Keys: P20 (mode) and P28 (power) as ADC lines, at rest 1.56 V and 2.45 V, a press pulls them to 0 V (power takes P20 down too); as plain digital inputs they never changed. The original firmware's pins are built into it (no user_param_key)."
+
+  - article: '3225458'
+    name: Decorative Table Lamp
+    brand: LSC Smart Connect
+    origin: first-hand
+    chip: bk7238
+    chip_source: module T1-U-HL
+    module: T1-U-HL
+    product_key: keytfesxxsqewnqy
+    versions: {firmware: 1.0.43}
+    user_param_key: {Jsonver: 1.0.0, brightmin: 10, gmwb: 75, title20: 1, gmwg: 70, wfcfg: spcl_auto, colormin: 10, pmemory: 1, gmkb: 60, pairt: 18, cmod: rgbcw, mixway: 0, cwtype: 0, rstbr: 50, remote_switch: 1, control_priority: 1, colormax: 100, iicw: 3,
+      notdisturb: 0, module: T1-U-HL, iicsda: 26, cwmaxp: 100, dmod: 6, iicc: 4, brightmax: 100, iicg: 1, wfct: 10, iicr: 2, defbright: 100, rstcor: r, rstnum: 3, deftemp: 100, bleonoff: 1, dccur: 14, iicb: 0, iicscl: 6, wt: 20, onofftime: 800, prodagain: 0,
+      remdmode: 3, cagt: 20, drgbcur: 12, colorpfun: 0, gmwr: 1}
+    wifi_set_up: true
+    notes: ['Confirms the device file: clock P6 and data P26 (iicscl, iicsda), dmod 6 (a driver on two wires), currents drgbcur 12 and dccur 14, cmod rgbcw. The channels iicr 2, iicg 1, iicb 0, iicc 4, iicw 3 count from 0.', 'No datapoint schema stored in
+        the backup. The first run of the Dynamic firmware 2.0.2 did not find it: the device was not in its list yet (the detection had no pin roles for the two-wire driver).']

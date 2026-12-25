@@ -11,13 +11,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
   device_product_name: Ceiling Lamp 1500 lm
   device_product_names: { de: Deckenlampe 1500 lm }
   device_product_id: 3206306
+  device_firmware_build:  2
   device_researched_by: Anbraten
   device_reference:     https://devices.esphome.io/devices/LSC-Smart-Connect-1500lm-22W-Ceiling-Lamp/
 

@@ -1,0 +1,64 @@
+# LSC Smart Connect IR Panel Heater 500 W (EAN / model number 0742978017955, the old model)
+# Infrared panel heater with thermostat, heating modes, timer and a Tuya MCU. Tuya WBR3 module (RTL8720CF).
+#
+# EXPERIMENTAL, not tested with this project yet: written from the datapoint list of someone else's Tasmota
+# template, nobody has run this firmware on the heater. Tell us how it goes.
+#
+# The module: the heater has a Tuya WBR3, and the WBR3 is a Realtek RTL8720CF (AmebaZ2) module: Tuya sells
+# no Beken module under that name. (blakadder's template calls the base "ESP8266" and says the module
+# "needs to be replaced" by an ESP module, that is its way to run Tasmota, which has no Realtek support.)
+# This file is for the original module: the Realtek board of this project (lib/boards/rtl8720cf.yaml).
+# Getting the firmware onto a WBR3: over WiFi, if the original firmware allows an OTA (Tuya firmware before
+# its patches can be moved with tuya-cloudcutter, the database lists the WBR3 under the chip RTL8720CF), or
+# over the serial port, which needs the strapping pad PA00 on the bottom of the module (see the board file).
+#
+# Wiring of the MCU: the template says the MCU sits on the module's serial port with "no other pin" used.
+# The board file assumes UART0 (PA14 TX, PA13 RX), which is NOT verified: if the heater stays silent in the
+# log of `debug: true`, try the pair PA11 / PA12 with device_pin_mcu_tx / device_pin_mcu_rx. The log is only
+# available over WiFi for that reason.
+#
+# Datapoints (blakadder's template, "Functions"):
+#
+#     1  power
+#     2  target temperature, whole degrees
+#     3  room temperature (built-in sensor), whole degrees
+#     4  heating mode, enum: 0 day, 1 eco, 2 P1, 3 P2, 4 P3, 5 Fr
+#     5  eco mode, on / off
+#     6  child lock, on / off
+#    10  heating timer in hours (a diagnostic entity)
+#    11  unknown
+#    19  timer, enum: 0 off, 1 60 min, 2 120 min, 3 180 min, 4 240 min, 5 300 min
+#    20  the timer as shown on the display, minutes
+#    26  error report
+#   103  dim the display
+#   104  unknown
+#   105  unknown
+#
+# What is not known, and how it is handled:
+#   - The types of 5, 6, 10, 20, 26 and 103 are not in the source. They are read as on / off (5, 6, 103) and
+#     as numbers (10, 20, 26) and shown as they come. 10, 20 and 26 are diagnostic entities, off until you
+#     look for them. If one of them shows nothing, `debug: true` lists what the heater reports.
+#   - The temperature range is not in the source. The climate entity offers 5 to 35 degrees
+#     (device_heater_min_temperature / _max_temperature), the MCU keeps its own limits.
+#   - What "P1", "P2", "P3" and "Fr" are is not said: probably programs and frost protection, they keep
+#     their names. The mode "eco" and the eco switch (5) may be the same thing twice.
+#   - 11, 104 and 105 are left alone.
+#
+# Research: blakadder, Tasmota template https://templates.blakadder.com/lsc_smart_connect_0742978017955.html
+# Implemented from that source, not tested with this project yet: tell us how it goes.
+# The Action article number of the heater is not known to us, the number above is the one of the template.
+# (Its sister, the 2000 W convector heater 3012731, has no datapoint list anywhere we could find.)
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: rtl8720cf
+  device_type: heater/tuya_mcu_heater
+
+  device_product_name: IR Panel Heater 500 W
+  device_product_names: { de: Infrarot-Heizpaneel 500 W }
+  device_product_id: 0742978017955
+  device_firmware_build:  2
+  device_researched_by: blakadder (Tasmota template)
+  device_reference:     https://templates.blakadder.com/lsc_smart_connect_0742978017955.html

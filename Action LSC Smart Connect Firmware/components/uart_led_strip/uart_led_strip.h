@@ -7,6 +7,7 @@
 #include "esphome/components/uart/uart.h"
 #include "esphome/core/component.h"
 #include "esphome/core/hal.h"
+#include "esphome/core/version.h"
 
 namespace esphome::uart_led_strip {
 
@@ -30,8 +31,6 @@ class UARTLEDStripLightOutput : public light::AddressableLight, public uart::UAR
   }
 
  protected:
-  light::ESPColorView get_view_internal(int32_t index) const override;
-
   size_t buffer_size_() const { return this->num_leds_ * this->channel_colors_.bytes_per_led(); }
   void set_inhibited_(bool inhibited);
 
@@ -43,6 +42,13 @@ class UARTLEDStripLightOutput : public light::AddressableLight, public uart::UAR
   // Colours as the effects and the light state set them, one byte per channel.
   uint8_t *pixels_{nullptr};
   uint8_t *effect_data_{nullptr};
+
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  // How ESPHome gets at the pixels above. Older versions ask for a view of every pixel instead.
+  light::CorrectedBufferColorAccessor pixel_accessor_{};
+#else
+  light::ESPColorView get_view_internal(int32_t index) const override;
+#endif
 
   // What goes out of the UART: one byte per colour bit.
   uint8_t *frame_{nullptr};

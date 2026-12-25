@@ -1,0 +1,25 @@
+# LED driver: SPI0 peripheral of the LN882H, data on the MOSI pin.
+# Uses the project's own component, see components/ln882h_spi_led_strip/.
+#
+# ESPHome has no SPI bus on LibreTiny and `beken_spi_led_strip` is Beken only, so
+# the LN882H gets its own: one 16 bit SPI word per LED bit, the processor writes
+# them (no DMA), so keep it to 128 LEDs or fewer.
+#
+# Pins: P0..P12 and P19..P25. Set device_led_pin for the pin of the strip.
+
+substitutions:
+  device_led_pin: P6
+  device_led_chipset: WS2812
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [ln882h_spi_led_strip]
+
+light:
+  - platform: ln882h_spi_led_strip
+    pin: ${device_led_pin}
+    chipset: ${device_led_chipset}
+    num_leds: ${device_led_count}
+    channel_colors: ${device_led_channel_colors}
+    color_correct: ${ device_led_color_correct.split() }
+    <<: !include ../../shared/body.yaml

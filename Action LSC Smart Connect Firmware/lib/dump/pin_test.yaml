@@ -1,0 +1,97 @@
+# Pin test firmware for a BK7238 device nobody has a device file for yet: finds out which pin does what.
+# Flash it over the web page of the device (OTA Update), the hotspot "<hostname>-<mac>-fallback"
+# (password in ../core/network.yaml) comes up while no network is set.
+#
+# On the web page of the device:
+#   - "Input P0 ... P23": the state of pins as inputs with pull-up, also in the log. Press every key of the device
+#     and watch which one changes: that is the key, or the charging state, on that pin.
+#   - "ADC P20, P24, P26, P28": the voltage of these pins every 20 ms, in the log when it moves by 0.2 V. A key
+#     behind a resistor ladder, a touch IC or a battery divider shows here, not as high / low.
+#   - "Strip P16": the data pin of an addressable LED strip (32 pixels, RGB). Lit pixels mean a strip on P16. Leave
+#     the light alone while you try the keys: a change of it disturbs the ADC and looks like a key.
+#   - "Supply P22": many lights switch the power of their LEDs there. It is on from the start, because it may power
+#     the chip behind the keys as well.
+#   - P10 (the receive pin of UART1) listens with 9600 baud, hex bytes in the log: a chip behind the keys that sends
+#     a frame when one is pressed shows up there.
+#
+# What it does NOT do: no PWM, no device detection, no update, no Tuya MCU, nothing else is driven. All pins
+# listed are the ones the BK7238 has on its T1 module (lib/boards/bk7238.yaml).
+#
+# Built by hand (experiments, not part of the releases):
+#
+#   packages:
+#     pin_test: !include Action LSC Smart Connect Firmware/lib/dump/pin_test.yaml
+#   substitutions:
+#     firmware_components_source: Action LSC Smart Connect Firmware/components
+
+packages:
+  board: !include ../boards/bk7238.yaml
+
+  input_p0: !include { file: pin_test/input.yaml, vars: { pin: P0, debounce: 20ms } }
+  input_p1: !include { file: pin_test/input.yaml, vars: { pin: P1, debounce: 50ms } }
+  input_p6: !include { file: pin_test/input.yaml, vars: { pin: P6, debounce: 20ms } }
+  input_p7: !include { file: pin_test/input.yaml, vars: { pin: P7, debounce: 20ms } }
+  input_p8: !include { file: pin_test/input.yaml, vars: { pin: P8, debounce: 20ms } }
+  input_p9: !include { file: pin_test/input.yaml, vars: { pin: P9, debounce: 20ms } }
+  input_p11: !include { file: pin_test/input.yaml, vars: { pin: P11, debounce: 50ms } }
+  input_p14: !include { file: pin_test/input.yaml, vars: { pin: P14, debounce: 20ms } }
+  input_p15: !include { file: pin_test/input.yaml, vars: { pin: P15, debounce: 20ms } }
+  input_p17: !include { file: pin_test/input.yaml, vars: { pin: P17, debounce: 20ms } }
+  input_p21: !include { file: pin_test/input.yaml, vars: { pin: P21, debounce: 20ms } }
+  input_p23: !include { file: pin_test/input.yaml, vars: { pin: P23, debounce: 20ms } }
+
+  adc_p20: !include { file: pin_test/adc.yaml, vars: { pin: P20 } }
+  adc_p24: !include { file: pin_test/adc.yaml, vars: { pin: P24 } }
+  adc_p26: !include { file: pin_test/adc.yaml, vars: { pin: P26 } }
+  adc_p28: !include { file: pin_test/adc.yaml, vars: { pin: P28 } }
+
+substitutions:
+  device_hostname: pin-test
+  device_product_name: Pin Test
+  device_product_names: { de: Pin-Test }
+  device_product_id: pin-test
+
+esphome:
+  # Several devices in one network keep apart.
+  name_add_mac_suffix: true
+
+logger:
+  level: INFO
+  baud_rate: 0  # no serial log, P0 / P1 stay free as inputs (the web page and the API still log)
+
+ota:
+  - platform: web_server
+
+# The data pin of an addressable strip, only P16 works with the Beken SPI driver.
+light:
+  - platform: beken_spi_led_strip
+    id: pin_test_strip
+    name: Strip P16
+    pin: P16
+    num_leds: 32
+    chipset: ws2812
+    channel_colors: GRB
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+
+switch:
+  - platform: gpio
+    name: Supply P22
+    id: pin_test_supply_p22
+    pin: P22
+    restore_mode: ALWAYS_ON
+
+# The receive pin of UART1, where a Tuya MCU sits as well. 9600 baud is the Tuya default. Listens only.
+uart:
+  - id: pin_test_uart
+    rx_pin: P10
+    baud_rate: 9600
+    debug:
+      direction: RX
+      dummy_receiver: false
+      after: { timeout: 50ms }
+      sequence:
+        - lambda: UARTDebug::log_hex(direction, bytes, ' ');
+
+web_server:
+  include_internal: false

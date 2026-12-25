@@ -1,0 +1,3478 @@
+# Action entries of the Tuya Cloudcutter database (https://github.com/tuya-cloudcutter/tuya-cloudcutter.github.io,
+# folder devices): somebody else's devices, so PROBABLE, not confirmed. The product key, the schema, the
+# hardware configuration and the firmware profiles of every entry that names LSC, Action, Battletron or Eurodomest.
+#
+# Written by tools/product_database.py, do not edit by hand.
+# Refresh with: python tools/product_database.py snapshot --cloudcutter <database>/devices
+cloudcutter:
+- id: lsc-2578539-970719-rgbct-bulb-2.9.27
+  article: '2578539'
+  name: 2578539 970719 RGBCT Bulb 2.9.27
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.27
+  profiles:
+  - oem-bk7231s-light-ty-2.9.27-sdk-2.3.2-40.00
+  schemas:
+    0000047fqb:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string rw maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.9
+    brightmax: 100
+    brightmin: 10
+    cagt: 10
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormaxp: 100
+    colormin: 10
+    colorpfun: 1
+    crc: 15
+    cwmaxp: 100
+    cwtype: 0
+    dccur: 26
+    defbright: 100
+    defcolor: c
+    deftemp: 15
+    dmod: 6
+    drgbcur: 14
+    dwcur: 26
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    iicb: 2
+    iicc: 4
+    iicg: 0
+    iicr: 1
+    iicscl: 24
+    iicsda: 26
+    iicw: 3
+    mixway: 0
+    module: WBLC5
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 15
+    title20: 1
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-2578539-970719-rgbct-bulb-2.9.6
+  article: '2578539'
+  name: 2578539 970719 RGBCT Bulb 2.9.6
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.6
+  profiles:
+  - oem-bk7231s-light-ty-2.9.6-sdk-1.0.2-40.00
+  schemas:
+    000002k2v8:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.9
+    b_lv: 1
+    b_pin: 24
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 26
+    cagt: 20
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormin: 10
+    crc: 93
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    g_lv: 1
+    g_pin: 9
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    module: WBLC9
+    onoffmode: 1
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    r_lv: 1
+    r_pin: 8
+    remdmode: 0
+    rgbt: 20
+    rstbr: 100
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 0
+    w_lv: 1
+    w_pin: 7
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-2578539-970724-white-and-color-ambiance-e27-806lumen
+  article: '2578539'
+  name: 2578539 970724 White And Color Ambiance E27 806Lumen
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.16
+  profiles:
+  - oem-bk7231s-light-ty-2.9.16-sdk-1.0.8-40.00
+  schemas:
+    0000035mj7:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string rw maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.9
+    brightmax: 90
+    brightmin: 10
+    cagt: 20
+    category: '0505'
+    cmod: rgbcw
+    colormax: 90
+    colormin: 10
+    colorpfun: 0
+    crc: 116
+    cwmaxp: 100
+    cwtype: 0
+    dccur: 29
+    defbright: 100
+    defcolor: c
+    deftemp: 8
+    dmod: 6
+    drgbcur: 14
+    dwcur: 29
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 35
+    gmwg: 35
+    gmwr: 50
+    iicb: 2
+    iicc: 4
+    iicg: 0
+    iicr: 1
+    iicscl: 24
+    iicsda: 26
+    iicw: 3
+    mixway: 0
+    module: WBLC5
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 8
+    title20: 1
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-2578685-970766-smart-plug-cb2s-v1.1.7
+  article: '2578685'
+  name: 2578685 970766 Smart Plug CB2S v1.1.7
+  manufacturer: LSC
+  product_key: abftp7lrx6vekuab
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.1.7
+  profiles:
+  - oem-bk7231n-plug-1.1.7-sdk-2.3.1-40.00
+  schemas:
+    000003a5wc:
+    - 1 bool rw
+    - 9 value rw 0..86400 step 1 scale 0
+    - 38 enum rw [off, on, memory]
+  user_param_key:
+    bt_type: 0
+    ch_cddpid1: 9
+    ch_dpid1: 1
+    ch_num: 1
+    crc: 91
+    ffc_select: 1
+    jv: 1.0.1
+    led1_lv: 1
+    led1_pin: 8
+    module: CB2S
+    net_trig: 2
+    netled1_lv: 1
+    netled1_pin: 26
+    netled_reuse: 0
+    netn_led: 0
+    nety_led: 1
+    reset_t: 3
+    rl1_lv: 1
+    rl1_pin: 6
+    total_bt_lv: 0
+    total_bt_pin: 7
+    total_stat: 2
+- id: lsc-2578685-970766-smart-plug-cb2s-v1.1.8
+  article: '2578685'
+  name: 2578685 970766 Smart Plug CB2S v1.1.8
+  manufacturer: LSC
+  product_key: keyjup78v54myhan
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.1.8
+  profiles:
+  - oem-bk7231n-plug-1.1.8-sdk-2.3.1-40.00
+  schemas:
+    000003a5wc:
+    - 1 bool rw
+    - 9 value rw 0..86400 step 1 scale 0
+    - 38 enum rw [off, on, memory]
+  user_param_key:
+    bt_type: 0
+    ch_cddpid1: 9
+    ch_dpid1: 1
+    ch_num: 1
+    crc: 91
+    ffc_select: 1
+    jv: 1.0.1
+    led1_lv: 1
+    led1_pin: 8
+    module: CB2S
+    net_trig: 2
+    netled1_lv: 1
+    netled1_pin: 26
+    netled_reuse: 0
+    netn_led: 0
+    nety_led: 1
+    reset_t: 3
+    rl1_lv: 1
+    rl1_pin: 6
+    total_bt_lv: 0
+    total_bt_pin: 7
+    total_stat: 2
+- id: lsc-3000267-970700-tunable-white-gu10-345lumen
+  article: '3000267'
+  name: 3000267 970700 Tunable White GU10 345Lumen
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.16
+  profiles:
+  - oem-bk7231s-light-ty-2.9.16-sdk-1.0.8-40.00
+  schemas:
+    0000035ip6:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.8
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 26
+    cagt: 20
+    category: '0502'
+    cmod: cw
+    colormax: 100
+    colormin: 10
+    crc: 54
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 8
+    dmod: 0
+    module: WBLC5
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    remdmode: 0
+    rgbt: 0
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 8
+    title20: 1
+    w_lv: 1
+    w_pin: 24
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3000272-970715-e27-wcw-bulb
+  article: '3000272'
+  name: 3000272 970715 E27 WCW Bulb
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 1.1.2
+  profiles:
+  - oem-bk7231s-light-ty-1.1.2-sdk-2.0.0-30.06
+  schemas:
+    000002k0ib:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 33 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.6
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 8
+    cagt: 10
+    category: '0502'
+    cmod: cw
+    colormax: 100
+    colormin: 10
+    crc: 8
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 0
+    dmod: 0
+    module: WB2L
+    onoffmode: 1
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 600
+    remdmode: 0
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 0
+    title20: 0
+    w_lv: 1
+    w_pin: 7
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-3000272-970716-tunable-white-e27-806lumen
+  article: '3000272'
+  name: 3000272 970716 Tunable White E27 806Lumen
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.16
+  profiles:
+  - oem-bk7231s-light-ty-2.9.16-sdk-1.0.8-40.00
+  schemas:
+    0000035lrj:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.8
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 24
+    cagt: 20
+    category: '0502'
+    cmod: cw
+    colormax: 100
+    colormin: 10
+    crc: 119
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 8
+    dmod: 0
+    module: WBLC5
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    remdmode: 0
+    rgbt: 0
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 8
+    title20: 1
+    w_lv: 1
+    w_pin: 26
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3000273-970717-tunable-white-e27-1400lumen
+  article: '3000273'
+  name: 3000273 970717 Tunable White E27 1400Lumen
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.15
+  profiles:
+  - oem-bk7231s-light-ty-2.9.15-sdk-1.0.8-40.00
+  schemas:
+    0000031h6x:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 33 raw rw
+    - 34 bool rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.8
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 8
+    cagt: 10
+    category: '0502'
+    cmod: cw
+    colormax: 100
+    colormin: 10
+    crc: 84
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 0
+    dmod: 0
+    module: WB2L
+    notdisturb: 0
+    onoffmode: 1
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 600
+    remdmode: 0
+    rgbt: 0
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 0
+    title20: 0
+    w_lv: 1
+    w_pin: 7
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-3000342-led-strip-v1.0.1
+  article: '3000342'
+  name: 3000342 LED Strip v1.0.1
+  manufacturer: LSC
+  product_key: keyhk5cysq93xene
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.0.1
+  profiles:
+  - oem-bk7231n-strip-ffc-mk-ty-1.0.1-sdk-ffcgroup-40.00
+  schemas:
+    000003iahf:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+    - 33 raw rw
+    - 41 bool rw
+  user_param_key:
+    0err: 70
+    1err: 40
+    Jsonver: 1.0.0
+    aging: 0
+    b_lv: 1
+    b_pin: 26
+    bitseq: 0
+    brightmax: 100
+    brightmin: 10
+    brightstep: 10
+    c_lv: 1
+    c_pin: 7
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormin: 10
+    crc: 70
+    customcode: 255
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 50
+    dmod: 0
+    g_lv: 1
+    g_pin: 24
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    ir: 9
+    irfunc: 1
+    irk10fun: 13
+    irk10val: 18
+    irk11fun: 14
+    irk11val: 22
+    irk12fun: 38
+    irk12val: 77
+    irk13fun: 15
+    irk13val: 64
+    irk14fun: 16
+    irk14val: 76
+    irk15fun: 17
+    irk15val: 4
+    irk16fun: 62
+    irk16val: 0
+    irk17fun: 18
+    irk17val: 10
+    irk18fun: 19
+    irk18val: 30
+    irk19fun: 20
+    irk19val: 14
+    irk1fun: 60
+    irk1val: 9
+    irk20fun: 63
+    irk20val: 26
+    irk21fun: 21
+    irk21val: 28
+    irk22fun: 22
+    irk22val: 20
+    irk23fun: 23
+    irk23val: 15
+    irk24fun: 79
+    irk24val: 12
+    irk25fun: 86
+    irk25val: 80
+    irk26fun: 87
+    irk26val: 81
+    irk27fun: 88
+    irk27val: 82
+    irk28fun: 89
+    irk28val: 83
+    irk29fun: 90
+    irk29val: 84
+    irk2fun: 61
+    irk2val: 29
+    irk30fun: 91
+    irk30val: 85
+    irk31fun: 92
+    irk31val: 86
+    irk32fun: 93
+    irk32val: 87
+    irk33fun: 94
+    irk33val: 88
+    irk34fun: 95
+    irk34val: 89
+    irk35fun: 96
+    irk35val: 90
+    irk36fun: 97
+    irk36val: 91
+    irk3fun: 51
+    irk3val: 31
+    irk4fun: 1
+    irk4val: 13
+    irk5fun: 8
+    irk5val: 25
+    irk6fun: 9
+    irk6val: 27
+    irk7fun: 10
+    irk7val: 17
+    irk8fun: 50
+    irk8val: 21
+    irk9fun: 12
+    irk9val: 23
+    irnightt: 30
+    irstep: 10
+    ismusic: 0
+    k1dfunc: 0
+    k2dfunc: 0
+    k2lfunc: 0
+    k2pin_lv: 0
+    k2pin_pin: 20
+    k2sdir: 0
+    k2sfunc: 2
+    k3dfunc: 0
+    k3lfunc: 0
+    k3pin_lv: 0
+    k3pin_pin: 14
+    k3sfunc: 1
+    key_lv: 0
+    key_pin: 22
+    keyfunc: 1
+    keynumber: 36
+    knum: 3
+    ktime: 5
+    leaderr: 15
+    module: CB3S
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    pwmhz: 1000
+    r_lv: 1
+    r_pin: 8
+    remdmode: 0
+    rstbr: 50
+    rstcor: c
+    rstmode: 2
+    rstnum: 3
+    rsttemp: 50
+    scenespct: 5
+    scgmod: 0
+    sfunc: 3
+    starterr: 70
+    title20: 0
+    w_lv: 1
+    w_pin: 6
+    wfcfg: spcl_auto
+    wfct: 3
+- id: lsc-3000342-led-strip-v2.0.0
+  article: '3000342'
+  name: 3000342 LED Strip v2.0.0
+  manufacturer: LSC
+  product_key: keynremrcjf97twe
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 2.0.0
+  profiles:
+  - oem-bk7231n-strip-ty-2.0.0-sdk-2.3.1-40.00
+  schemas:
+    0000047qe4:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+    - 42 string rw maxlen 255
+  user_param_key:
+    0err: 70
+    1err: 40
+    Jsonver: 1.0.4
+    adclimit: 2100
+    aging: 1
+    b_lv: 1
+    b_pin: 8
+    bitseq: 0
+    brightmax: 95
+    brightmem: 0
+    brightmin: 10
+    c_lv: 1
+    c_pin: 24
+    cagt: 30
+    category: '0505'
+    cmod: rgbcw
+    colormax: 82
+    colormin: 10
+    crc: 126
+    customcode: 239
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 50
+    defcolor: r
+    dmod: 0
+    g_lv: 1
+    g_pin: 7
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    ir: 26
+    irfunSet:
+    - - 2
+      - 1c
+    - - 3
+      - 1d
+    - - 58
+      - 1e
+    - - 59
+      - 1f
+    - - 8
+      - '00'
+    - - 9
+      - '01'
+    - - 10
+      - '02'
+    - - 81
+      - '03'
+    - - 21
+      - '04'
+    - - 22
+      - '05'
+    - - 23
+      - '06'
+    - - 80
+      - '07'
+    - - 38
+      - 08
+    - - 40
+      - 09
+    - - 43
+      - 0a
+    - - 63
+      - 0b
+    - - 50
+      - 0e
+    - - 48
+      - 0d
+    - - 45
+      - 0c
+    - - 62
+      - 0f
+    - - 92
+      - 10
+    - - 93
+      - 11
+    - - 91
+      - 12
+    - - 94
+      - 13
+    - - 108
+      - 14
+    - - 109
+      - 15
+    - - 110
+      - 16
+    - - 111
+      - 17
+    irfunc: 1
+    irkeytype: 1
+    irstep: 10
+    ismusic: 1
+    k1dfunc: 0
+    k4dfunc: 0
+    k4ldir: 0
+    k4lfunc: 0
+    k4pin_lv: 0
+    k4pin_pin: 17
+    k4sdir: 0
+    k4sfunc: 0
+    key_lv: 0
+    key_pin: 20
+    keyfunc: 1
+    knum: 1
+    ktime: 3
+    leaderr: 15
+    micpin: 23
+    micproc: 400
+    module: CBU
+    notdisturb: 0
+    onoffmode: 0
+    pairt: 180
+    pmemory: 1
+    prodagain: 1
+    pwmhz: 1000
+    r_lv: 1
+    r_pin: 6
+    remdmode: 0
+    rgbt: 30
+    rstbr: 30
+    rstcor: r
+    rstmode: 2
+    rstnum: 3
+    scenespct: 5
+    sensimax: 400
+    sensimin: 250
+    sfunc: 3
+    starterr: 70
+    title20: 0
+    w_lv: 1
+    w_pin: 9
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 30
+- id: lsc-3001686-970709-warm-white-smart-filament-e27-806lumen
+  article: '3001686'
+  name: 3001686 970709 Warm White Smart Filament E27 806Lumen
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.6
+  profiles:
+  - oem-bk7231s-light-ty-2.9.6-sdk-1.0.2-40.00
+  schemas:
+    000002326o:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.8
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 26
+    cagt: 20
+    category: '0502'
+    cmod: cw
+    colormax: 100
+    colormin: 10
+    crc: 1
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    module: WBLC5
+    onoffmode: 1
+    pmemory: 1
+    prodagain: 1
+    pwmhz: 3000
+    remdmode: 0
+    rgbt: 0
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 1
+    w_lv: 1
+    w_pin: 24
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3001700-970739-warm-white-smart-filament-e27-806lumen
+  article: '3001700'
+  name: 3001700 970739 Warm White Smart Filament E27 806Lumen
+  manufacturer: LSC
+  product_key: keyx7semxnwsecug
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 1.0.4
+  profiles:
+  - oem-bk7231s-ty-ffc-newdp-1.0.4-sdk-2.0.0-30.06
+  schemas:
+    0000020c4s:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 101 bool rw
+  user_param_key:
+    Jsonver: 1.1.6
+    brightmax: 100
+    brightmin: 5
+    c_lv: 1
+    c_pin: 26
+    cagt: 20
+    category: '0502'
+    cmod: cw
+    colormax: 100
+    colormin: 10
+    crc: 73
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    module: WB3L
+    onoffmode: 1
+    pmemory: 1
+    prodagain: 1
+    pwmhz: 3000
+    remdmode: 0
+    rgbt: 0
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 1
+    w_lv: 1
+    w_pin: 24
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3001702-970727-warm-white-ambiance-smart-filament-e14-470lumen
+  article: '3001702'
+  name: 3001702 970727 Warm White Ambiance Smart Filament E14 470Lumen
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.6
+  profiles:
+  - oem-bk7231s-light-ty-2.9.6-sdk-1.0.2-40.00
+  schemas:
+    0000023vfq:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.8
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 26
+    cagt: 20
+    category: '0502'
+    cmod: cw
+    colormax: 100
+    colormin: 10
+    crc: 1
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    module: WBLC5
+    onoffmode: 1
+    pmemory: 1
+    prodagain: 1
+    pwmhz: 3000
+    remdmode: 0
+    rgbt: 0
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 1
+    w_lv: 1
+    w_pin: 24
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3003366-oudoor-flood-light
+  article: '3003366'
+  name: 3003366 Oudoor Flood Light
+  manufacturer: LSC
+  product_key: key3pw4guvnat9ad
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 1.0.8
+  profiles:
+  - oem-bk7231s-light2-pir-mk-1.0.8-sdk-2.0.0-30.06
+  schemas:
+    000001ywi7:
+    - 20 bool rw
+    - 21 enum rw [white, colour]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 51 enum rw [auto, manual]
+    - 52 enum ro [pir, none]
+    - 53 enum rw [2000lux, 300lux, 50lux, 10lux, 5lux, now]
+    - 54 enum rw [low, middle, high]
+    - 55 value rw 5..3600 step 1 scale 0
+    - 56 bool rw
+    - 57 value ro 0..480 step 1 scale 0
+    - 58 value rw 1..480 step 1 scale 0
+    - 59 value rw 0..1000 step 1 scale 0
+  user_param_key:
+    Jsonver: 1.1.0
+    alarm_lv: 1
+    alarm_pin: 7
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 8
+    cagt: 20
+    category: '0502'
+    cmod: cw
+    colormax: 100
+    colormin: 10
+    cwmaxp: 200
+    cwtype: 0
+    daylight_limit: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    detec_range: 0
+    dimm_lv: 0
+    dimm_mode: 1
+    dimm_time: 5
+    dmod: 0
+    h_sense_lv: 2
+    hold_lv: 100
+    hold_mode: 1
+    hold_time: 5
+    ir_func: 1
+    ir_lv: 1
+    ir_pin: 1
+    l_sense_lv: 9
+    led_lv: 1
+    led_pin: 14
+    m_sense_lv: 5
+    module: WB3S
+    onoffmode: 0
+    pairt: 6
+    pir_lv: 1
+    pir_mode: 1
+    pir_pin: 6
+    pmemory: 1
+    preheat_time: 5
+    prodagain: 0
+    pwmhz: 1000
+    relay_lv: 1
+    relay_pin: 24
+    remdmode: 0
+    resume_time: 5
+    rstbr: 50
+    rstcor: c
+    rstmode: 0
+    rstnum: 3
+    rsttemp: 100
+    sense_lv: 1
+    sense_pin: 26
+    sense_pwmhz: 1000
+    title20: 0
+    w_lv: 1
+    w_pin: 9
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3004154-970742-led-mood-light-bk7231t-v1.1.6
+  article: '3004154'
+  name: 3004154 970742 LED Mood Light BK7231T v1.1.6
+  manufacturer: LSC
+  product_key: keys8pj5xkq8cmrm
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 1.1.6
+  profiles:
+  - oem-bk7231s-strip-ty-1.1.6-sdk-1.0.2-40.00
+  schemas:
+    000002q5yr:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 31 raw rw
+    - 32 raw rw
+    - 33 raw rw
+  user_param_key:
+    Jsonver: 1.1.6
+    aging: 1
+    b_lv: 1
+    b_pin: 26
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 8
+    cagt: 10
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormin: 10
+    crc: 85
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 0
+    dmod: 0
+    g_lv: 1
+    g_pin: 24
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    irfunc: 0
+    ismusic: 0
+    k1dfunc: 3
+    k4dfunc: 0
+    k4ldir: 0
+    k4lfunc: 0
+    k4pin_lv: 0
+    k4pin_pin: 6
+    k4sdir: 0
+    k4sfunc: 0
+    key_lv: 0
+    key_pin: 14
+    keyfunc: 1
+    knum: 1
+    ktime: 5
+    module: WB3S
+    notdisturb: 0
+    onoffmode: 0
+    pairt: 18
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 20000
+    r_lv: 1
+    r_pin: 9
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstmode: 2
+    rstnum: 3
+    rsttemp: 0
+    sfunc: 8
+    standtime: 500
+    title20: 0
+    w_lv: 1
+    w_pin: 6
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-3004154-970743-led-mood-light-bk7231n-v1.1.5
+  article: '3004154'
+  name: 3004154 970743 LED Mood Light BK7231N v1.1.5
+  manufacturer: LSC
+  product_key: keynremrcjf97twe
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.1.5
+  profiles:
+  - oem-bk7231n-strip-ty-1.1.5-sdk-2.3.1-40.00
+  schemas:
+    0000038gpt:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+    - 33 raw rw
+  user_param_key:
+    Jsonver: 1.0.0
+    aging: 0
+    b_lv: 1
+    b_pin: 26
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 7
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormin: 10
+    crc: 76
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 0
+    dmod: 0
+    g_lv: 1
+    g_pin: 24
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    irfunc: 0
+    ismusic: 0
+    k1dfunc: 3
+    key_lv: 0
+    key_pin: 14
+    keyfunc: 1
+    knum: 1
+    ktime: 5
+    module: CB3S
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    pwmhz: 20000
+    r_lv: 1
+    r_pin: 8
+    remdmode: 0
+    rstbr: 50
+    rstcor: c
+    rstmode: 2
+    rstnum: 3
+    rsttemp: 0
+    sfunc: 8
+    title20: 0
+    w_lv: 1
+    w_pin: 6
+    wfcfg: spcl_auto
+    wfct: 3
+- id: lsc-3004154-970743-led-mood-light-bk7231n-v2.0.0
+  article: '3004154'
+  name: 3004154 970743 LED Mood Light BK7231N v2.0.0
+  manufacturer: LSC
+  product_key: keynremrcjf97twe
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 2.0.0
+  profiles:
+  - oem-bk7231n-strip-ty-2.0.0-sdk-2.3.1-40.00
+  schemas:
+    0000038gpt:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+    - 33 raw rw
+  user_param_key:
+    Jsonver: 1.0.0
+    aging: 1
+    b_lv: 1
+    b_pin: 26
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 7
+    cagt: 10
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormin: 10
+    crc: 89
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 0
+    dmod: 0
+    g_lv: 1
+    g_pin: 24
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    irfunc: 0
+    ismusic: 0
+    k1dfunc: 3
+    key_lv: 0
+    key_pin: 14
+    keyfunc: 1
+    knum: 1
+    ktime: 5
+    module: CB3S
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 20000
+    r_lv: 1
+    r_pin: 8
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstmode: 2
+    rstnum: 3
+    rsttemp: 0
+    sfunc: 8
+    title20: 0
+    w_lv: 1
+    w_pin: 6
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-3004200-wifi-outdoor-dual-socket
+  article: '3004200'
+  name: 3004200 WiFi Outdoor Dual Socket
+  manufacturer: LSC
+  product_key: keya4gvchmtapm8n
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 1.0.7
+  profiles:
+  - oem-bk7231s-rnd-switch-1.0.7-sdk-2.0.0-30.06
+  schemas:
+    000001zi1l:
+    - 1 bool rw
+    - 2 bool rw
+    - 9 value rw 0..86400 step 1 scale 0
+    - 10 value rw 0..86400 step 1 scale 0
+    - 38 enum rw [off, on, memory]
+  user_param_key:
+    bt_type: 0
+    ch_cddpid1: 9
+    ch_cddpid2: 10
+    ch_dpid1: 1
+    ch_dpid2: 2
+    ch_flag1: 1
+    ch_flag2: 1
+    ch_num: 2
+    crc: 124
+    cyc_dpid: 42
+    inch_dp: 44
+    init_conf: 38
+    jv: 1.0.4
+    led_dp: 40
+    lock_dp: 41
+    module: WB3S
+    net_trig: 0
+    netled_lv: 0
+    netled_pin: 1
+    netn_led: 2
+    nety_led: 2
+    rand_dpid: 43
+    reset_t: 5
+    reuse_led_m: 1
+    rl_drvtime: 60
+    rl_off1_lv: 1
+    rl_off1_pin: 26
+    rl_off2_lv: 1
+    rl_off2_pin: 8
+    rl_on1_lv: 1
+    rl_on1_pin: 14
+    rl_on2_lv: 1
+    rl_on2_pin: 9
+    rl_type: 1
+    total_bt_lv: 0
+    total_bt_pin: 7
+    total_stat: 0
+- id: lsc-3004919-gu10-rgbct-bulb-v2.9.16
+  article: '3004919'
+  name: 3004919 GU10 RGBCT Bulb v2.9.16
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.16
+  profiles:
+  - oem-bk7231s-light-ty-2.9.16-sdk-1.0.8-40.00
+  schemas:
+    0000035lrl:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string rw maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.9
+    brightmax: 89
+    brightmin: 10
+    cagt: 20
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormaxp: 100
+    colormin: 10
+    colorpfun: 0
+    crc: 40
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 8
+    dmod: 3
+    ehccur: 4
+    ehwcur: 3
+    gmkb: 80
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    iicb: 2
+    iicc: 4
+    iicg: 0
+    iicr: 1
+    iicscl: 26
+    iicsda: 24
+    iicw: 3
+    module: WBLC5
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 8
+    title20: 1
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3004919-gu10-rgbct-bulb-v2.9.29
+  article: '3004919'
+  name: 3004919 GU10 RGBCT Bulb v2.9.29
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.29
+  profiles:
+  - oem-bk7231s-light-ty-2.9.29-sdk-2.3.2-40.00
+  schemas:
+    eiv7qg:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+    - 29 string rw maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 33 raw rw
+    - 34 bool rw
+    - 35 raw rw
+    - 41 bool rw
+    - 82 raw rw
+    - 209 raw rw
+    - 210 raw rw
+  user_param_key:
+    2235ccur: 1
+    2235wcur: 2
+    Jsonver: 1.1.9
+    brightmax: 87
+    brightmin: 10
+    cagt: 10
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormaxp: 100
+    colormin: 10
+    colorpfun: 1
+    crc: 109
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 15
+    dmod: 7
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    iicb: 2
+    iicc: 4
+    iicg: 1
+    iicr: 0
+    iicscl: 26
+    iicsda: 24
+    iicw: 3
+    mixway: 0
+    module: WBLC5
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 15
+    title20: 1
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-3004919-gu10-rgbct-bulb-v2.9.6
+  article: '3004919'
+  name: 3004919 GU10 RGBCT Bulb v2.9.6
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.6
+  profiles:
+  - oem-bk7231s-light-ty-2.9.6-sdk-1.0.2-40.00
+  schemas:
+    000002fj85:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.9
+    b_lv: 1
+    b_pin: 24
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 26
+    cagt: 20
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormin: 10
+    crc: 93
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    g_lv: 1
+    g_pin: 9
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    module: WBLC9
+    onoffmode: 1
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    r_lv: 1
+    r_pin: 8
+    remdmode: 0
+    rgbt: 20
+    rstbr: 100
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 0
+    w_lv: 1
+    w_pin: 7
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3005364-970796-wifi-smart-outdoor-garden-lamp
+  article: '3005364'
+  name: 3005364 970796 WiFi Smart Outdoor Garden Lamp
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.6
+  profiles:
+  - oem-bk7231s-light-ty-2.9.6-sdk-1.0.2-40.00
+  schemas:
+    000002kcu7:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+  user_param_key:
+    Jsonver: 1.1.8
+    b_lv: 1
+    b_pin: 8
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 24
+    cagt: 20
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormaxp: 100
+    colormin: 10
+    colorpfun: 0
+    crc: 38
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    g_lv: 1
+    g_pin: 6
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    module: WB2S
+    onoffmode: 1
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    r_lv: 1
+    r_pin: 7
+    remdmode: 0
+    rgbt: 20
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 0
+    w_lv: 1
+    w_pin: 26
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3005457-smart-outdoor-led-light-strip
+  article: '3005457'
+  name: 3005457 Smart Outdoor LED Light Strip
+  manufacturer: LSC
+  product_key: keynremrcjf97twe
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 2.0.0
+  profiles:
+  - oem-bk7231n-strip-ty-2.0.0-sdk-2.3.1-40.00
+  schemas:
+    000003umpz:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+  user_param_key:
+    0err: 70
+    1err: 40
+    Jsonver: 1.0.2
+    aging: 1
+    b_lv: 1
+    b_pin: 8
+    bitseq: 0
+    brightmax: 100
+    brightmem: 0
+    brightmin: 10
+    c_lv: 1
+    c_pin: 9
+    cagt: 30
+    category: '0504'
+    cmod: rgbc
+    colormax: 100
+    colormin: 10
+    crc: 48
+    customcode: 239
+    cwtype: 0
+    defbright: 50
+    defcolor: r
+    deftemp: 100
+    dmod: 0
+    g_lv: 1
+    g_pin: 7
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    ir: 20
+    irfunSet:
+    - - 60
+      - '00'
+    - - 61
+      - '01'
+    - - 3
+      - '02'
+    - - 2
+      - '03'
+    - - 8
+      - '04'
+    - - 9
+      - '05'
+    - - 10
+      - '06'
+    - - 124
+      - '07'
+    - - 117
+      - 08
+    - - 13
+      - 09
+    - - 14
+      - 0a
+    - - 91
+      - 0b
+    - - 15
+      - 0c
+    - - 16
+      - 0d
+    - - 17
+      - 0e
+    - - 90
+      - 0f
+    - - 118
+      - 10
+    - - 19
+      - 11
+    - - 20
+      - 12
+    - - 92
+      - 13
+    - - 21
+      - 14
+    - - 22
+      - 15
+    - - 23
+      - 16
+    - - 93
+      - 17
+    irfunc: 1
+    irkeytype: 1
+    irstep: 5
+    ismusic: 0
+    keyfunc: 0
+    leaderr: 15
+    module: CBU
+    notdisturb: 0
+    onoffmode: 1
+    pairt: 180
+    pmemory: 1
+    prodagain: 1
+    pwmhz: 5000
+    r_lv: 1
+    r_pin: 6
+    remdmode: 0
+    rgbt: 30
+    rstbr: 30
+    rstcor: r
+    rstnum: 3
+    rsttemp: 100
+    scenespct: 10
+    starterr: 70
+    title20: 0
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3006767-970820-tunable-white-downlight-360lumen
+  article: '3006767'
+  name: 3006767 970820 Tunable White Downlight 360Lumen
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.16
+  profiles:
+  - oem-bk7231s-light-ty-2.9.16-sdk-1.0.8-40.00
+  schemas:
+    0000030ou5:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 33 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.8
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 26
+    cagt: 10
+    category: '0502'
+    cmod: cw
+    colormax: 100
+    colormin: 10
+    crc: 113
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 0
+    dmod: 0
+    module: WB2S
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 600
+    remdmode: 0
+    rgbt: 0
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 0
+    title20: 1
+    w_lv: 1
+    w_pin: 24
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-3007213-970787-ceiling-light
+  article: '3007213'
+  name: 3007213 970787 Ceiling Light
+  manufacturer: LSC
+  product_key: key8u54q9dtru5jw
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.2.16
+  profiles:
+  - oem-bk7231n-light-ty-1.2.16-sdk-2.3.1-40.00
+  schemas:
+    000003csse:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.9
+    brightmax: 100
+    brightmin: 10
+    cagt: 10
+    campere: 25
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormin: 10
+    colorpfun: 0
+    crc: 103
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 32
+    dmod: 2
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    iicb: 0
+    iicc: 4
+    iicg: 1
+    iicr: 2
+    iicscl: 26
+    iicsda: 24
+    iicw: 3
+    mixway: 0
+    module: CBLC5
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 32
+    title20: 0
+    wampere: 70
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-3007257-970729-extra-warm-white-ambiance-smart-filament-e27-350lumen
+  article: '3007257'
+  name: 3007257 970729 Extra Warm White Ambiance Smart Filament E27 350Lumen
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 2.9.15
+  profiles:
+  - oem-bk7231s-light-ty-2.9.15-sdk-1.0.8-40.00
+  schemas:
+    0000031z9j:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 33 raw rw
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.1.8
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 24
+    cagt: 40
+    category: '0501'
+    cmod: c
+    colormax: 100
+    colormin: 10
+    crc: 61
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    module: WBLC5
+    onoffmode: 1
+    pmemory: 1
+    prodagain: 1
+    pwmhz: 3000
+    remdmode: 0
+    rgbt: 0
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 1
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 0
+- id: lsc-3008407-led-light-strip-v1.0.14
+  article: '3008407'
+  name: 3008407 LED Light Strip v1.0.14
+  manufacturer: LSC
+  product_key: keyj3w8cmutjmwk5
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.0.14
+  profiles:
+  - oem-bk7231n-slide-strip-ty-1.0.14-sdk-2.3.1-40.00
+  schemas:
+    000004b4sr:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 46 value ro 1..10000 step 1 scale 0
+    - 47 value ro 1..1024 step 1 scale 0
+    - 51 raw rw
+    - 52 raw rw
+    - 53 value rw 1..1000 step 1 scale 0
+    - 61 raw rw
+  user_param_key:
+    0err: 70
+    1err: 40
+    CS: 15
+    Jsonver: 1.0.5
+    LedNum: 20
+    SCL: 14
+    adclimit: 2400
+    aging: 1
+    bitseq: 0
+    brifollow: 1
+    brightmax: 70
+    brightmin: 10
+    brightstep: 20
+    c_lv: 1
+    c_pin: 24
+    cagt: 20
+    category: '0505'
+    cdtime1: 60
+    cdtime2: 120
+    cdtime3: 180
+    cmod: rgbcw
+    colormax: 54
+    colormaxp: 100
+    colormin: 10
+    colororder: 1
+    colorpfun: 1
+    crc: 32
+    ctrl_lv: 1
+    ctrl_pin: 6
+    customcode: 00ef
+    defbright: 50
+    defcolor: r
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    irfunc: 1
+    irfunset:
+    - - 14
+      - 1c
+    - - 15
+      - 1d
+    - - 3
+      - 1e
+    - - 2
+      - 1f
+    - - 19
+      - '00'
+    - - 23
+      - '01'
+    - - 27
+      - '02'
+    - - 95
+      - '03'
+    - - 20
+      - '04'
+    - - 22
+      - '05'
+    - - 26
+      - '06'
+    - - 96
+      - '07'
+    - - 21
+      - 08
+    - - 25
+      - 09
+    - - 29
+      - 0a
+    - - 97
+      - 0b
+    - - 36
+      - 0c
+    - - 41
+      - 0d
+    - - 46
+      - 0e
+    - - 10
+      - 0f
+    - - 12
+      - 10
+    - - 85
+      - 11
+    - - 13
+      - 12
+    - - 11
+      - 13
+    - - 89
+      - 14
+    - - 90
+      - 15
+    - - 91
+      - 16
+    - - 92
+      - 17
+    irpin: 26
+    ismusic: 1
+    k1dfunc: 0
+    key_lv: 0
+    key_pin: 7
+    keyfunc: 1
+    knum: 1
+    ktime: 5
+    leaderr: 15
+    micpin: 23
+    micproc: 800
+    miso: 17
+    module: CBU
+    mosi: 16
+    onoffmode: 0
+    pairt: 180
+    pmemory: 1
+    prodagain: 1
+    pwmhz: 1000
+    remdmode: 0
+    rgbt: 20
+    rstbr: 50
+    rstcor: r
+    rstmode: 2
+    rstnum: 3
+    sensimax: 300
+    sensimin: 100
+    sfunc: 1
+    slidemod: 0
+    starterr: 30
+    title20: 0
+    totallen: 500
+    w_lv: 1
+    w_pin: 9
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3008407-led-light-strip-v1.0.15
+  article: '3008407'
+  name: 3008407 LED Light Strip v1.0.15
+  manufacturer: LSC
+  product_key: keyj3w8cmutjmwk5
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.0.15
+  profiles:
+  - oem-bk7231n-slide-strip-ty-1.0.15-sdk-2.3.1-40.00
+  schemas:
+    000003vubl:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 46 value ro 1..10000 step 1 scale 0
+    - 47 value ro 1..1024 step 1 scale 0
+    - 51 raw rw
+    - 52 raw rw
+    - 53 value rw 1..1000 step 1 scale 1
+    - 61 raw rw
+  user_param_key:
+    0err: 70
+    1err: 40
+    CS: 15
+    Jsonver: 1.0.3
+    LedNum: 20
+    MISO: 17
+    SCL: 14
+    adclimit: 2400
+    aging: 1
+    bitseq: 0
+    brifollow: 1
+    brightmax: 50
+    brightmin: 10
+    brightstep: 20
+    c_lv: 1
+    c_pin: 9
+    cagt: 30
+    category: '0504'
+    cdtime1: 60
+    cdtime2: 120
+    cdtime3: 180
+    cdtime4: 240
+    cmod: rgbc
+    colormax: 60
+    colormaxp: 100
+    colormin: 10
+    colororder: 0
+    colorpfun: 1
+    crc: 17
+    ctrl_lv: 1
+    ctrl_pin: 6
+    customcode: d5d5
+    defbright: 100
+    defcolor: c
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    irfunc: 1
+    irfunset:
+    - - 14
+      - '01'
+    - - 15
+      - 27
+    - - 3
+      - 56
+    - - 2
+      - 51
+    - - 19
+      - 08
+    - - 23
+      - 18
+    - - 27
+      - 60
+    - - 62
+      - 45
+    - - 20
+      - 31
+    - - 22
+      - 34
+    - - 26
+      - '03'
+    - - 21
+      - 32
+    - - 25
+      - 33
+    - - 29
+      - 22
+    - - 30
+      - 13
+    - - 86
+      - 30
+    - - 12
+      - 41
+    - - 13
+      - 17
+    - - 74
+      - 40
+    - - 75
+      - 57
+    - - 77
+      - '07'
+    - - 34
+      - '04'
+    - - 69
+      - 14
+    - - 65
+      - 23
+    - - 73
+      - 39
+    - - 92
+      - 42
+    - - 91
+      - 25
+    - - 90
+      - 46
+    - - 89
+      - 16
+    - - 95
+      - 15
+    - - 96
+      - 24
+    - - 97
+      - 53
+    - - 98
+      - '06'
+    irpin: 20
+    ismusic: 1
+    k1dfunc: 0
+    k2dfunc: 0
+    k2lfunc: 0
+    k2pin_lv: 0
+    k2pin_pin: 22
+    k2sfunc: 4
+    k3dfunc: 0
+    k3lfunc: 0
+    k3pin_lv: 0
+    k3pin_pin: 7
+    k3sfunc: 6
+    key_lv: 0
+    key_pin: 24
+    keyfunc: 1
+    knum: 3
+    ktime: 5
+    leaderr: 15
+    micpin: 23
+    micproc: 800
+    miso: 17
+    module: CBU
+    mosi: 16
+    onoffmode: 0
+    pairt: 180
+    pmemory: 1
+    prodagain: 1
+    pwmhz: 5000
+    remdmode: 0
+    rgbt: 30
+    rgbtoch: 220
+    rgbtocs: 0
+    rgbtowh: 35
+    rgbtows: 700
+    rstbr: 30
+    rstcor: r
+    rstmode: 2
+    rstnum: 3
+    sensimax: 300
+    sensimin: 100
+    sfunc: 1
+    slidemod: 0
+    starterr: 20
+    title20: 0
+    totallen: 500
+    wfcfg: spcl_auto
+    wfct: 3
+- id: lsc-3008407-led-light-strip-v1.0.18
+  article: '3008407'
+  name: 3008407 LED Light Strip v1.0.18
+  manufacturer: LSC
+  product_key: keyj3w8cmutjmwk5
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.0.18
+  profiles:
+  - oem-bk7231n-slide-strip-ty-1.0.18-sdk-2.3.1-40.00
+  schemas:
+    000004b4sr:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 46 value ro 1..10000 step 1 scale 0
+    - 47 value ro 1..1024 step 1 scale 0
+    - 51 raw rw
+    - 52 raw rw
+    - 53 value rw 1..1000 step 1 scale 0
+    - 61 raw rw
+  user_param_key:
+    0err: 70
+    1err: 40
+    CS: 15
+    Jsonver: 1.0.5
+    LedNum: 20
+    SCL: 14
+    adclimit: 2400
+    aging: 1
+    bitseq: 0
+    brifollow: 1
+    brightmax: 70
+    brightmin: 10
+    brightstep: 20
+    c_lv: 1
+    c_pin: 24
+    cagt: 20
+    category: '0505'
+    cdtime1: 60
+    cdtime2: 120
+    cdtime3: 180
+    cmod: rgbcw
+    colormax: 54
+    colormaxp: 100
+    colormin: 10
+    colororder: 1
+    colorpfun: 1
+    crc: 32
+    ctrl_lv: 1
+    ctrl_pin: 6
+    customcode: 00ef
+    defbright: 50
+    defcolor: r
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    irfunc: 1
+    irfunset:
+    - - 14
+      - 1c
+    - - 15
+      - 1d
+    - - 3
+      - 1e
+    - - 2
+      - 1f
+    - - 19
+      - '00'
+    - - 23
+      - '01'
+    - - 27
+      - '02'
+    - - 95
+      - '03'
+    - - 20
+      - '04'
+    - - 22
+      - '05'
+    - - 26
+      - '06'
+    - - 96
+      - '07'
+    - - 21
+      - 08
+    - - 25
+      - 09
+    - - 29
+      - 0a
+    - - 97
+      - 0b
+    - - 36
+      - 0c
+    - - 41
+      - 0d
+    - - 46
+      - 0e
+    - - 10
+      - 0f
+    - - 12
+      - 10
+    - - 85
+      - 11
+    - - 13
+      - 12
+    - - 11
+      - 13
+    - - 89
+      - 14
+    - - 90
+      - 15
+    - - 91
+      - 16
+    - - 92
+      - 17
+    irpin: 26
+    ismusic: 1
+    k1dfunc: 0
+    key_lv: 0
+    key_pin: 7
+    keyfunc: 1
+    knum: 1
+    ktime: 5
+    leaderr: 15
+    micpin: 23
+    micproc: 800
+    miso: 17
+    module: CBU
+    mosi: 16
+    onoffmode: 0
+    pairt: 180
+    pmemory: 1
+    prodagain: 1
+    pwmhz: 1000
+    remdmode: 0
+    rgbt: 20
+    rstbr: 50
+    rstcor: r
+    rstmode: 2
+    rstnum: 3
+    sensimax: 300
+    sensimin: 100
+    sfunc: 1
+    slidemod: 0
+    starterr: 30
+    title20: 0
+    totallen: 500
+    w_lv: 1
+    w_pin: 9
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3009188-outdoor-spotlights
+  article: '3009188'
+  name: 3009188 Outdoor Spotlights
+  manufacturer: LSC
+  product_key: key8u54q9dtru5jw
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.2.16
+  profiles:
+  - oem-bk7231n-light-ty-1.2.16-sdk-2.3.1-40.00
+  schemas:
+    000003gw0m:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 33 raw rw
+    - 34 bool rw
+  user_param_key:
+    Jsonver: 1.0.0
+    b_lv: 1
+    b_pin: 6
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 7
+    cagt: 20
+    category: '0504'
+    cmod: rgbc
+    colormax: 100
+    colormin: 10
+    colorpfun: 0
+    crc: 42
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    g_lv: 1
+    g_pin: 24
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    module: CB2L
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    r_lv: 1
+    r_pin: 26
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 1
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 0
+- id: lsc-3200719-outdoor-flood-light
+  article: '3200719'
+  name: 3200719 Outdoor Flood Light
+  manufacturer: LSC
+  product_key: key9at4j5jt39aaf
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.3.22
+  profiles:
+  - oem-bk7231n-light-ty-1.3.22-sdk-2.3.3-40.00
+  schemas:
+    000004x6de:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 31 raw rw
+    - 32 raw rw
+    - 33 raw rw
+    - 34 bool rw
+  user_param_key:
+    Jsonver: 1.0.0
+    b_lv: 1
+    b_pin: 6
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 7
+    cagt: 20
+    category: '0504'
+    cmod: rgbc
+    colormax: 100
+    colormin: 10
+    colorpfun: 0
+    crc: 42
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    g_lv: 1
+    g_pin: 24
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    module: CB2L
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    r_lv: 1
+    r_pin: 26
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 1
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 0
+- id: lsc-3202086-xxl-led-strip-v1.0.0
+  article: '3202086'
+  name: 3202086 XXL LED Strip v1.0.0
+  manufacturer: LSC
+  product_key: keyj3w8cmutjmwk5
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.0.0
+  profiles:
+  - oem-bk7231n-slide-strip-ty-1.0.0-sdk-2.3.1-40.00
+  schemas:
+    000004re20:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 46 value ro 1..10000 step 1 scale 0
+    - 47 value ro 1..1024 step 1 scale 0
+    - 51 raw rw
+    - 52 raw rw
+    - 53 value rw 1..1000 step 1 scale 0
+    - 61 raw rw
+  user_param_key:
+    0err: 85
+    1err: 70
+    CS: 15
+    Jsonver: 1.0.5
+    LedNum: 40
+    SCL: 14
+    adclimit: 2400
+    aging: 1
+    bitseq: 0
+    brifollow: 0
+    brightmax: 87
+    brightmin: 10
+    brightstep: 20
+    c_lv: 1
+    c_pin: 9
+    cagt: 20
+    category: '0505'
+    cdtime1: 60
+    cdtime2: 120
+    cdtime3: 180
+    cmod: rgbcw
+    colormax: 100
+    colormaxp: 100
+    colormin: 10
+    colororder: 1
+    colorpfun: 1
+    crc: 96
+    ctrl_lv: 1
+    ctrl_pin: 6
+    customcode: 00ef
+    defbright: 100
+    defcolor: r
+    gmkb: 72
+    gmkg: 72
+    gmkr: 75
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    irfunc: 1
+    irfunset:
+    - - 14
+      - 1c
+    - - 15
+      - 1d
+    - - 3
+      - 1e
+    - - 2
+      - 1f
+    - - 19
+      - '00'
+    - - 23
+      - '01'
+    - - 27
+      - '02'
+    - - 95
+      - '03'
+    - - 20
+      - '04'
+    - - 22
+      - '05'
+    - - 26
+      - '06'
+    - - 96
+      - '07'
+    - - 21
+      - 08
+    - - 25
+      - 09
+    - - 29
+      - 0a
+    - - 97
+      - 0b
+    - - 36
+      - 0c
+    - - 41
+      - 0d
+    - - 46
+      - 0e
+    - - 10
+      - 0f
+    - - 12
+      - 10
+    - - 85
+      - 11
+    - - 13
+      - 12
+    - - 11
+      - 13
+    - - 89
+      - 14
+    - - 90
+      - 15
+    - - 91
+      - 16
+    - - 92
+      - 17
+    irpin: 26
+    ismusic: 1
+    k1dfunc: 0
+    key_lv: 0
+    key_pin: 7
+    keyfunc: 1
+    knum: 1
+    ktime: 5
+    leaderr: 55
+    micpin: 23
+    micproc: 800
+    miso: 17
+    module: CBU
+    mosi: 16
+    onoffmode: 0
+    pairt: 180
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    remdmode: 0
+    rgbt: 20
+    rstbr: 50
+    rstcor: r
+    rstmode: 2
+    rstnum: 3
+    sensimax: 300
+    sensimin: 80
+    sfunc: 1
+    slidemod: 0
+    starterr: 55
+    title20: 0
+    totallen: 1000
+    w_lv: 1
+    w_pin: 24
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3202086-xxl-led-strip-v1.0.18
+  article: '3202086'
+  name: 3202086 XXL LED Strip v1.0.18
+  manufacturer: LSC
+  product_key: keyj3w8cmutjmwk5
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.0.18
+  profiles:
+  - oem-bk7231n-slide-strip-ty-1.0.18-sdk-2.3.1-40.00
+  schemas:
+    000004re20:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 46 value ro 1..10000 step 1 scale 0
+    - 47 value ro 1..1024 step 1 scale 0
+    - 51 raw rw
+    - 52 raw rw
+    - 53 value rw 1..1000 step 1 scale 0
+    - 61 raw rw
+  user_param_key:
+    0err: 85
+    1err: 70
+    CS: 15
+    Jsonver: 1.0.5
+    LedNum: 40
+    SCL: 14
+    adclimit: 2400
+    aging: 1
+    bitseq: 0
+    brifollow: 0
+    brightmax: 87
+    brightmin: 10
+    brightstep: 20
+    c_lv: 1
+    c_pin: 9
+    cagt: 20
+    category: '0505'
+    cdtime1: 60
+    cdtime2: 120
+    cdtime3: 180
+    cmod: rgbcw
+    colormax: 100
+    colormaxp: 100
+    colormin: 10
+    colororder: 1
+    colorpfun: 1
+    crc: 96
+    ctrl_lv: 1
+    ctrl_pin: 6
+    customcode: 00ef
+    defbright: 100
+    defcolor: r
+    gmkb: 72
+    gmkg: 72
+    gmkr: 75
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    irfunc: 1
+    irfunset:
+    - - 14
+      - 1c
+    - - 15
+      - 1d
+    - - 3
+      - 1e
+    - - 2
+      - 1f
+    - - 19
+      - '00'
+    - - 23
+      - '01'
+    - - 27
+      - '02'
+    - - 95
+      - '03'
+    - - 20
+      - '04'
+    - - 22
+      - '05'
+    - - 26
+      - '06'
+    - - 96
+      - '07'
+    - - 21
+      - 08
+    - - 25
+      - 09
+    - - 29
+      - 0a
+    - - 97
+      - 0b
+    - - 36
+      - 0c
+    - - 41
+      - 0d
+    - - 46
+      - 0e
+    - - 10
+      - 0f
+    - - 12
+      - 10
+    - - 85
+      - 11
+    - - 13
+      - 12
+    - - 11
+      - 13
+    - - 89
+      - 14
+    - - 90
+      - 15
+    - - 91
+      - 16
+    - - 92
+      - 17
+    irpin: 26
+    ismusic: 1
+    k1dfunc: 0
+    key_lv: 0
+    key_pin: 7
+    keyfunc: 1
+    knum: 1
+    ktime: 5
+    leaderr: 55
+    micpin: 23
+    micproc: 800
+    miso: 17
+    module: CBU
+    mosi: 16
+    onoffmode: 0
+    pairt: 180
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    remdmode: 0
+    rgbt: 20
+    rstbr: 50
+    rstcor: r
+    rstmode: 2
+    rstnum: 3
+    sensimax: 300
+    sensimin: 80
+    sfunc: 1
+    slidemod: 0
+    starterr: 55
+    title20: 0
+    totallen: 1000
+    w_lv: 1
+    w_pin: 24
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20
+- id: lsc-3202087-plug-with-energy-monitoring-v1.3.5
+  article: '3202087'
+  name: 3202087 Plug with Energy Monitoring v1.3.5
+  manufacturer: LSC
+  product_key: keym9qkuywghyrvs
+  original_ap: SmartLife
+  chips:
+  - BK7231T
+  original_firmware:
+  - 1.3.5
+  profiles:
+  - oem-bk7231s-dltj-1.3.5-sdk-1.0.2-40.00
+  schemas:
+    ell13w:
+    - 1 bool rw
+    - 9 value rw 0..86400 step 1 scale 0
+    - 17 value ro 0..50000 step 100 scale 3
+    - 18 value ro 0..30000 step 1 scale 0
+    - 19 value ro 0..80000 step 1 scale 1
+    - 20 value ro 0..5000 step 1 scale 1
+    - 21 value ro 0..5 step 1 scale 0
+    - 22 value ro 0..100000000 step 1 scale 0
+    - 23 value ro 0..100000000 step 1 scale 0
+    - 24 value ro 0..1000000000 step 1 scale 0
+    - 25 value ro 0..1000000 step 1 scale 0
+    - 26 bitmap ro maxlen 6
+    - 38 enum rw [off, on, memory]
+    - 39 enum rw [relay, pos, none, on]
+  user_param_key:
+    bt1_lv: 0
+    bt1_pin: 7
+    bt1_type: 0
+    ch1_stat: 0
+    ch_cddpid1: 9
+    ch_dpid1: 1
+    ch_num: 1
+    chip_type: 0
+    crc: 10
+    ele_pin: 26
+    ffc_select: 1
+    jv: 1.2.0
+    led1_lv: 1
+    led1_pin: 8
+    lose_vol: 180
+    module: WB2S
+    net_trig: 2
+    netled1_lv: 1
+    netled1_pin: 10
+    netled_reuse: 1
+    over_cur: 17800
+    over_vol: 264
+    reset_t: 5
+    resistor: 1
+    rl1_lv: 1
+    rl1_pin: 6
+    rl1_type: 0
+    sel_pin_lv: 1
+    sel_pin_pin: 11
+    vi_pin: 24
+    vol_def: 0
+- id: lsc-3204432-moodlight-rgbw-bulb
+  article: '3204432'
+  name: 3204432 Moodlight RGBW Bulb
+  manufacturer: LSC
+  product_key: keydhn7587yertgt
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 2.0.0
+  profiles:
+  - oem-bk7231n-atmosphere-light-ty-2.0.0-sdk-2.3.1-40.00
+  schemas:
+    eu4aww:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+    - 33 raw rw
+    - 42 string rw maxlen 255
+    - 55 raw rw
+  user_param_key:
+    Jsonver: 0.0.1
+    adclimit: 1600
+    aging: 0
+    b_lv: 1
+    b_pin: 24
+    brightmax: 90
+    brightmin: 10
+    c_lv: 1
+    c_pin: 26
+    category: '0504'
+    cmod: rgbc
+    colormax: 100
+    colormin: 10
+    crc: 5
+    cwtype: 0
+    defbright: 70
+    defcolor: c
+    deftemp: 100
+    dmod: 0
+    g_lv: 1
+    g_pin: 7
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 90
+    gmwg: 90
+    gmwr: 90
+    irfunc: 0
+    ismusic: 1
+    k1dfunc: 0
+    k2dfunc: 0
+    k2lfunc: 0
+    k2pin_lv: 0
+    k2pin_pin: 8
+    k2sfunc: 7
+    k3dfunc: 0
+    k3lfunc: 0
+    k3pin_lv: 0
+    k3pin_pin: 9
+    k3sfunc: 12
+    key_lv: 0
+    key_pin: 14
+    keyfunc: 1
+    knum: 3
+    ktime: 5
+    micpin: 23
+    module: CBU
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    pwmhz: 1000
+    r_lv: 1
+    r_pin: 6
+    remdmode: 0
+    rstbr: 30
+    rstcor: b
+    rstmode: 1
+    rsttemp: 100
+    sfunc: 3
+    swgmod: 0
+    tempstep: 25
+    title20: 0
+    wfcfg: spcl_auto
+    wfct: 3
+    wgmod: 0
+- id: lsc-3206306-ceiling-light-v1.0.6
+  article: '3206306'
+  name: 3206306 Ceiling Light v1.0.6
+  manufacturer: LSC
+  product_key: ''
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.0.6
+  profiles:
+  - oem-bk7231n-colorful-ceiling-light-ty-1.0.6-sdk-2.3.3-40.00
+  schemas:
+    fi8p6k:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+    - 34 bool rw
+    - 52 raw rw
+    - 54 bool rw
+    - 55 enum rw [white, colour, scene, music]
+    - 56 raw rw
+    - 57 raw rw
+    - 61 raw rw
+    - 63 bool rw
+  user_param_key:
+    CS: 15
+    Jsonver: 1.0.4
+    LedNum: 12
+    MISO: 17
+    MOSI: 16
+    SCL: 14
+    aging: 1
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 26
+    cagt: 10
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormaxp: 100
+    colormin: 10
+    colororder: 0
+    colorpfun: 1
+    crc: 111
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 30
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    ismusic: 0
+    miso: 17
+    module: CBU
+    mosi: 16
+    notdisturb: 1
+    onoffmode: 0
+    pairt: 180
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 4000
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 30
+    segdim: 0
+    slidemod: 2
+    title20: 1
+    w_lv: 1
+    w_pin: 24
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-8435606703567-woox-smart-bulb-full-colour-and-white-e14-470lumen
+  article: '8435606703567'
+  name: 8435606703567 WOOX Smart Bulb Full Colour and White E14 470Lumen
+  manufacturer: LSC
+  product_key: keytg5kq8gvkv9dh
+  original_ap: Woox
+  chips:
+  - BK7231T
+  original_firmware:
+  - 1.1.2
+  profiles:
+  - oem-bk7231s-light-ty-1.1.2-sdk-2.0.0-30.06
+  schemas:
+    000002mspn:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 27 string wr maxlen 255
+    - 28 string wr maxlen 255
+    - 29 string wr maxlen 255
+    - 30 raw rw
+    - 31 raw rw
+    - 32 raw rw
+  user_param_key:
+    Jsonver: 1.1.9
+    brightmax: 100
+    brightmin: 10
+    cagt: 10
+    category: '0505'
+    cjccur: 2
+    cjwcur: 3
+    cmod: rgbcw
+    colormax: 100
+    colormaxp: 100
+    colormin: 10
+    colorpfun: 0
+    crc: 106
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 100
+    dmod: 5
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    iicb: 2
+    iicc: 4
+    iicg: 0
+    iicr: 1
+    iicscl: 26
+    iicsda: 24
+    iicw: 3
+    module: WBLC5
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 100
+    title20: 0
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 10
+- id: lsc-smart-outdoor-wall-light
+  article: ''
+  name: Smart Outdoor Wall Light
+  manufacturer: LSC
+  product_key: key8u54q9dtru5jw
+  original_ap: SmartLife
+  chips:
+  - BK7231N
+  original_firmware:
+  - 1.2.16
+  profiles:
+  - oem-bk7231n-light-ty-1.2.16-sdk-2.3.1-40.00
+  schemas:
+    00000370vp:
+    - 20 bool rw
+    - 21 enum rw [white, colour, scene, music]
+    - 22 value rw 10..1000 step 1 scale 0
+    - 23 value rw 0..1000 step 1 scale 0
+    - 24 string rw maxlen 255
+    - 25 string rw maxlen 255
+    - 26 value rw 0..86400 step 1 scale 0
+    - 28 string wr maxlen 255
+    - 41 bool rw
+  user_param_key:
+    Jsonver: 1.0.0
+    b_lv: 1
+    b_pin: 6
+    brightmax: 100
+    brightmin: 10
+    c_lv: 1
+    c_pin: 8
+    cagt: 20
+    category: '0505'
+    cmod: rgbcw
+    colormax: 100
+    colormin: 10
+    colorpfun: 0
+    crc: 20
+    cwmaxp: 100
+    cwtype: 0
+    defbright: 100
+    defcolor: c
+    deftemp: 0
+    dmod: 0
+    g_lv: 1
+    g_pin: 24
+    gmkb: 60
+    gmkg: 60
+    gmkr: 80
+    gmwb: 75
+    gmwg: 70
+    gmwr: 100
+    mixway: 0
+    module: CB2L
+    notdisturb: 0
+    onoffmode: 0
+    pmemory: 1
+    prodagain: 0
+    pwmhz: 1000
+    r_lv: 1
+    r_pin: 26
+    remdmode: 0
+    rgbt: 10
+    rstbr: 50
+    rstcor: c
+    rstnum: 3
+    rsttemp: 0
+    title20: 1
+    w_lv: 1
+    w_pin: 7
+    wfcfg: spcl_auto
+    wfct: 3
+    wt: 20

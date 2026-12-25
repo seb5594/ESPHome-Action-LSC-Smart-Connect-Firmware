@@ -1,0 +1,79 @@
+name: Test build of a device
+
+# Builds one device file for trying it out on the device, also one that is not
+# finished (devices/incomplete) or an experiment (experiments/). Nothing is published: the files are attached to
+# the run as an artifact. The firmware has no "Firmware" update entity (nothing
+# is downloaded, nothing is installed by itself), the web page of the device and
+# ESPHome OTA work, and the hotspot "<hostname>-<mac>-fallback" takes the network.
+#
+#   test-<chip>-<article>-<hostname>
+#     .esphome-ota.uf2                  UART flashing (ltchiptool) and OTA over the web page
+#     .tuya-cloudcutter-ota.ug.bin      tuya-cloudcutter (Beken)
+#     .openbeken-ota.rbl                OTA from OpenBeken (Beken)
+#     .app-partition-0x11000.bin        Beken: written to flash at 0x11000
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "File inside Action LSC Smart Connect Firmware, e.g. devices/incomplete/light/3225458 - Table Lamp.yaml or experiments/..."
+        required: true
+        default: "devices/incomplete/light/3225458 - Table Lamp.yaml"
+      chip:
+        description: "Chip family of the file name: bk7238, bk7231n, bk7231t, rtl8710bn, ln882h"
+        required: true
+        default: "bk7238"
+
+env:
+  FIRMWARE: Action LSC Smart Connect Firmware
+
+jobs:
+  test-build:
+    name: test build ${{ inputs.file }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: esphome
+          pip: esphome
+
+      - name: Write the build file
+        env:
+          DEVICE: ${{ inputs.file }}
+        run: |
+          test -f "$FIRMWARE/$DEVICE" || { echo "no such file: $DEVICE"; exit 1; }
+          {
+            echo "packages:"
+            echo "  device: !include \"$FIRMWARE/$DEVICE\""
+            echo "substitutions:"
+            echo "  device_hostname: lsc-test"
+            echo "  firmware_components_source: $FIRMWARE/components"
+            echo "esphome:"
+            echo "  name_add_mac_suffix: true"
+            echo "ota:"
+            echo "  - platform: web_server"
+          } > test-device.yaml
+          cat test-device.yaml
+
+      - name: Compile
+        run: bash .gitea/actions/setup/compile.sh test-device.yaml
+
+      - name: Collect the firmware
+        env:
+          DEVICE: ${{ inputs.file }}
+          CHIP: ${{ inputs.chip }}
+        run: |
+          article="$(basename "$DEVICE" | sed -E 's/ - .*//; s/[^A-Za-z0-9.]+/-/g')"
+          python3 scripts/collect_firmware.py --build-dir ".esphome/build/lsc-test" --out out \
+            --file "test-$CHIP-$article" --chip "$CHIP" --version test \
+            --title "Test $article" --download-url "https://invalid.example" --release-url "https://invalid.example"
+          rm -rf out/manifests
+          ls -l out/files
+          (cd out/files && md5sum * | tee md5sums.txt)
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: test-${{ inputs.chip }}
+          path: out/files/*

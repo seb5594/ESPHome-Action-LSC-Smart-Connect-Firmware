@@ -1,0 +1,74 @@
+# Action Smart-Home Custom Firmware: one firmware per chip that runs the device right away
+# when its original Tuya firmware left the pins in the flash (the universal
+# firmware, ../universal/universal.yaml), and that finds out which device it
+# is and installs the firmware made for it, by itself or with a click.
+#
+# Flash it once (over the air with tuya-cloudcutter, or over serial), join its
+# WiFi hotspot "action-smart-home-fallback" and enter your network. A device
+# set up in the Tuya app before joins that network by itself when the
+# universal firmware runs it, the hotspot comes up only when that fails. Then
+# it works through what it can find out (components/device_detect):
+#
+#   1. the Tuya configuration the original firmware left in the flash: with
+#      pins in it the universal firmware runs the device at once, the firmware
+#      made for the device stays one click away
+#   2. a Tuya MCU on the UART and its datapoints
+#   3. the pulses of an energy meter
+#   4. questions: light, plug or siren? press the button, press a key on the
+#      remote, which colour does the light show
+#
+# Certain (1 or 2 match exactly one device): it installs the firmware of that
+# device from the latest release after a short countdown. Otherwise it
+# proposes a device or shows the few that are left, and "Install Firmware"
+# installs the one chosen under "Device". All of it on its web page
+# (http://<its address>) or in Home Assistant.
+#
+# Built by .gitea/workflows/release.yml per chip (action-lsc-smart-custom-firmware-
+# <chip>); the language is chosen on the device:
+#
+#   packages:
+#     starter: !include Action LSC Smart Connect Firmware/lib/custom_firmware/custom_firmware.yaml
+#   substitutions:
+#     starter_chip: bk7231n
+
+packages:
+  board: !include ../boards/${starter_chip}.yaml
+  prebuilt: !include ../features/prebuilt_firmware.yaml
+  prebuilt_update: !include ../features/prebuilt_update.yaml
+  universal: !include { file: ../universal/universal.yaml, vars: { universal_chip: "${starter_chip}" } }
+  detection: !include detection.yaml
+
+substitutions:
+  # The board file: bk7231n, bk7231t, bk7238, rtl8710bn.
+  starter_chip: bk7231n
+
+  # The BK7238 installs nothing by itself: a wrong guess there costs more than a click (Install Firmware).
+  starter_auto_install_restore_mode: ${ 'RESTORE_DEFAULT_OFF' if starter_chip == 'bk7238' else 'RESTORE_DEFAULT_ON' }
+
+  # Seconds without a connection before the hotspot opens.
+  starter_ap_timeout: 10s
+
+  device_hostname: action-smart-home
+  device_product_brand: Action
+  device_product_name: Smart-Home Custom Firmware
+  device_product_id: custom-firmware
+  prebuilt_build: starter-${starter_chip}
+
+  # The Action Smart-Home Custom Firmware updates itself from the releases, not from the devices.
+  prebuilt_manifest: ${prebuilt_starter_manifest}
+
+# The hotspot comes up early: the WiFi of the original firmware (when the flash holds one) is the first way,
+# but the hotspot opens after a few seconds without a connection, not after a minute. It closes by itself once
+# the device is in a network.
+wifi:
+  ap:
+    ap_timeout: ${starter_ap_timeout}
+
+# The Action Smart-Home Custom Firmware is where "Change Device" leads, it has its own device choice.
+button:
+  - id: !remove firmware_change_device
+
+# The slots the universal firmware leaves empty are internal: not on the web
+# page either.
+web_server:
+  include_internal: false

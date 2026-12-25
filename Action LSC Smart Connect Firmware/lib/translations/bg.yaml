@@ -1,0 +1,303 @@
+# Bulgarian strings (Български).
+
+substitutions:
+  # --- diagnostics ----------------------------------------------------------
+  lang_key_status: Състояние
+  lang_key_wifi_signal: Wi-Fi сигнал
+  lang_key_uptime: Време на работа
+  lang_key_days: дни
+  lang_key_hours: часа
+  lang_key_minutes: минути
+  lang_key_ip_address: IP адрес
+  lang_key_mac_address: MAC адрес
+  lang_key_ssid: SSID
+  lang_key_esphome_version: Версия на ESPHome
+  lang_key_libretiny_version: Версия на LibreTiny
+  lang_key_reset_reason: Причина за рестарта
+  lang_key_reboot: Рестартиране
+  lang_key_safe_mode: Безопасен режим
+  lang_key_factory_reset: Фабрични настройки
+
+  # --- generic words / select options ----------------------------------------
+  lang_key_none: Няма
+  lang_key_default: По подразбиране
+  lang_key_invert: Обърни
+  lang_key_off: Изкл.
+  lang_key_on: Вкл.
+  lang_key_last_state: Последно състояние
+  lang_key_stream: Поток
+
+  # --- lights ----------------------------------------------------------------
+  lang_key_sync_protocol: Протокол за синхронизация
+  lang_key_auto_off_timer: Таймер за изключване
+  lang_key_music_mode: Музикален режим
+  lang_key_music_effect: Музика
+  lang_key_music_sensitivity: Чувствителност към музика
+  lang_key_microphone_level: Ниво на микрофона
+  lang_key_led_power_limit: Ограничение на мощността на LED
+  lang_key_light_group: Група осветление
+  lang_key_light_group_members: Членове на групата осветление
+
+  # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
+  lang_key_light_scene_night: Нощ
+  lang_key_light_scene_read: Четене
+  lang_key_light_scene_working: Работа
+  lang_key_light_scene_freetime: Свободно време
+  lang_key_light_scene_soft: Дъга (мека)
+  lang_key_light_scene_colorful: Цветно
+  lang_key_light_scene_dazzling: Ослепително
+  lang_key_light_scene_gorgeous: Великолепно
+  lang_key_light_scene_music: Музика
+  lang_key_light_scene_candlelight: Светлина на свещ
+  lang_key_light_scene_rainbow_fade: Преливане на дъгата
+  lang_key_light_scene_pulse: Пулс
+
+  # ESPHome built-in effects (whole phrases, word order differs per language)
+  lang_key_effect_random: Случаен ефект
+  lang_key_effect_random_slow: Бавен случаен ефект
+  lang_key_effect_random_fast: Бърз случаен ефект
+  lang_key_effect_pulse_default: Пулс (по подразбиране)
+  lang_key_effect_pulse_fast: Бърз пулс
+  lang_key_effect_pulse_slow: Бавен пулс
+  lang_key_effect_pulse_asymmetric: Асиметричен пулс
+  lang_key_effect_strobe: Стробоскоп
+  lang_key_effect_strobe_custom: Стробоскоп (собствени стойности)
+
+  # --- sockets / power strips -------------------------------------------------
+  lang_key_socket: Контакт
+  lang_key_power_strip: Разклонител
+  lang_key_child_lock: Защита от деца
+  lang_key_overload_protection: Защита от претоварване
+  lang_key_current: Ток
+  lang_key_voltage: Напрежение
+  lang_key_power: Мощност
+  lang_key_energy: Енергия
+  lang_key_status_led_mode: Режим на LED за състояние
+  lang_key_power_on_behaviour: Поведение при включване
+
+  # --- siren -------------------------------------------------------------------
+  lang_key_siren: Сирена
+  lang_key_siren_light: Светлина на сирената
+  lang_key_siren_sound: Звук на сирената
+  lang_key_siren_steady: Непрекъснат
+  lang_key_siren_pulse: Прекъсващ
+  lang_key_siren_two_tone: Двутонален
+  lang_key_siren_wail: Вой
+  lang_key_siren_yelp: Бърз вой
+  lang_key_siren_fire_alarm: Пожарна аларма
+  lang_key_siren_co_alarm: Аларма за CO
+  lang_key_siren_sos: SOS
+  lang_key_siren_duration: Продължителност на алармата
+  lang_key_siren_light_mode: Режим на светлината на сирената
+  lang_key_siren_light_flash: Мигане
+  lang_key_siren_light_steady: Постоянно
+  lang_key_siren_doorbell: Звънец
+  lang_key_siren_arm_chirp: Сигнал при активиране
+  lang_key_siren_disarm_chirp: Сигнал при деактивиране
+  lang_key_siren_volume: Сила на звука на сирената
+  lang_key_volume_low: Ниска
+  lang_key_volume_medium: Средна
+  lang_key_volume_high: Висока
+  lang_key_siren_test_chime: Тестов сигнал
+  lang_key_pair_button: Бутон за сдвояване
+
+  # --- heaters ---------------------------------------------------------------------
+  lang_key_heater: Отоплител
+  lang_key_heater_mode: Режим на отопление
+  lang_key_heater_mode_day: Ден
+  lang_key_heater_mode_eco: Еко
+  lang_key_heater_mode_frost: Fr
+  lang_key_heater_eco: Еко режим
+  lang_key_heater_child_lock: Защита от деца
+  lang_key_heater_display_dimming: Затъмняване на дисплея
+  lang_key_heater_timer: Таймер
+  lang_key_heater_timer_shown: Показан таймер
+  lang_key_heater_timer_hours: Таймер за отопление (часове)
+  lang_key_heater_error: Доклад за грешки
+
+  # --- Tuya MCU devices ---------------------------------------------------------
+  lang_key_tuya_work_mode: Работен режим
+  lang_key_tuya_mode_white: Бяло
+  lang_key_tuya_mode_colour: Цвят
+  lang_key_tuya_mode_scene: Сцена
+  lang_key_tuya_mode_music: Музика
+  lang_key_tuya_mode_sky: Небе
+  lang_key_tuya_mode_diy: Собствено
+
+  # Scenes of the MCU lights, names as in the LSC Smart Connect app
+  lang_key_scene_rainbow: Дъга
+  lang_key_scene_party: Парти
+  lang_key_scene_color_fade: Преливане на цветове
+
+  # The four sky scenes of the Skyscape light, named after the pictures on its
+  # box, shown as "Skyscape: <name>"
+  lang_key_skyscape: Skyscape
+  lang_key_sky_blue_clouds: Синьо небе с облаци
+  lang_key_sky_golden_sun: Златно слънце над морето
+  lang_key_sky_sunset: Оранжев залез
+  lang_key_sky_dusk: Розово-лилав здрач
+
+  # Guessed scenes and the scene explorer (tuya_mcu/effects/scene_explorer.yaml)
+  lang_key_scene: Сцена
+  lang_key_untested: непроверена
+  lang_key_scene_test: Тест на сцена
+  lang_key_scene_test_value: Стойност за тест на сцена
+  lang_key_scene_test_mode: Режим за тест на сцена
+  lang_key_datapoint: Точка с данни
+
+  # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
+  lang_key_tv_size: Размер на телевизора
+  lang_key_custom: Собствено
+  lang_key_tv_mounting: Монтаж на телевизора
+  lang_key_tv_mounting_stand: На стойка (ляво, горе, дясно)
+  lang_key_tv_mounting_wall: На стената (наоколо)
+  lang_key_strip_start: Начало на лентата
+  lang_key_strip_start_left: Долу вляво
+  lang_key_strip_start_right: Долу вдясно
+  lang_key_segments_left: Сегменти вляво
+  lang_key_segments_top: Сегменти горе
+  lang_key_segments_right: Сегменти вдясно
+  lang_key_segments_bottom: Сегменти долу
+  lang_key_led_layout: Разположение на LED
+  lang_key_show_led_layout: Покажи разположението на LED
+  lang_key_side_left: ляво
+  lang_key_side_top: горе
+  lang_key_side_right: дясно
+  lang_key_side_bottom: долу
+  lang_key_of: от
+  lang_key_too_many: твърде много
+  lang_key_wall_washer_sync: Синхронизация Wall Washer
+  lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_hdmi_sync_box_name: Име на HDMI Sync Box
+  lang_key_hdmi_sync_box_searching: Търсене…
+  lang_key_tv_position: Позиция до телевизора
+  lang_key_tv_position_left: Вляво
+  lang_key_tv_position_centre: В средата
+  lang_key_tv_position_right: Вдясно
+  lang_key_flip_zones: Размени зоните
+  lang_key_hdmi_picture: HDMI картина
+  lang_key_hdmi_input: HDMI вход
+  lang_key_picture_row_top: Ред от картината горе
+  lang_key_picture_row_bottom: Ред от картината долу
+  lang_key_picture_column_left: Колона от картината вляво
+  lang_key_picture_column_right: Колона от картината вдясно
+  lang_key_picture_level: Ниво на синхронизация на картината
+  lang_key_level_strong: Силно
+  lang_key_level_medium: Средно
+  lang_key_level_weak: Слабо
+  lang_key_mirror_picture: Огледална картина
+
+  # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
+  lang_key_app_scene_iceland_blue: Исландско синьо
+  lang_key_app_scene_glacier_express: Ледников експрес
+  lang_key_app_scene_sea_of_clouds: Море от облаци
+  lang_key_app_scene_fireworks_at_sea: Фойерверки над морето
+  lang_key_app_scene_dream_sea: Мечтано море
+  lang_key_app_scene_dream_of_the_sea: Сън за морето
+  lang_key_app_scene_spring_fishing: Пролетен риболов
+  lang_key_app_scene_neon_world: Неонов свят
+  lang_key_app_scene_planet_journey: Пътешествие между планетите
+  lang_key_app_scene_forest_day: Ден в гората
+  lang_key_app_scene_hut_in_the_snow: Хижа в снега
+  lang_key_app_scene_firefly_night: Нощ на светулките
+  lang_key_app_scene_city_lights: Светлините на града
+  lang_key_app_scene_wind_chime: Вятърни камбанки
+  lang_key_app_scene_meditation: Медитация
+  lang_key_app_scene_early_spring: Ранна пролет
+  lang_key_app_scene_christmas: Коледа
+  lang_key_app_scene_halloween: Хелоуин
+  lang_key_app_scene_valentines_day: Свети Валентин
+  lang_key_app_scene_party_game: Парти / игра
+  lang_key_app_scene_party_strobe_mix: Парти стробоскопичен микс
+
+  # --- addressable effects (effects/native/addressable.yaml) ---------------------
+  lang_key_effect_rainbow: Дъга
+  lang_key_effect_neon_cyberpunk_fast: Бърз неонов киберпънк
+  lang_key_effect_slow_zen_wave: Бавна дзен вълна
+  lang_key_effect_color_wipe: Цветно преминаване
+  lang_key_effect_glacier_ice_wipe: Ледено преминаване
+  lang_key_effect_toxic_radiation_wipe: Токсично преминаване
+  lang_key_effect_cylon_scanner: Cylon (скенер)
+  lang_key_effect_matrix_tracer_hyper: Матрична следа хипер
+  lang_key_effect_twinkle: Блещукане
+  lang_key_effect_slow_fireflies: Бавни светулки
+  lang_key_effect_random_twinkle: Случайно блещукане
+  lang_key_effect_cosmic_stardust_chaotic: Хаотичен звезден прах
+  lang_key_effect_fireworks: Фойерверки
+  lang_key_effect_supernova_explosion: Експлозия на свръхнова
+
+  # --- music effects, after "Music: " (effects/music.yaml) -----------------------
+  lang_key_music_beat_wave: Вълна на ритъма
+  lang_key_music_vu_meter: VU метър
+  lang_key_music_center_pulse: Пулс от центъра
+  lang_key_music_beat_wave_sine: Синусоидална вълна на ритъма
+  lang_key_music_ocean_wave_center: Океанска вълна от центъра
+  lang_key_music_ice_vu_meter: Леден VU метър
+  lang_key_music_blue_pulse_wheel: Синьо пулсиращо колело
+  lang_key_music_tidal_sine_ripple: Приливни вълни
+  lang_key_music_bioluminescent_sparks: Светещи искри
+  lang_key_music_cyberpunk_tracer: Киберпънк следа
+
+  # --- effects that drift by chance (effects/living.yaml) ---------------------
+  lang_key_effect_aurora: Полярно сияние
+  lang_key_effect_lava_lamp: Лава лампа
+  lang_key_effect_meteor_shower: Метеорен дъжд
+  lang_key_effect_plasma: Плазма
+  lang_key_effect_campfire: Лагерен огън
+
+  # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
+  lang_key_firmware: Фърмуер
+  lang_key_language_name: Български
+  lang_key_firmware_language: Език на фърмуера
+  lang_key_firmware_change_device: Смяна на устройството
+
+  # --- universal firmware (universal/universal.yaml) --------------------------
+  lang_key_universal_summary: Tuya конфигурация
+  lang_key_universal_light: Светлина
+  lang_key_white_channel: Бяло
+  lang_key_light_base: Основа
+  lang_key_light_head: Глава
+  lang_key_light_projection: Проекция
+  lang_key_light_all: Всички светлини
+  lang_key_universal_log: Запиши Tuya конфигурацията в лога
+  lang_key_universal_log_wifi: Запиши Wi-Fi данните в лога
+
+  # --- Action Smart-Home Custom Firmware (custom_firmware/custom_firmware.yaml) --------------------------------
+  # {device}, {devices} and {seconds} are filled in by the firmware.
+  lang_key_detect_status: Разпознаване на устройството
+  lang_key_detect_device: Устройство
+  lang_key_detect_no_device: "- не е избрано -"
+  lang_key_detect_kind: Вид устройство
+  lang_key_detect_kind_light: Лампа
+  lang_key_detect_kind_socket: Контакт или разклонител
+  lang_key_detect_kind_siren: Сирена
+  lang_key_detect_kind_other: Нещо друго
+  lang_key_detect_answer: Какво виждаш?
+  lang_key_detect_install: Инсталирай фърмуера
+  lang_key_detect_skip: Пропусни въпроса
+  lang_key_detect_restart: Разпознай отново
+  lang_key_detect_auto_install: Автоматично инсталиране
+  lang_key_detect_answer_none: "-"
+  lang_key_detect_answer_red: Червено
+  lang_key_detect_answer_green: Зелено
+  lang_key_detect_answer_blue: Синьо
+  lang_key_detect_answer_cold_white: Студено бяло
+  lang_key_detect_answer_warm_white: Топло бяло
+  lang_key_detect_answer_white: Бяло (не мога да кажа)
+  lang_key_detect_answer_nothing: Нищо не се промени
+  lang_key_detect_reading: Чета какво е оставил оригиналният фърмуер във флаш паметта...
+  lang_key_detect_asking_mcu: Търся Tuya MCU...
+  lang_key_detect_listening: Слушам по пиновете...
+  lang_key_detect_which_kind: "Какво устройство е това? Избери го в \"Вид устройство\"."
+  lang_key_detect_press_button: Натисни веднъж бутона на устройството.
+  lang_key_detect_press_remote: Насочи дистанционното към устройството и натисни който и да е бутон.
+  lang_key_detect_which_colour: "Лампата свети в един цвят. Избери го в \"Какво виждаш?\"."
+  lang_key_detect_certain: "Това е {device}. Фърмуерът се инсталира след {seconds} s, изключи \"Автоматично инсталиране\", за да спреш."
+  lang_key_detect_likely: "Вероятно е {device}. Натисни \"Инсталирай фърмуера\" или избери друго в \"Устройство\"."
+  lang_key_detect_several: "Подхождат няколко устройства: {devices}. Избери своето в \"Устройство\" по номера на етикета."
+  lang_key_detect_none: "Нито едно от известните устройства не подхожда. Избери своето в \"Устройство\" или ни разкажи за него в GitHub."
+  lang_key_detect_selected: "Избрано е {device}. Натисни \"Инсталирай фърмуера\"."
+  lang_key_detect_installing: Инсталирам {device}... устройството се рестартира, когато приключи.
+  lang_key_detect_install_failed: "{device} не можа да се инсталира: свързано ли е устройството? Натисни \"Инсталирай фърмуера\", за да опиташ отново."
+  lang_key_detect_universal: "Готово, с пиновете на оригиналния фърмуер: {summary}. Фърмуер за твоето устройство може повече (имена, ефекти): избери го в \"Устройство\" и натисни \"Инсталирай фърмуера\"."
+  lang_key_detect_universal_match: "Готово, с пиновете на оригиналния фърмуер: {summary}. Това е {device}: \"Инсталирай фърмуера\" инсталира фърмуера за него, с повече функции."

@@ -14,10 +14,10 @@
 # while ESPHome has none: the device joins it right away, the hotspot with
 # the captive portal stays the fallback.
 #
-# Part of the starter firmware (../starter/starter.yaml), included with
+# Part of the Action Smart-Home Custom Firmware (../custom_firmware/custom_firmware.yaml), included with
 # `vars: { universal_chip: bk7231n }`. Devices whose original firmware has the
 # pins built in (no user_param_key) or that talk to a Tuya MCU are not
-# covered: for those the starter recognises the device and installs the
+# covered: for those the Action Smart-Home Custom Firmware recognises the device and installs the
 # firmware made for it.
 
 packages:

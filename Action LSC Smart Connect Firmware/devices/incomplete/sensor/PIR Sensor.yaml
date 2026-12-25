@@ -7,10 +7,12 @@
 # reported. Datapoint 1 is the motion state.
 
 packages:
-  board: !include ../../../lib/boards/esp8266.yaml
-  mcu: !include ../../../lib/features/tuya_mcu/hub.yaml
+  device: !include ../../../lib/device.yaml
 
 substitutions:
+  device_chip: esp8266
+  device_type: features/tuya_mcu/hub
+
   device_product_name: PIR Sensor
   device_product_names: { de: Bewegungsmelder }
   device_firmware_build: 0

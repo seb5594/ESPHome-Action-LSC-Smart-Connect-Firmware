@@ -25,7 +25,7 @@ with the FreeRTOS scheduler paused, so no other task can stretch a gap long enou
 external_components:
   - source:
       type: git
-      url: https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware
+      url: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware
       path: Action LSC Smart Connect Firmware/components
     components: [uart_led_strip]
 

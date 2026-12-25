@@ -1,0 +1,48 @@
+# LSC Smart Connect Warm White Smart Filament E27 806 lm (Action 3001686)
+# tunable white on two PWM pins, WBLC5 module (BK7231T).
+#
+# EXPERIMENTAL, not tested with this project yet: made by tools/cloudcutter_profile.py from the pins of
+# the original firmware in the Tuya Cloudcutter database (lsc-3001686-970709-warm-white-smart-filament-e27-806lumen.json),
+# nobody has run this firmware on the device. Check every pin before it goes anywhere near a device.
+# Research: the tuya-cloudcutter project and the people who add devices to its database, https://tuya-cloudcutter.github.io/
+#
+# Database entry
+#   firmware profile: oem-bk7231s-light-ty-2.9.6-sdk-1.0.2-40.00
+#   category: 0502
+#   cmod: cw
+#   module: WBLC5
+#   pwmhz: 3000
+#
+# The datapoint schema of the original firmware (schema id 000002326o):
+#
+#    20  bool    rw
+#    21  enum    rw  0 white, 1 colour, 2 scene, 3 music
+#    22  value   rw  10..1000 step 1 scale 0
+#    23  value   rw  0..1000 step 1 scale 0
+#    25  string  rw  max 255
+#    26  value   rw  0..86400 step 1 scale 0
+#    28  string  wr  max 255
+#    29  string  wr  max 255
+#    30  raw     rw
+#    31  raw     rw
+#    32  raw     rw
+#    41  bool    rw
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: bk7231t
+  device_type: light/pwm/cwww
+
+  device_product_name: Warm White Smart Filament E27 806 lm
+  device_product_names: { de: Filamentlampe E27 Warmweiß 806 lm }
+  device_product_id: 3001686
+  device_firmware_build:  2
+  device_researched_by: Tuya Cloudcutter
+  device_reference:     https://tuya-cloudcutter.github.io/
+
+  device_pin_cold_white: P26
+  device_pin_warm_white: P24
+  # The original firmware dims at 3000 Hz (pwmhz), this project at 1000 Hz by default. Set
+  # device_pwm_frequency: 3000Hz if the light flickers.

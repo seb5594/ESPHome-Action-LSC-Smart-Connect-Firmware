@@ -4,11 +4,14 @@
 #   - resume the last used effect when the light is turned on again
 #   - auto-off timer
 #   - power-on behaviour after a power cut (lib/features/power_on)
+#   - light groups of several devices (group.yaml)
 #
 # Sync (../sync/receiver.yaml) is not part of this file, the light types that
 # can use it include it themselves.
 
 packages:
+  group: !include group.yaml
+
   auto_off_timer: !include
     file: ../../features/auto_off_timer.yaml
     vars:
@@ -38,12 +41,25 @@ substitutions:
   # Effect used the very first time the light is turned on (empty = none).
   light_default_effect: ""
 
+  # Where the running phase of an effect starts over: 20 pi, a whole number of
+  # waves for every speed in tenths (sinf(phase * 0.7f)), so nobody sees it.
+  # Left to grow, a float loses its small steps: the effect would stutter after
+  # a few days and stand still in the end.
+  light_effect_period: 62.8318531f
+
   # "1": changing the colour or the white tone while an effect runs stops the
   # effect. Makes sense for addressable strips and Tuya MCU lights, the PWM
   # scenes change the colour themselves.
   light_color_change_stops_effect: "0"
 
 globals:
+  # Up while an effect of ESPHome sets a colour itself (tuya_mcu/effects/colour_cycles.yaml): the colour-pick
+  # hook (body.yaml) must not take it for a colour picked by hand. Here because the hook names it in every
+  # light, ESPHome looks for the ID also in the part that is switched off.
+  - id: light_effect_own_call
+    type: bool
+    initial_value: "false"
+
   # Index of the last effect (0 = none). An index instead of the name keeps it
   # independent of the firmware language. UINT32_MAX = never set.
   - id: light_last_effect_index

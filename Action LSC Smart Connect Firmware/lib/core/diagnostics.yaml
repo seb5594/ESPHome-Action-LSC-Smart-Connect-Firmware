@@ -33,7 +33,18 @@ sensor:
           min_value: 0
           max_value: 100
 
+# Needed for the reason of the last restart.
+debug:
+
 text_sensor:
+  # Why the device restarted last (power, watchdog, crash, software). The first thing to look at when a
+  # device restarts on its own.
+  - platform: debug
+    reset_reason:
+      name: ${lang_key_reset_reason}
+      icon: mdi:restart-alert
+      entity_category: diagnostic
+
   # Reads like "2 days, 3 hours, 5 minutes", the days and hours only show up
   # once they are not zero.
   - platform: uptime

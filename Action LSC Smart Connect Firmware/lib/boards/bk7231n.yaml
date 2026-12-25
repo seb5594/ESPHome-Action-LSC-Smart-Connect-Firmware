@@ -1,4 +1,4 @@
-# Beken BK7231N (Tuya CB2S, CB3S, CBU, WB3S, T1-2S, ...)
+# Beken BK7231N (Tuya CB2S, CB3S, CBU, CBLC5, ...)
 #
 # Good to know:
 #   - P0/P1 are UART2, used for the serial log while `debug: true` (not on

@@ -2,14 +2,16 @@
 # Piezo siren with a flashing light, RTL8710BN.
 
 packages:
-  board: !include ../../lib/boards/rtl8710bn.yaml
-  siren: !include ../../lib/siren/pwm_buzzer.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: rtl8710bn
+  device_type: siren/pwm_buzzer
+
   device_product_name: Siren
   device_product_names: { de: Sirene }
   device_product_id: 970772
-  device_firmware_build: 2
+  device_firmware_build: 3
   device_researched_by: seb5594
 
   device_pin_buzzer: PA12

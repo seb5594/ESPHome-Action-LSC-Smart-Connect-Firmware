@@ -1,0 +1,149 @@
+# Device type: electric heater behind a Tuya MCU (thermostat, heating mode, timer)
+#
+# The MCU on the board does the heating and the display, ESPHome talks to it
+# over a serial line and exchanges datapoints (DPs), see
+# ../features/tuya_mcu/hub.yaml for the connection.
+#
+# The datapoints of the device definition (device_tuya_dp_*) say which numbers the
+# MCU uses for what. All of the entities below exist, a heater that lacks one of
+# them shows an entity that never reports (switch it off in Home Assistant):
+#
+#   device_tuya_dp_switch                 power                       the climate entity
+#   device_tuya_dp_target_temperature     target temperature          the climate entity
+#   device_tuya_dp_current_temperature    room temperature            the climate entity
+#   device_tuya_dp_heating_mode           day / eco / P1..P3 / Fr     select (device_heater_modes)
+#   device_tuya_dp_eco                    eco mode                    switch
+#   device_tuya_dp_child_lock             lock of the keys            switch
+#   device_tuya_dp_display_dimming        dim the display             switch
+#   device_tuya_dp_timer                  timer, steps of 60 min      select (device_heater_timer_steps)
+#   device_tuya_dp_timer_shown            the timer as shown, minutes diagnostic sensor
+#   device_tuya_dp_timer_hours            heating timer in hours      diagnostic sensor
+#   device_tuya_dp_error                  error report                diagnostic sensor
+#
+# The defaults are those of the LSC Smart Connect IR Panel Heater (see its
+# device file for where they come from). Another heater: set its numbers, the
+# log of `debug: true` lists what the MCU reports (hub.yaml tells how).
+#
+# The temperatures are whole degrees. A heater that reports tenths of a degree
+# (the value is 10 times the temperature) sets device_heater_temperature_multiplier: 0.1.
+# The range is the one of the climate entity in Home Assistant, the MCU keeps
+# its own limits.
+
+substitutions:
+  device_tuya_dp_switch: 1
+  device_tuya_dp_target_temperature: 2
+  device_tuya_dp_current_temperature: 3
+  device_tuya_dp_heating_mode: 4
+  device_tuya_dp_eco: 5
+  device_tuya_dp_child_lock: 6
+  device_tuya_dp_display_dimming: 103
+  device_tuya_dp_timer: 19
+  device_tuya_dp_timer_shown: 20
+  device_tuya_dp_timer_hours: 10
+  device_tuya_dp_error: 26
+
+  device_heater_temperature_multiplier: 1
+  device_heater_min_temperature: 5
+  device_heater_max_temperature: 35
+
+  # Value of the mode datapoint -> name. A mode the heater reports that is not in
+  # here is a report ESPHome can not make sense of, so list all of them.
+  device_heater_modes:
+    0: ${lang_key_heater_mode_day}
+    1: ${lang_key_heater_mode_eco}
+    2: P1
+    3: P2
+    4: P3
+    5: ${lang_key_heater_mode_frost}
+
+  # Value of the timer datapoint -> name: off, then steps of one hour.
+  device_heater_timer_steps:
+    0: ${lang_key_off}
+    1: 60 min
+    2: 120 min
+    3: 180 min
+    4: 240 min
+    5: 300 min
+
+packages:
+  mcu: !include ../features/tuya_mcu/hub.yaml
+
+climate:
+  - platform: tuya
+    id: heater
+    name: ${lang_key_heater}
+    supports_heat: true
+    supports_cool: false
+    switch_datapoint: ${device_tuya_dp_switch}
+    target_temperature_datapoint: ${device_tuya_dp_target_temperature}
+    current_temperature_datapoint: ${device_tuya_dp_current_temperature}
+    temperature_multiplier: ${device_heater_temperature_multiplier}
+    visual:
+      min_temperature: ${device_heater_min_temperature}
+      max_temperature: ${device_heater_max_temperature}
+      temperature_step: 1
+
+select:
+  - platform: tuya
+    id: heater_mode
+    name: ${lang_key_heater_mode}
+    icon: mdi:radiator
+    enum_datapoint: ${device_tuya_dp_heating_mode}
+    options: ${device_heater_modes}
+
+  - platform: tuya
+    id: heater_timer
+    name: ${lang_key_heater_timer}
+    icon: mdi:timer-outline
+    enum_datapoint: ${device_tuya_dp_timer}
+    options: ${device_heater_timer_steps}
+
+switch:
+  - platform: tuya
+    id: heater_eco
+    name: ${lang_key_heater_eco}
+    icon: mdi:leaf
+    switch_datapoint: ${device_tuya_dp_eco}
+
+  - platform: tuya
+    id: heater_child_lock
+    name: ${lang_key_heater_child_lock}
+    icon: mdi:lock
+    entity_category: config
+    switch_datapoint: ${device_tuya_dp_child_lock}
+
+  - platform: tuya
+    id: heater_display_dimming
+    name: ${lang_key_heater_display_dimming}
+    icon: mdi:brightness-6
+    entity_category: config
+    switch_datapoint: ${device_tuya_dp_display_dimming}
+
+sensor:
+  # What the heater shows and reports besides. Not much is known about them, so they are diagnostic
+  # entities, off until you look for them.
+  - platform: tuya
+    id: heater_timer_shown
+    name: ${lang_key_heater_timer_shown}
+    unit_of_measurement: min
+    icon: mdi:timer-sand
+    entity_category: diagnostic
+    disabled_by_default: true
+    sensor_datapoint: ${device_tuya_dp_timer_shown}
+
+  - platform: tuya
+    id: heater_timer_hours
+    name: ${lang_key_heater_timer_hours}
+    unit_of_measurement: h
+    icon: mdi:timer-sand
+    entity_category: diagnostic
+    disabled_by_default: true
+    sensor_datapoint: ${device_tuya_dp_timer_hours}
+
+  - platform: tuya
+    id: heater_error
+    name: ${lang_key_heater_error}
+    icon: mdi:alert-circle-outline
+    entity_category: diagnostic
+    disabled_by_default: true
+    sensor_datapoint: ${device_tuya_dp_error}

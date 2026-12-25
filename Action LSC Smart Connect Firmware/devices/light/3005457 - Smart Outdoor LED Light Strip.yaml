@@ -1,0 +1,47 @@
+# LSC Smart Connect Smart Outdoor LED Light Strip (Action 3005457)
+# RGB and one white on four PWM pins, CBU module (BK7231N).
+#
+# EXPERIMENTAL, not tested with this project yet: made by tools/cloudcutter_profile.py from the pins of
+# the original firmware in the Tuya Cloudcutter database (lsc-3005457-smart-outdoor-led-light-strip.json),
+# nobody has run this firmware on the device. Check every pin before it goes anywhere near a device.
+# Research: the tuya-cloudcutter project and the people who add devices to its database, https://tuya-cloudcutter.github.io/
+#
+# Database entry
+#   firmware profile: oem-bk7231n-strip-ty-2.0.0-sdk-2.3.1-40.00
+#   category: 0504
+#   cmod: rgbc
+#   module: CBU
+#   pwmhz: 5000
+#
+# The datapoint schema of the original firmware (schema id 000003umpz):
+#
+#    20  bool    rw
+#    21  enum    rw  0 white, 1 colour, 2 scene, 3 music
+#    22  value   rw  10..1000 step 1 scale 0
+#    24  string  rw  max 255
+#    25  string  rw  max 255
+#    26  value   rw  0..86400 step 1 scale 0
+#    27  string  wr  max 255
+#    28  string  wr  max 255
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: bk7231n
+  device_type: light/pwm/rgbw
+
+  device_product_name: Smart Outdoor LED Light Strip
+  device_product_names: { de: LED-Lichtstreifen für außen }
+  device_product_id: 3005457
+  device_firmware_build:  2
+  device_researched_by: Tuya Cloudcutter
+  device_reference:     https://tuya-cloudcutter.github.io/
+
+  device_pin_red: P6
+  device_pin_green: P7
+  device_pin_blue: P8
+  device_pin_white: P9  # the white LED
+  # The original firmware dims at 5000 Hz (pwmhz), this project at 1000 Hz by default. Set
+  # device_pwm_frequency: 5000Hz if the light flickers.
+  device_pin_ir_receiver: P20

@@ -1,0 +1,303 @@
+# Czech strings (Čeština).
+
+substitutions:
+  # --- diagnostics ----------------------------------------------------------
+  lang_key_status: Stav
+  lang_key_wifi_signal: Signál Wi-Fi
+  lang_key_uptime: Doba provozu
+  lang_key_days: dní
+  lang_key_hours: h
+  lang_key_minutes: min
+  lang_key_ip_address: IP adresa
+  lang_key_mac_address: MAC adresa
+  lang_key_ssid: SSID
+  lang_key_esphome_version: Verze ESPHome
+  lang_key_libretiny_version: Verze LibreTiny
+  lang_key_reset_reason: Důvod restartu
+  lang_key_reboot: Restartovat
+  lang_key_safe_mode: Nouzový režim
+  lang_key_factory_reset: Tovární nastavení
+
+  # --- generic words / select options ----------------------------------------
+  lang_key_none: Žádné
+  lang_key_default: Výchozí
+  lang_key_invert: Obrátit
+  lang_key_off: Vyp.
+  lang_key_on: Zap.
+  lang_key_last_state: Poslední stav
+  lang_key_stream: Přenos
+
+  # --- lights ----------------------------------------------------------------
+  lang_key_sync_protocol: Synchronizační protokol
+  lang_key_auto_off_timer: Časovač vypnutí
+  lang_key_music_mode: Hudební režim
+  lang_key_music_effect: Hudba
+  lang_key_music_sensitivity: Citlivost na hudbu
+  lang_key_microphone_level: Úroveň mikrofonu
+  lang_key_led_power_limit: Omezení výkonu LED
+  lang_key_light_group: Skupina světel
+  lang_key_light_group_members: Členové skupiny světel
+
+  # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
+  lang_key_light_scene_night: Noc
+  lang_key_light_scene_read: Čtení
+  lang_key_light_scene_working: Práce
+  lang_key_light_scene_freetime: Volný čas
+  lang_key_light_scene_soft: Duha (jemná)
+  lang_key_light_scene_colorful: Barevné
+  lang_key_light_scene_dazzling: Oslnivé
+  lang_key_light_scene_gorgeous: Nádherné
+  lang_key_light_scene_music: Hudba
+  lang_key_light_scene_candlelight: Svíčka
+  lang_key_light_scene_rainbow_fade: Duhový přechod
+  lang_key_light_scene_pulse: Pulz
+
+  # ESPHome built-in effects (whole phrases, word order differs per language)
+  lang_key_effect_random: Náhodný efekt
+  lang_key_effect_random_slow: Pomalý náhodný efekt
+  lang_key_effect_random_fast: Rychlý náhodný efekt
+  lang_key_effect_pulse_default: Pulz (výchozí)
+  lang_key_effect_pulse_fast: Rychlý pulz
+  lang_key_effect_pulse_slow: Pomalý pulz
+  lang_key_effect_pulse_asymmetric: Asymetrický pulz
+  lang_key_effect_strobe: Stroboskop
+  lang_key_effect_strobe_custom: Stroboskop (vlastní hodnoty)
+
+  # --- sockets / power strips -------------------------------------------------
+  lang_key_socket: Zásuvka
+  lang_key_power_strip: Prodlužovací lišta
+  lang_key_child_lock: Dětská pojistka
+  lang_key_overload_protection: Ochrana proti přetížení
+  lang_key_current: Proud
+  lang_key_voltage: Napětí
+  lang_key_power: Výkon
+  lang_key_energy: Energie
+  lang_key_status_led_mode: Režim stavové LED
+  lang_key_power_on_behaviour: Chování po zapnutí
+
+  # --- siren -------------------------------------------------------------------
+  lang_key_siren: Siréna
+  lang_key_siren_light: Světlo sirény
+  lang_key_siren_sound: Zvuk sirény
+  lang_key_siren_steady: Nepřerušovaný
+  lang_key_siren_pulse: Přerušovaný
+  lang_key_siren_two_tone: Dvoutónový
+  lang_key_siren_wail: Kvílení
+  lang_key_siren_yelp: Rychlé kvílení
+  lang_key_siren_fire_alarm: Požární poplach
+  lang_key_siren_co_alarm: Poplach CO
+  lang_key_siren_sos: SOS
+  lang_key_siren_duration: Délka poplachu
+  lang_key_siren_light_mode: Režim světla sirény
+  lang_key_siren_light_flash: Blikání
+  lang_key_siren_light_steady: Trvalé
+  lang_key_siren_doorbell: Zvonek
+  lang_key_siren_arm_chirp: Pípnutí při zapnutí
+  lang_key_siren_disarm_chirp: Pípnutí při vypnutí
+  lang_key_siren_volume: Hlasitost sirény
+  lang_key_volume_low: Nízká
+  lang_key_volume_medium: Střední
+  lang_key_volume_high: Vysoká
+  lang_key_siren_test_chime: Zkušební tón
+  lang_key_pair_button: Tlačítko párování
+
+  # --- heaters ---------------------------------------------------------------------
+  lang_key_heater: Topení
+  lang_key_heater_mode: Režim topení
+  lang_key_heater_mode_day: Den
+  lang_key_heater_mode_eco: Eko
+  lang_key_heater_mode_frost: Fr
+  lang_key_heater_eco: Úsporný režim
+  lang_key_heater_child_lock: Dětská pojistka
+  lang_key_heater_display_dimming: Ztlumení displeje
+  lang_key_heater_timer: Časovač
+  lang_key_heater_timer_shown: Zobrazený časovač
+  lang_key_heater_timer_hours: Časovač topení (hodiny)
+  lang_key_heater_error: Hlášení chyb
+
+  # --- Tuya MCU devices ---------------------------------------------------------
+  lang_key_tuya_work_mode: Pracovní režim
+  lang_key_tuya_mode_white: Bílá
+  lang_key_tuya_mode_colour: Barva
+  lang_key_tuya_mode_scene: Scéna
+  lang_key_tuya_mode_music: Hudba
+  lang_key_tuya_mode_sky: Obloha
+  lang_key_tuya_mode_diy: Vlastní
+
+  # Scenes of the MCU lights, names as in the LSC Smart Connect app
+  lang_key_scene_rainbow: Duha
+  lang_key_scene_party: Párty
+  lang_key_scene_color_fade: Přechod barev
+
+  # The four sky scenes of the Skyscape light, named after the pictures on its
+  # box, shown as "Skyscape: <name>"
+  lang_key_skyscape: Skyscape
+  lang_key_sky_blue_clouds: Modrá obloha s mraky
+  lang_key_sky_golden_sun: Zlaté slunce nad mořem
+  lang_key_sky_sunset: Oranžový západ slunce
+  lang_key_sky_dusk: Růžovofialový soumrak
+
+  # Guessed scenes and the scene explorer (tuya_mcu/effects/scene_explorer.yaml)
+  lang_key_scene: Scéna
+  lang_key_untested: nevyzkoušeno
+  lang_key_scene_test: Test scény
+  lang_key_scene_test_value: Hodnota testu scény
+  lang_key_scene_test_mode: Režim testu scény
+  lang_key_datapoint: Datový bod
+
+  # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
+  lang_key_tv_size: Velikost televize
+  lang_key_custom: Vlastní
+  lang_key_tv_mounting: Umístění televize
+  lang_key_tv_mounting_stand: Na stojanu (vlevo, nahoře, vpravo)
+  lang_key_tv_mounting_wall: Na zdi (dokola)
+  lang_key_strip_start: Začátek pásku
+  lang_key_strip_start_left: Vlevo dole
+  lang_key_strip_start_right: Vpravo dole
+  lang_key_segments_left: Segmenty vlevo
+  lang_key_segments_top: Segmenty nahoře
+  lang_key_segments_right: Segmenty vpravo
+  lang_key_segments_bottom: Segmenty dole
+  lang_key_led_layout: Rozložení LED
+  lang_key_show_led_layout: Ukázat rozložení LED
+  lang_key_side_left: vlevo
+  lang_key_side_top: nahoře
+  lang_key_side_right: vpravo
+  lang_key_side_bottom: dole
+  lang_key_of: z
+  lang_key_too_many: příliš mnoho
+  lang_key_wall_washer_sync: Synchronizace Wall Washer
+  lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_hdmi_sync_box_name: Název HDMI Sync Box
+  lang_key_hdmi_sync_box_searching: Hledání…
+  lang_key_tv_position: Umístění u televize
+  lang_key_tv_position_left: Vlevo
+  lang_key_tv_position_centre: Uprostřed
+  lang_key_tv_position_right: Vpravo
+  lang_key_flip_zones: Prohodit zóny
+  lang_key_hdmi_picture: Obraz HDMI
+  lang_key_hdmi_input: Vstup HDMI
+  lang_key_picture_row_top: Řádek obrazu nahoře
+  lang_key_picture_row_bottom: Řádek obrazu dole
+  lang_key_picture_column_left: Sloupec obrazu vlevo
+  lang_key_picture_column_right: Sloupec obrazu vpravo
+  lang_key_picture_level: Úroveň synchronizace obrazu
+  lang_key_level_strong: Silná
+  lang_key_level_medium: Střední
+  lang_key_level_weak: Slabá
+  lang_key_mirror_picture: Zrcadlit obraz
+
+  # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
+  lang_key_app_scene_iceland_blue: Islandská modř
+  lang_key_app_scene_glacier_express: Ledovcový expres
+  lang_key_app_scene_sea_of_clouds: Moře mraků
+  lang_key_app_scene_fireworks_at_sea: Ohňostroj nad mořem
+  lang_key_app_scene_dream_sea: Snové moře
+  lang_key_app_scene_dream_of_the_sea: Sen o moři
+  lang_key_app_scene_spring_fishing: Jarní rybaření
+  lang_key_app_scene_neon_world: Neonový svět
+  lang_key_app_scene_planet_journey: Cesta planetami
+  lang_key_app_scene_forest_day: Den v lese
+  lang_key_app_scene_hut_in_the_snow: Chata ve sněhu
+  lang_key_app_scene_firefly_night: Noc světlušek
+  lang_key_app_scene_city_lights: Světla města
+  lang_key_app_scene_wind_chime: Zvonkohra
+  lang_key_app_scene_meditation: Meditace
+  lang_key_app_scene_early_spring: Předjaří
+  lang_key_app_scene_christmas: Vánoce
+  lang_key_app_scene_halloween: Halloween
+  lang_key_app_scene_valentines_day: Valentýn
+  lang_key_app_scene_party_game: Párty / hra
+  lang_key_app_scene_party_strobe_mix: Párty stroboskopický mix
+
+  # --- addressable effects (effects/native/addressable.yaml) ---------------------
+  lang_key_effect_rainbow: Duha
+  lang_key_effect_neon_cyberpunk_fast: Rychlý neonový cyberpunk
+  lang_key_effect_slow_zen_wave: Pomalá zenová vlna
+  lang_key_effect_color_wipe: Barevný přejezd
+  lang_key_effect_glacier_ice_wipe: Ledovcový přejezd
+  lang_key_effect_toxic_radiation_wipe: Toxický přejezd
+  lang_key_effect_cylon_scanner: Cylon (skener)
+  lang_key_effect_matrix_tracer_hyper: Matrix stopa hyper
+  lang_key_effect_twinkle: Třpyt
+  lang_key_effect_slow_fireflies: Pomalé světlušky
+  lang_key_effect_random_twinkle: Náhodný třpyt
+  lang_key_effect_cosmic_stardust_chaotic: Chaotický hvězdný prach
+  lang_key_effect_fireworks: Ohňostroj
+  lang_key_effect_supernova_explosion: Výbuch supernovy
+
+  # --- music effects, after "Music: " (effects/music.yaml) -----------------------
+  lang_key_music_beat_wave: Vlna rytmu
+  lang_key_music_vu_meter: VU metr
+  lang_key_music_center_pulse: Pulz ze středu
+  lang_key_music_beat_wave_sine: Sinusová vlna rytmu
+  lang_key_music_ocean_wave_center: Oceánská vlna ze středu
+  lang_key_music_ice_vu_meter: Ledový VU metr
+  lang_key_music_blue_pulse_wheel: Modré pulzující kolo
+  lang_key_music_tidal_sine_ripple: Přílivové vlny
+  lang_key_music_bioluminescent_sparks: Světélkující jiskry
+  lang_key_music_cyberpunk_tracer: Cyberpunková stopa
+
+  # --- effects that drift by chance (effects/living.yaml) ---------------------
+  lang_key_effect_aurora: Polární záře
+  lang_key_effect_lava_lamp: Lávová lampa
+  lang_key_effect_meteor_shower: Meteorický roj
+  lang_key_effect_plasma: Plazma
+  lang_key_effect_campfire: Táborák
+
+  # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
+  lang_key_firmware: Firmware
+  lang_key_language_name: Čeština
+  lang_key_firmware_language: Jazyk firmwaru
+  lang_key_firmware_change_device: Změnit zařízení
+
+  # --- universal firmware (universal/universal.yaml) --------------------------
+  lang_key_universal_summary: Konfigurace Tuya
+  lang_key_universal_light: Světlo
+  lang_key_white_channel: Bílá
+  lang_key_light_base: Podstavec
+  lang_key_light_head: Hlava
+  lang_key_light_projection: Projekce
+  lang_key_light_all: Všechna světla
+  lang_key_universal_log: Zapsat konfiguraci Tuya do logu
+  lang_key_universal_log_wifi: Zapsat údaje Wi-Fi do logu
+
+  # --- Action Smart-Home Custom Firmware (custom_firmware/custom_firmware.yaml) --------------------------------
+  # {device}, {devices} and {seconds} are filled in by the firmware.
+  lang_key_detect_status: Rozpoznání zařízení
+  lang_key_detect_device: Zařízení
+  lang_key_detect_no_device: "- nevybráno -"
+  lang_key_detect_kind: Druh zařízení
+  lang_key_detect_kind_light: Světlo
+  lang_key_detect_kind_socket: Zásuvka nebo prodlužovací lišta
+  lang_key_detect_kind_siren: Siréna
+  lang_key_detect_kind_other: Něco jiného
+  lang_key_detect_answer: Co vidíš?
+  lang_key_detect_install: Nainstalovat firmware
+  lang_key_detect_skip: Přeskočit otázku
+  lang_key_detect_restart: Rozpoznat znovu
+  lang_key_detect_auto_install: Instalovat automaticky
+  lang_key_detect_answer_none: "-"
+  lang_key_detect_answer_red: Červená
+  lang_key_detect_answer_green: Zelená
+  lang_key_detect_answer_blue: Modrá
+  lang_key_detect_answer_cold_white: Studená bílá
+  lang_key_detect_answer_warm_white: Teplá bílá
+  lang_key_detect_answer_white: Bílá (nedá se poznat)
+  lang_key_detect_answer_nothing: Nic se nezměnilo
+  lang_key_detect_reading: Čtu, co původní firmware zanechal ve flash paměti...
+  lang_key_detect_asking_mcu: Hledám Tuya MCU...
+  lang_key_detect_listening: Naslouchám na pinech...
+  lang_key_detect_which_kind: "Jaké je to zařízení? Vyber ho v \"Druh zařízení\"."
+  lang_key_detect_press_button: Jednou stiskni tlačítko na zařízení.
+  lang_key_detect_press_remote: Namiř dálkový ovladač na zařízení a stiskni libovolné tlačítko.
+  lang_key_detect_which_colour: "Světlo teď svítí jednou barvou. Vyber ji v \"Co vidíš?\"."
+  lang_key_detect_certain: "Je to {device}. Firmware se nainstaluje za {seconds} s, vypni \"Instalovat automaticky\" pro zastavení."
+  lang_key_detect_likely: "Pravděpodobně je to {device}. Stiskni \"Nainstalovat firmware\" nebo vyber jiné v \"Zařízení\"."
+  lang_key_detect_several: "Hodí se více zařízení: {devices}. Vyber své v \"Zařízení\" podle čísla na štítku."
+  lang_key_detect_none: "Žádné ze známých zařízení se nehodí. Vyber své v \"Zařízení\" nebo nám o něm napiš na GitHubu."
+  lang_key_detect_selected: "Vybráno {device}. Stiskni \"Nainstalovat firmware\"."
+  lang_key_detect_installing: Instaluji {device}... po dokončení se zařízení restartuje.
+  lang_key_detect_install_failed: "{device} se nepodařilo nainstalovat: je zařízení online? Stiskni \"Nainstalovat firmware\" a zkus to znovu."
+  lang_key_detect_universal: "Připraveno, s piny původního firmwaru: {summary}. Firmware pro tvé zařízení umí víc (názvy, efekty): vyber ho v \"Zařízení\" a stiskni \"Nainstalovat firmware\"."
+  lang_key_detect_universal_match: "Připraveno, s piny původního firmwaru: {summary}. Je to {device}: \"Nainstalovat firmware\" nainstaluje firmware vytvořený pro něj, s více funkcemi."

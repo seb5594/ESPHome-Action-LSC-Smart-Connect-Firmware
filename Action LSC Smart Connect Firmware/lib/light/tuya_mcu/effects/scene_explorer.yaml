@@ -2,6 +2,8 @@
 # to find the scenes of an MCU that the app does not show.
 #
 #   "Scene Test Value"   the raw value, 0..65535 (0x0011 = 17)
+#   "Scene Test Mode"    the work mode the MCU is put in first (a mode of the device):
+#                        which mode takes which value is what this finds out
 #   "Scene Test"         effect that sends that value, like scene.yaml does
 #                        with a fixed one
 #
@@ -24,6 +26,16 @@ number:
     initial_value: 2
     mode: box
 
+select:
+  - platform: template
+    id: light_scene_test_mode
+    name: ${lang_key_scene_test_mode}
+    icon: mdi:palette
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    options: ${ device_tuya_work_modes.values() | list }
+
 light:
   - id: !extend main_light
     effects:
@@ -33,6 +45,7 @@ light:
             - script.execute:
                 id: light_send_scene
                 value: !lambda return id(light_scene_test_value).state;
+                mode: !lambda return id(light_scene_test_mode).current_option().str();
             - script.wait: light_send_scene
             - script.execute: light_effect_hold
             - script.wait: light_effect_hold

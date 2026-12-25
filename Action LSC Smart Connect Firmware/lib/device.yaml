@@ -1,0 +1,16 @@
+# What every device file includes: the board of its chip and its kind of
+# device, picked by two substitutions of the device file.
+#
+#   substitutions:
+#     device_chip: bk7231n                 # a file in lib/boards
+#     device_type: light/pwm/rgbww         # a file in lib, without .yaml
+#   packages:
+#     device: !include ../../lib/device.yaml
+#
+# The device file names no other file of the library: moving a part of the
+# library touches this file, not every device. Parts a device has on top
+# (a white channel, the TV layout) follow as packages of their own.
+
+packages:
+  board: !include boards/${device_chip}.yaml
+  type: !include ${device_type}.yaml

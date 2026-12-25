@@ -1,5 +1,7 @@
 #include "tuya_profile.h"
 
+#include "tuya_export.h"
+
 #include <cstring>
 
 #include "esphome/core/application.h"
@@ -29,7 +31,7 @@ static const uint8_t NO_PIN = 255;
 
 // Where ESPHome keeps the network entered in its captive portal, on a
 // firmware without networks of its own (WiFiComponent::start()). The
-// firmware the starter installs reads it from there as well.
+// firmware the Action Smart-Home Custom Firmware installs reads it from there as well.
 static const uint32_t SAVED_WIFI_HASH = 88491487UL;
 
 // --- the flash ---------------------------------------------------------------------
@@ -88,16 +90,41 @@ void TuyaProfile::setup() {
   }
 
 #ifdef USE_TEXT_SENSOR
-  if (this->summary_sensor_ != nullptr)
-    this->summary_sensor_->publish_state(!this->config_.found      ? "no Tuya configuration"
-                                         : this->universal_active_ ? this->plan_.summary()
-                                                                   : "Tuya configuration without pins");
+  if (this->summary_sensor_ != nullptr) {
+    std::string summary;
+    if (!this->config_.found) {
+      summary = "no Tuya configuration";
+    } else if (this->universal_active_) {
+      summary = this->plan_.summary();
+    } else if (!this->universal_) {
+      // The dump firmware: the configuration itself, as the original firmware stored it (a text sensor holds 255
+      // characters; "Log Tuya Configuration" has all of it, with the datapoints).
+      summary = this->config_.user_param_key.empty()
+                    ? "Tuya storage found, no user_param_key: the pins are built into the original firmware"
+                    : this->config_.user_param_key.substr(0, 250);
+    } else {
+      summary = "Tuya configuration without pins";
+    }
+    this->summary_sensor_->publish_state(summary);
+  }
 #endif
 }
 
 void TuyaProfile::read_config_() {
   const bool wifi = this->universal_ && this->take_over_wifi_;
-  this->config_ = read_tuya_config(read_flash, flash_size(), wifi ? &this->wifi_ : nullptr);
+  const uint32_t size = flash_size();
+  const uint32_t start = millis();
+  this->config_ = read_tuya_config(read_flash, size, wifi ? &this->wifi_ : nullptr);
+  ESP_LOGD(TAG, "Tuya storage scan of %u kB flash: %u ms, %s", unsigned(size / 1024), unsigned(millis() - start),
+           this->config_.found ? "found" : "nothing found");
+  for (const auto &area : this->config_.storage_areas)
+    ESP_LOGD(TAG, "  storage at 0x%06X, %u data blocks%s", unsigned(area.first), unsigned(area.second),
+             area.first == this->config_.address ? " (main)" : "");
+  if (this->config_.found)
+    ESP_LOGD(TAG, "  %u keys, user_param_key %u characters, %u pins, %u datapoints, WiFi %s",
+             unsigned(this->config_.storage_names.size()), unsigned(this->config_.user_param_key.size()),
+             unsigned(this->config_.pins.size()), unsigned(this->config_.datapoints.size()),
+             this->config_.has_wifi ? "set up" : "never set up");
   Slots slots;
 #ifdef USE_SWITCH
   slots.relays = this->relays_.size();
@@ -110,12 +137,20 @@ void TuyaProfile::read_config_() {
 #endif
   slots.addressable = this->lights_.count(LightType::ADDRESSABLE) != 0;
   this->plan_ = plan_slots(this->config_, slots);
+  ESP_LOGD(TAG, "Slots of this firmware: %u relays, %u LEDs, %u buttons, %s addressable strip; plan: %s",
+           unsigned(slots.relays), unsigned(slots.leds), unsigned(slots.buttons), slots.addressable ? "an" : "no",
+           this->plan_.active() ? this->plan_.summary().c_str() : "nothing to switch");
+  for (const std::string &note : this->plan_.unsupported)
+    ESP_LOGD(TAG, "  not handled: %s", note.c_str());
 }
 
 void TuyaProfile::bind_pin_(InternalGPIOPin *pin, const TuyaPin *tuya, int inverted) {
   if (pin == nullptr)
     return;
   const uint8_t number = tuya != nullptr ? tuya->number : NO_PIN;
+  if (tuya != nullptr)
+    ESP_LOGD(TAG, "P%u bound: %s %u (%s)%s", number, role_name(tuya->role), tuya->order, tuya->key.c_str(),
+             inverted > 0 ? ", inverted" : "");
 #ifdef USE_LIBRETINY
   auto *arduino = static_cast<libretiny::ArduinoInternalGPIOPin *>(pin);
   arduino->set_pin(number);
@@ -283,9 +318,9 @@ void TuyaProfile::bind_lights_() {
         switch_off_(output.component, nullptr);
     }
 
-    // The strip's buffers are made in its setup, for this many LEDs.
-    if (active && entry.first == LightType::ADDRESSABLE && this->set_led_count_ != nullptr)
-      this->set_led_count_(this->plan_.led_count);
+    if (active && entry.first == LightType::ADDRESSABLE && this->set_led_count_ != nullptr &&
+        !this->set_led_count_(this->plan_.led_count))
+      ESP_LOGE(TAG, "Not enough memory for %u LEDs", this->plan_.led_count);
 #ifdef USE_LIGHT
     if (!active && slot.light != nullptr)
       switch_off_(slot.light, slot.light);
@@ -309,6 +344,13 @@ void TuyaProfile::bind_power_supply_() {
 void TuyaProfile::hand_over_wifi_() {
 #ifdef USE_WIFI
   auto *wifi = wifi::global_wifi_component;
+  if (!this->universal_active_ || !this->wifi_.valid() || wifi == nullptr || wifi->has_sta())
+    ESP_LOGD(TAG, "WiFi of the original firmware not taken over: %s",
+             !this->universal_active_ ? "the universal firmware is not active"
+             : !this->take_over_wifi_ ? "switched off"
+             : !this->wifi_.valid()   ? "none found"
+             : wifi == nullptr        ? "no WiFi component"
+                                      : "this firmware has its own network");
   if (this->universal_active_ && this->wifi_.valid() && wifi != nullptr && !wifi->has_sta()) {
     auto preference = global_preferences->make_preference<wifi::SavedWifiSettings>(SAVED_WIFI_HASH, true);
     wifi::SavedWifiSettings saved{};
@@ -358,6 +400,45 @@ void TuyaProfile::log_config() {
                                    : "off");
   for (const std::string &note : this->plan_.unsupported)
     ESP_LOGI(TAG, "  not handled: %s", note.c_str());
+}
+
+static void log_text(const char *title, const std::string &text) {
+  ESP_LOGI(TAG, "--- %s ---", title);
+  size_t start = 0;
+  while (start < text.size()) {
+    size_t end = text.find('\n', start);
+    if (end == std::string::npos)
+      end = text.size();
+    ESP_LOGI(TAG, "%s", text.substr(start, end - start).c_str());
+    start = end + 1;
+  }
+}
+
+void TuyaProfile::log_device_file() {
+  const std::string text = device_file(this->config_);
+  log_text("device file", text.empty() ? "Nothing in the pins this project has a device type for (Tuya MCU, built-in pins)." : text);
+}
+
+void TuyaProfile::log_esphome_config() { log_text("ESPHome", esphome_config(this->config_)); }
+
+void TuyaProfile::log_config_json() { log_text("original configuration (JSON, no secrets)", config_json(this->config_)); }
+
+// For tests only (the button of the dump firmware): reads the network of the original firmware from the flash
+// again and puts SSID and password into the log. Nothing is kept, the copy is wiped right after.
+void TuyaProfile::log_wifi() {
+  ESP_LOGI(TAG, "WiFi credentials: reading the Tuya storage of the original firmware ...");
+  TuyaWifi wifi;
+  const TuyaConfig config = read_tuya_config(read_flash, flash_size(), &wifi);
+  if (!config.found)
+    ESP_LOGI(TAG, "WiFi: no Tuya storage in the flash");
+  if (!wifi.valid()) {
+    ESP_LOGI(TAG, "WiFi: no network of the original firmware found (never set up, or not in the Tuya storage)");
+  } else {
+    ESP_LOGW(TAG, "WiFi of the original firmware, SECRET, for tests only:");
+    ESP_LOGW(TAG, "  SSID:     %s", wifi.ssid.c_str());
+    ESP_LOGW(TAG, "  Password: %s", wifi.password.c_str());
+  }
+  wifi.wipe();
 }
 
 void TuyaProfile::dump_config() {

@@ -1,0 +1,99 @@
+# The colour cycles of the other LSC lights (Tuya app scenes Soft, Colorful, Gorgeous and a rainbow fade,
+# effects/app_scenes/color.yaml) for a light behind a Tuya MCU. ESPHome steps through the colours itself:
+# every step is one colour sent over the serial line, a step every 3 to 6 seconds is something the MCU
+# takes without trouble. Fading between the steps is not offered (ESPHome would have to send every
+# little step, the MCU has no fade for a colour), the colours change at once.
+#
+# A colour that an effect sets itself does not count as a colour picked by hand: the light marks its own
+# calls (light_effect_own_call) so the colour-pick hook (shared/body.yaml) leaves them alone.
+#
+# Needs an RGB capable light in colour mode. Include it where the effects should appear in the list.
+
+light:
+  - id: !extend main_light
+    effects:
+      - automation:
+          name: ${lang_key_light_scene_soft}
+          sequence:
+            - script.execute: light_enter_colour_mode
+            - delay: ${device_tuya_scene_settle_time}
+            - while:
+                condition:
+                  light.is_on: main_light
+                then:
+                  - script.execute: { id: light_effect_colour, red: 1.0, green: 0.5, blue: 0.5 }
+                  - delay: 6s
+                  - script.execute: { id: light_effect_colour, red: 0.5, green: 1.0, blue: 0.5 }
+                  - delay: 6s
+                  - script.execute: { id: light_effect_colour, red: 0.5, green: 0.5, blue: 1.0 }
+                  - delay: 6s
+
+      - automation:
+          name: ${lang_key_light_scene_colorful}
+          sequence:
+            - script.execute: light_enter_colour_mode
+            - delay: ${device_tuya_scene_settle_time}
+            - while:
+                condition:
+                  light.is_on: main_light
+                then:
+                  - script.execute: { id: light_effect_colour, red: 1.0, green: 0.0, blue: 0.0 }
+                  - delay: 3s
+                  - script.execute: { id: light_effect_colour, red: 0.0, green: 1.0, blue: 0.0 }
+                  - delay: 3s
+                  - script.execute: { id: light_effect_colour, red: 0.0, green: 0.0, blue: 1.0 }
+                  - delay: 3s
+                  - script.execute: { id: light_effect_colour, red: 1.0, green: 0.0, blue: 1.0 }
+                  - delay: 3s
+
+      - automation:
+          name: ${lang_key_light_scene_gorgeous}
+          sequence:
+            - script.execute: light_enter_colour_mode
+            - delay: ${device_tuya_scene_settle_time}
+            - while:
+                condition:
+                  light.is_on: main_light
+                then:
+                  - script.execute: { id: light_effect_colour, red: 1.0, green: 0.0, blue: 0.4 }
+                  - delay: 4s
+                  - script.execute: { id: light_effect_colour, red: 1.0, green: 0.4, blue: 0.0 }
+                  - delay: 4s
+                  - script.execute: { id: light_effect_colour, red: 0.4, green: 0.0, blue: 1.0 }
+                  - delay: 4s
+
+      - automation:
+          name: ${lang_key_light_scene_rainbow_fade}
+          sequence:
+            - script.execute: light_enter_colour_mode
+            - delay: ${device_tuya_scene_settle_time}
+            - while:
+                condition:
+                  light.is_on: main_light
+                then:
+                  - script.execute: { id: light_effect_colour, red: 1.0, green: 0.0, blue: 0.0 }
+                  - delay: 4s
+                  - script.execute: { id: light_effect_colour, red: 1.0, green: 1.0, blue: 0.0 }
+                  - delay: 4s
+                  - script.execute: { id: light_effect_colour, red: 0.0, green: 1.0, blue: 0.0 }
+                  - delay: 4s
+                  - script.execute: { id: light_effect_colour, red: 0.0, green: 1.0, blue: 1.0 }
+                  - delay: 4s
+                  - script.execute: { id: light_effect_colour, red: 0.0, green: 0.0, blue: 1.0 }
+                  - delay: 4s
+                  - script.execute: { id: light_effect_colour, red: 1.0, green: 0.0, blue: 1.0 }
+                  - delay: 4s
+
+script:
+  # One colour step of an effect. The call goes out and the state callbacks run inside perform(), so the
+  # flag is up exactly for the state this call causes.
+  - id: light_effect_colour
+    parameters:
+      red: float
+      green: float
+      blue: float
+    then:
+      - lambda: |-
+          id(light_effect_own_call) = true;
+          id(main_light).make_call().set_rgb(red, green, blue).set_transition_length(0).perform();
+          id(light_effect_own_call) = false;

@@ -12,7 +12,16 @@ packages:
   diagnostics: !include diagnostics.yaml
   preferences: !include preferences.yaml
 
+  # The WiFi network of the standard secrets (wifi_ssid, wifi_password), only with wifi_secrets: true.
+  wifi_credentials: !include >-
+    ${ 'wifi_secrets.yaml' if (wifi_secrets | string | lower) in ['true', '1', 'yes', 'on'] else '../features/none.yaml' }
+
 substitutions:
+  # --- WiFi --------------------------------------------------------------------
+  # true: the network of the standard secrets wifi_ssid and wifi_password, see wifi_secrets.yaml.
+  wifi_secrets: false
+  wifi_domain: .local
+
   # --- identity --------------------------------------------------------------
   # device_hostname: living-room-light                  (required, no default)
   device_friendly_name: ${ device_hostname | replace('-', ' ') | title }
@@ -21,11 +30,10 @@ substitutions:
   device_product_brand: LSC Smart Connect
   device_product_name: Unknown Device
 
-  # The product name in other languages, e.g. { de: Deckenleuchte }. Shown in
-  # the language of the firmware, English otherwise.
+  # The product name in other languages, e.g. { de: Deckenleuchte }. Used by
+  # the device overview of the documentation, the firmware itself names its
+  # product in English.
   device_product_names: {}
-  device_product_name_shown: >-
-    ${ device_product_names[translation_language] if translation_language in device_product_names else device_product_name }
   device_product_id: unknown
   device_firmware_build: 1
 
@@ -48,14 +56,14 @@ esphome:
   name: ${device_hostname}
   friendly_name: ${device_friendly_name}
   comment: >-
-    ${device_product_brand} ${device_product_name_shown} (${device_product_id}, ${board_chip})
-    - ${firmware_project} v${firmware_version} [${translation_language}]${ ' - device researched by ' ~ device_researched_by if device_researched_by else '' }${ ' - ' ~ device_reference if device_reference else '' }
+    ${device_product_brand} ${device_product_name} (${device_product_id}, ${board_chip})
+    - ${firmware_project} v${firmware_version}${ ' - device researched by ' ~ device_researched_by if device_researched_by else '' }${ ' - ' ~ device_reference if device_reference else '' }
 
-  # The oldest release that reads every device of this project. 2026.8.0
-  # brought `channel_colors` for the LED strips, 2026.6.0 the BK7238 and
-  # 2026.4.0 substitutions in `!include` paths (used for the translations).
-  # The CI checks all devices against this version, so raise it only together
-  # with a feature that needs it.
+  # The oldest release that reads the devices of this project. 2026.8.0 brought
+  # `channel_colors` for the LED strips, 2026.6.0 the BK7238 and 2026.4.0
+  # substitutions in `!include` paths (used for the translations).
+  # The CI checks the devices against this version (scripts/validate.py), so
+  # raise it only together with a feature that needs it.
   min_version: 2026.8.0
 
 logger:
@@ -72,6 +80,14 @@ api:
 ota:
   - platform: esphome
     id: ota_esphome
+
+# The last line of defence against a firmware that doesn't come up: after 5
+# starts in a row that end before the device ran for a minute, it starts only
+# WiFi and OTA (safe mode), so a working firmware can be installed over the
+# network without opening the device.
+safe_mode:
+  num_attempts: 5
+  boot_is_good_after: 1min
 
 web_server:
   include_internal: true

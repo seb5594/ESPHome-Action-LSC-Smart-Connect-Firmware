@@ -1,0 +1,41 @@
+# LSC Smart Connect Convector Heater 2000 W with glass front (Action 3207853, new in 2026)
+#
+# EXPERIMENTAL, not tested with this project yet: tell us what the log says. Nothing is known about this
+# heater's chip or datapoints, this file is a way to find out.
+#
+# What is known (Action's product page, https://www.action.com/de-de/p/3207853/lsc-smart-connect-konvektorheizung/):
+# 2000 W, glass front, eco mode, WiFi 2.4 GHz, app control, no remote control, for 18 m2, black.
+#
+# What is assumed, and from where: the older LSC IR Panel Heater (devices/heater/0742978017955) has a
+# datapoint list (blakadder's Tasmota template), and a heater of the same maker line may well use the
+# same numbers: 1 power, 2 target temperature, 3 room temperature, 4 heating mode, 5 eco, 6 child lock,
+# 19 timer. That is a guess. The defaults of lib/heater/tuya_mcu_heater.yaml are those numbers, so the
+# entities exist, but they may show nothing, or something else.
+#
+# The chip is not known either, BK7238 (Tuya T1 module) is assumed: its article number sits among
+# BK7231N devices of 2024/2025 (3206528, 3207958, 3211131), but the number only says when Action created
+# the article. What counts is when it was made, and everything this project knows from production since
+# late 2025 has a BK7238, even new batches under old numbers (3202087.1, 3202087.2). The heater is sold
+# from 2026. Another module? Use its board file (lib/boards/).
+#
+# How to use it: flash it, keep `debug: true` and read the log. The Tuya MCU lists all of its
+# datapoints right after the handshake ("Tuya:" block), with number, type and value. With that list the
+# real file is quick to write: send it to us (GitHub issue) and the numbers go into this file.
+#
+# Where the information is: Action's page above (features), blakadder's template (the assumed
+# datapoints: https://templates.blakadder.com/lsc_smart_connect_0742978017955.html).
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: bk7238
+  device_type: heater/tuya_mcu_heater
+
+  device_product_name: Convector Heater 2000 W
+  device_product_names: { de: Konvektorheizung 2000 W }
+  device_product_id: 3207853
+  device_researched_by: blakadder (assumed datapoints)
+  device_reference:     https://www.action.com/de-de/p/3207853/lsc-smart-connect-konvektorheizung/
+  device_firmware_build: 2
+  debug: true

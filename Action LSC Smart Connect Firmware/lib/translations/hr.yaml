@@ -1,0 +1,303 @@
+# Croatian strings (Hrvatski).
+
+substitutions:
+  # --- diagnostics ----------------------------------------------------------
+  lang_key_status: Stanje
+  lang_key_wifi_signal: Wi-Fi signal
+  lang_key_uptime: Vrijeme rada
+  lang_key_days: dana
+  lang_key_hours: sati
+  lang_key_minutes: minuta
+  lang_key_ip_address: IP adresa
+  lang_key_mac_address: MAC adresa
+  lang_key_ssid: SSID
+  lang_key_esphome_version: Verzija ESPHome
+  lang_key_libretiny_version: Verzija LibreTiny
+  lang_key_reset_reason: Razlog ponovnog pokretanja
+  lang_key_reboot: Ponovno pokreni
+  lang_key_safe_mode: Sigurni način rada
+  lang_key_factory_reset: Tvorničke postavke
+
+  # --- generic words / select options ----------------------------------------
+  lang_key_none: Ništa
+  lang_key_default: Zadano
+  lang_key_invert: Obrni
+  lang_key_off: Isklj.
+  lang_key_on: Uklj.
+  lang_key_last_state: Posljednje stanje
+  lang_key_stream: Prijenos
+
+  # --- lights ----------------------------------------------------------------
+  lang_key_sync_protocol: Protokol sinkronizacije
+  lang_key_auto_off_timer: Tajmer isključivanja
+  lang_key_music_mode: Glazbeni način
+  lang_key_music_effect: Glazba
+  lang_key_music_sensitivity: Osjetljivost na glazbu
+  lang_key_microphone_level: Razina mikrofona
+  lang_key_led_power_limit: Ograničenje snage LED-a
+  lang_key_light_group: Grupa svjetala
+  lang_key_light_group_members: Članovi grupe svjetala
+
+  # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
+  lang_key_light_scene_night: Noć
+  lang_key_light_scene_read: Čitanje
+  lang_key_light_scene_working: Rad
+  lang_key_light_scene_freetime: Slobodno vrijeme
+  lang_key_light_scene_soft: Duga (blaga)
+  lang_key_light_scene_colorful: Šareno
+  lang_key_light_scene_dazzling: Blještavo
+  lang_key_light_scene_gorgeous: Prekrasno
+  lang_key_light_scene_music: Glazba
+  lang_key_light_scene_candlelight: Svjetlo svijeće
+  lang_key_light_scene_rainbow_fade: Prijelaz duge
+  lang_key_light_scene_pulse: Puls
+
+  # ESPHome built-in effects (whole phrases, word order differs per language)
+  lang_key_effect_random: Nasumični efekt
+  lang_key_effect_random_slow: Spori nasumični efekt
+  lang_key_effect_random_fast: Brzi nasumični efekt
+  lang_key_effect_pulse_default: Puls (zadano)
+  lang_key_effect_pulse_fast: Brzi puls
+  lang_key_effect_pulse_slow: Spori puls
+  lang_key_effect_pulse_asymmetric: Asimetrični puls
+  lang_key_effect_strobe: Stroboskop
+  lang_key_effect_strobe_custom: Stroboskop (vlastite vrijednosti)
+
+  # --- sockets / power strips -------------------------------------------------
+  lang_key_socket: Utičnica
+  lang_key_power_strip: Produžni kabel
+  lang_key_child_lock: Zaštita za djecu
+  lang_key_overload_protection: Zaštita od preopterećenja
+  lang_key_current: Struja
+  lang_key_voltage: Napon
+  lang_key_power: Snaga
+  lang_key_energy: Energija
+  lang_key_status_led_mode: Način statusne LED
+  lang_key_power_on_behaviour: Ponašanje pri uključivanju
+
+  # --- siren -------------------------------------------------------------------
+  lang_key_siren: Sirena
+  lang_key_siren_light: Svjetlo sirene
+  lang_key_siren_sound: Zvuk sirene
+  lang_key_siren_steady: Neprekidno
+  lang_key_siren_pulse: Isprekidano
+  lang_key_siren_two_tone: Dvotonski
+  lang_key_siren_wail: Zavijanje
+  lang_key_siren_yelp: Brzo zavijanje
+  lang_key_siren_fire_alarm: Požarni alarm
+  lang_key_siren_co_alarm: Alarm CO
+  lang_key_siren_sos: SOS
+  lang_key_siren_duration: Trajanje alarma
+  lang_key_siren_light_mode: Način svjetla sirene
+  lang_key_siren_light_flash: Treperenje
+  lang_key_siren_light_steady: Stalno
+  lang_key_siren_doorbell: Zvono na vratima
+  lang_key_siren_arm_chirp: Zvučni signal uključivanja
+  lang_key_siren_disarm_chirp: Zvučni signal isključivanja
+  lang_key_siren_volume: Glasnoća sirene
+  lang_key_volume_low: Tiho
+  lang_key_volume_medium: Srednje
+  lang_key_volume_high: Glasno
+  lang_key_siren_test_chime: Probni ton
+  lang_key_pair_button: Tipka za uparivanje
+
+  # --- heaters ---------------------------------------------------------------------
+  lang_key_heater: Grijalica
+  lang_key_heater_mode: Način grijanja
+  lang_key_heater_mode_day: Dan
+  lang_key_heater_mode_eco: Eko
+  lang_key_heater_mode_frost: Fr
+  lang_key_heater_eco: Eko način
+  lang_key_heater_child_lock: Zaštita za djecu
+  lang_key_heater_display_dimming: Zatamnjenje zaslona
+  lang_key_heater_timer: Tajmer
+  lang_key_heater_timer_shown: Prikazani tajmer
+  lang_key_heater_timer_hours: Tajmer grijanja (sati)
+  lang_key_heater_error: Izvješće o greškama
+
+  # --- Tuya MCU devices ---------------------------------------------------------
+  lang_key_tuya_work_mode: Način rada
+  lang_key_tuya_mode_white: Bijela
+  lang_key_tuya_mode_colour: Boja
+  lang_key_tuya_mode_scene: Scena
+  lang_key_tuya_mode_music: Glazba
+  lang_key_tuya_mode_sky: Nebo
+  lang_key_tuya_mode_diy: Vlastito
+
+  # Scenes of the MCU lights, names as in the LSC Smart Connect app
+  lang_key_scene_rainbow: Duga
+  lang_key_scene_party: Zabava
+  lang_key_scene_color_fade: Prijelaz boja
+
+  # The four sky scenes of the Skyscape light, named after the pictures on its
+  # box, shown as "Skyscape: <name>"
+  lang_key_skyscape: Skyscape
+  lang_key_sky_blue_clouds: Plavo nebo s oblacima
+  lang_key_sky_golden_sun: Zlatno sunce nad morem
+  lang_key_sky_sunset: Narančasti zalazak sunca
+  lang_key_sky_dusk: Ružičasto-ljubičasti sumrak
+
+  # Guessed scenes and the scene explorer (tuya_mcu/effects/scene_explorer.yaml)
+  lang_key_scene: Scena
+  lang_key_untested: neprovjereno
+  lang_key_scene_test: Test scene
+  lang_key_scene_test_value: Vrijednost testa scene
+  lang_key_scene_test_mode: Način testa scene
+  lang_key_datapoint: Podatkovna točka
+
+  # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
+  lang_key_tv_size: Veličina televizora
+  lang_key_custom: Prilagođeno
+  lang_key_tv_mounting: Postavljanje televizora
+  lang_key_tv_mounting_stand: Na postolju (lijevo, gore, desno)
+  lang_key_tv_mounting_wall: Na zidu (uokolo)
+  lang_key_strip_start: Početak trake
+  lang_key_strip_start_left: Dolje lijevo
+  lang_key_strip_start_right: Dolje desno
+  lang_key_segments_left: Segmenti lijevo
+  lang_key_segments_top: Segmenti gore
+  lang_key_segments_right: Segmenti desno
+  lang_key_segments_bottom: Segmenti dolje
+  lang_key_led_layout: Raspored LED-ica
+  lang_key_show_led_layout: Prikaži raspored LED-ica
+  lang_key_side_left: lijevo
+  lang_key_side_top: gore
+  lang_key_side_right: desno
+  lang_key_side_bottom: dolje
+  lang_key_of: od
+  lang_key_too_many: previše
+  lang_key_wall_washer_sync: Sinkronizacija Wall Washer
+  lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_hdmi_sync_box_name: Naziv HDMI Sync Box
+  lang_key_hdmi_sync_box_searching: Traženje…
+  lang_key_tv_position: Položaj uz televizor
+  lang_key_tv_position_left: Lijevo
+  lang_key_tv_position_centre: Sredina
+  lang_key_tv_position_right: Desno
+  lang_key_flip_zones: Zamijeni zone
+  lang_key_hdmi_picture: HDMI slika
+  lang_key_hdmi_input: HDMI ulaz
+  lang_key_picture_row_top: Red slike gore
+  lang_key_picture_row_bottom: Red slike dolje
+  lang_key_picture_column_left: Stupac slike lijevo
+  lang_key_picture_column_right: Stupac slike desno
+  lang_key_picture_level: Razina sinkronizacije slike
+  lang_key_level_strong: Jaka
+  lang_key_level_medium: Srednja
+  lang_key_level_weak: Slaba
+  lang_key_mirror_picture: Zrcali sliku
+
+  # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
+  lang_key_app_scene_iceland_blue: Islandsko plavo
+  lang_key_app_scene_glacier_express: Ledenjački ekspres
+  lang_key_app_scene_sea_of_clouds: More oblaka
+  lang_key_app_scene_fireworks_at_sea: Vatromet nad morem
+  lang_key_app_scene_dream_sea: More snova
+  lang_key_app_scene_dream_of_the_sea: San o moru
+  lang_key_app_scene_spring_fishing: Proljetni ribolov
+  lang_key_app_scene_neon_world: Neonski svijet
+  lang_key_app_scene_planet_journey: Putovanje planetima
+  lang_key_app_scene_forest_day: Dan u šumi
+  lang_key_app_scene_hut_in_the_snow: Koliba u snijegu
+  lang_key_app_scene_firefly_night: Noć krijesnica
+  lang_key_app_scene_city_lights: Svjetla grada
+  lang_key_app_scene_wind_chime: Zvončići na vjetru
+  lang_key_app_scene_meditation: Meditacija
+  lang_key_app_scene_early_spring: Rano proljeće
+  lang_key_app_scene_christmas: Božić
+  lang_key_app_scene_halloween: Noć vještica
+  lang_key_app_scene_valentines_day: Valentinovo
+  lang_key_app_scene_party_game: Zabava / igra
+  lang_key_app_scene_party_strobe_mix: Stroboskopski miks za zabavu
+
+  # --- addressable effects (effects/native/addressable.yaml) ---------------------
+  lang_key_effect_rainbow: Duga
+  lang_key_effect_neon_cyberpunk_fast: Brzi neonski cyberpunk
+  lang_key_effect_slow_zen_wave: Spori zen val
+  lang_key_effect_color_wipe: Prelazak boje
+  lang_key_effect_glacier_ice_wipe: Ledeni prelazak
+  lang_key_effect_toxic_radiation_wipe: Toksični prelazak
+  lang_key_effect_cylon_scanner: Cylon (skener)
+  lang_key_effect_matrix_tracer_hyper: Matrix trag hiper
+  lang_key_effect_twinkle: Svjetlucanje
+  lang_key_effect_slow_fireflies: Spore krijesnice
+  lang_key_effect_random_twinkle: Nasumično svjetlucanje
+  lang_key_effect_cosmic_stardust_chaotic: Kaotična zvjezdana prašina
+  lang_key_effect_fireworks: Vatromet
+  lang_key_effect_supernova_explosion: Eksplozija supernove
+
+  # --- music effects, after "Music: " (effects/music.yaml) -----------------------
+  lang_key_music_beat_wave: Val ritma
+  lang_key_music_vu_meter: VU metar
+  lang_key_music_center_pulse: Puls iz sredine
+  lang_key_music_beat_wave_sine: Sinusni val ritma
+  lang_key_music_ocean_wave_center: Oceanski val iz sredine
+  lang_key_music_ice_vu_meter: Ledeni VU metar
+  lang_key_music_blue_pulse_wheel: Plavi pulsirajući kotač
+  lang_key_music_tidal_sine_ripple: Valovi plime
+  lang_key_music_bioluminescent_sparks: Svjetleće iskre
+  lang_key_music_cyberpunk_tracer: Cyberpunk trag
+
+  # --- effects that drift by chance (effects/living.yaml) ---------------------
+  lang_key_effect_aurora: Polarna svjetlost
+  lang_key_effect_lava_lamp: Lava lampa
+  lang_key_effect_meteor_shower: Kiša meteora
+  lang_key_effect_plasma: Plazma
+  lang_key_effect_campfire: Logorska vatra
+
+  # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
+  lang_key_firmware: Firmware
+  lang_key_language_name: Hrvatski
+  lang_key_firmware_language: Jezik firmwarea
+  lang_key_firmware_change_device: Promijeni uređaj
+
+  # --- universal firmware (universal/universal.yaml) --------------------------
+  lang_key_universal_summary: Tuya konfiguracija
+  lang_key_universal_light: Svjetlo
+  lang_key_white_channel: Bijela
+  lang_key_light_base: Postolje
+  lang_key_light_head: Glava
+  lang_key_light_projection: Projekcija
+  lang_key_light_all: Sva svjetla
+  lang_key_universal_log: Zapiši Tuya konfiguraciju u zapisnik
+  lang_key_universal_log_wifi: Zapiši Wi-Fi podatke u zapisnik
+
+  # --- Action Smart-Home Custom Firmware (custom_firmware/custom_firmware.yaml) --------------------------------
+  # {device}, {devices} and {seconds} are filled in by the firmware.
+  lang_key_detect_status: Prepoznavanje uređaja
+  lang_key_detect_device: Uređaj
+  lang_key_detect_no_device: "- nije odabrano -"
+  lang_key_detect_kind: Vrsta uređaja
+  lang_key_detect_kind_light: Svjetlo
+  lang_key_detect_kind_socket: Utičnica ili produžni kabel
+  lang_key_detect_kind_siren: Sirena
+  lang_key_detect_kind_other: Nešto drugo
+  lang_key_detect_answer: Što vidiš?
+  lang_key_detect_install: Instaliraj firmware
+  lang_key_detect_skip: Preskoči pitanje
+  lang_key_detect_restart: Prepoznaj ponovno
+  lang_key_detect_auto_install: Instaliraj automatski
+  lang_key_detect_answer_none: "-"
+  lang_key_detect_answer_red: Crvena
+  lang_key_detect_answer_green: Zelena
+  lang_key_detect_answer_blue: Plava
+  lang_key_detect_answer_cold_white: Hladna bijela
+  lang_key_detect_answer_warm_white: Topla bijela
+  lang_key_detect_answer_white: Bijela (ne razlikuje se)
+  lang_key_detect_answer_nothing: Ništa se nije promijenilo
+  lang_key_detect_reading: Čitam što je izvorni firmware ostavio u flash memoriji...
+  lang_key_detect_asking_mcu: Tražim Tuya MCU...
+  lang_key_detect_listening: Osluškujem na pinovima...
+  lang_key_detect_which_kind: "Kakav je ovo uređaj? Odaberi ga pod \"Vrsta uređaja\"."
+  lang_key_detect_press_button: Pritisni jednom tipku na uređaju.
+  lang_key_detect_press_remote: Usmjeri daljinski upravljač prema uređaju i pritisni bilo koju tipku.
+  lang_key_detect_which_colour: "Svjetlo sada pokazuje jednu boju. Odaberi je pod \"Što vidiš?\"."
+  lang_key_detect_certain: "Ovo je {device}. Firmware se instalira za {seconds} s, isključi \"Instaliraj automatski\" za zaustavljanje."
+  lang_key_detect_likely: "Ovo je vjerojatno {device}. Pritisni \"Instaliraj firmware\" ili odaberi drugi pod \"Uređaj\"."
+  lang_key_detect_several: "Odgovara više uređaja: {devices}. Odaberi svoj pod \"Uređaj\" prema broju na naljepnici."
+  lang_key_detect_none: "Nijedan poznati uređaj ne odgovara. Odaberi svoj pod \"Uređaj\" ili nam piši o njemu na GitHubu."
+  lang_key_detect_selected: "Odabran je {device}. Pritisni \"Instaliraj firmware\"."
+  lang_key_detect_installing: Instaliram {device}... uređaj se ponovno pokreće kad završi.
+  lang_key_detect_install_failed: "{device} nije bilo moguće instalirati: je li uređaj na mreži? Pritisni \"Instaliraj firmware\" za novi pokušaj."
+  lang_key_detect_universal: "Spremno, s pinovima izvornog firmwarea: {summary}. Firmware napravljen za tvoj uređaj može više (nazivi, efekti): odaberi ga pod \"Uređaj\" i pritisni \"Instaliraj firmware\"."
+  lang_key_detect_universal_match: "Spremno, s pinovima izvornog firmwarea: {summary}. Ovo je {device}: \"Instaliraj firmware\" instalira firmware napravljen za njega, s više funkcija."

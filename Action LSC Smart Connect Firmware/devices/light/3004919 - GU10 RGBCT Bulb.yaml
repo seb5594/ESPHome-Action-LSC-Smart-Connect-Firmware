@@ -1,0 +1,50 @@
+# LSC Smart Connect GU10 RGBCT Bulb (Action 3004919)
+# RGB and tunable white on five PWM pins, WBLC9 module (BK7231T).
+#
+# EXPERIMENTAL, not tested with this project yet: made by tools/cloudcutter_profile.py from the pins of
+# the original firmware in the Tuya Cloudcutter database (lsc-3004919-gu10-rgbct-bulb-v2.9.6.json),
+# nobody has run this firmware on the device. Check every pin before it goes anywhere near a device.
+# Research: the tuya-cloudcutter project and the people who add devices to its database, https://tuya-cloudcutter.github.io/
+#
+# Database entry
+#   firmware profile: oem-bk7231s-light-ty-2.9.6-sdk-1.0.2-40.00
+#   category: 0505
+#   cmod: rgbcw
+#   module: WBLC9
+#   pwmhz: 1000
+#
+# The datapoint schema of the original firmware (schema id 000002fj85):
+#
+#    20  bool    rw
+#    21  enum    rw  0 white, 1 colour, 2 scene, 3 music
+#    22  value   rw  10..1000 step 1 scale 0
+#    23  value   rw  0..1000 step 1 scale 0
+#    24  string  rw  max 255
+#    25  string  rw  max 255
+#    26  value   rw  0..86400 step 1 scale 0
+#    28  string  wr  max 255
+#    29  string  wr  max 255
+#    30  raw     rw
+#    31  raw     rw
+#    32  raw     rw
+#    41  bool    rw
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: bk7231t
+  device_type: light/pwm/rgbww
+
+  device_product_name: GU10 RGBCT Bulb
+  device_product_names: { de: GU10-Lampe RGB + CCT }
+  device_product_id: 3004919
+  device_firmware_build:  2
+  device_researched_by: Tuya Cloudcutter
+  device_reference:     https://tuya-cloudcutter.github.io/
+
+  device_pin_red: P8
+  device_pin_green: P9
+  device_pin_blue: P24
+  device_pin_cold_white: P26
+  device_pin_warm_white: P7

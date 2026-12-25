@@ -1,0 +1,13 @@
+# One pin of the pin test as ADC: its voltage on the page and, when it moves, in the log.
+# Included by ../pin_test.yaml with `vars: { pin: P20 }`.
+
+sensor:
+  - platform: adc
+    name: ADC ${pin}
+    pin: ${pin}
+    update_interval: 20ms
+    accuracy_decimals: 2
+    filters:
+      - delta: 0.2
+    on_value:
+      - logger.log: { format: "${pin}: %.2f V", args: [x], level: INFO }

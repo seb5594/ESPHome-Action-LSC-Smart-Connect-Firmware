@@ -14,13 +14,16 @@
 # yet: tell us how it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231t.yaml
-  light: !include ../../lib/light/pwm/rgbww.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231t
+  device_type: light/pwm/rgbww
+
   device_product_name: LED Light Strip RGB + CCT
   device_product_names: { de: LED-Lichtstreifen RGB + CCT }
   device_product_id: 3000342
+  device_firmware_build:  2
   device_researched_by: elektroda.com community
   device_reference:     https://www.elektroda.com/rtvforum/topic3933025.html
 

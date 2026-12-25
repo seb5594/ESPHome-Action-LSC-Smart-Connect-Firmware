@@ -1,0 +1,303 @@
+# Hungarian strings (Magyar).
+
+substitutions:
+  # --- diagnostics ----------------------------------------------------------
+  lang_key_status: Állapot
+  lang_key_wifi_signal: Wi-Fi jel
+  lang_key_uptime: Üzemidő
+  lang_key_days: nap
+  lang_key_hours: óra
+  lang_key_minutes: perc
+  lang_key_ip_address: IP-cím
+  lang_key_mac_address: MAC-cím
+  lang_key_ssid: SSID
+  lang_key_esphome_version: ESPHome verzió
+  lang_key_libretiny_version: LibreTiny verzió
+  lang_key_reset_reason: Újraindítás oka
+  lang_key_reboot: Újraindítás
+  lang_key_safe_mode: Csökkentett mód
+  lang_key_factory_reset: Gyári beállítások
+
+  # --- generic words / select options ----------------------------------------
+  lang_key_none: Nincs
+  lang_key_default: Alapértelmezett
+  lang_key_invert: Megfordítás
+  lang_key_off: Ki
+  lang_key_on: Be
+  lang_key_last_state: Utolsó állapot
+  lang_key_stream: Adatfolyam
+
+  # --- lights ----------------------------------------------------------------
+  lang_key_sync_protocol: Szinkronizálási protokoll
+  lang_key_auto_off_timer: Kikapcsolási időzítő
+  lang_key_music_mode: Zene mód
+  lang_key_music_effect: Zene
+  lang_key_music_sensitivity: Zeneérzékenység
+  lang_key_microphone_level: Mikrofonszint
+  lang_key_led_power_limit: LED teljesítménykorlát
+  lang_key_light_group: Lámpacsoport
+  lang_key_light_group_members: Lámpacsoport tagjai
+
+  # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
+  lang_key_light_scene_night: Éjszaka
+  lang_key_light_scene_read: Olvasás
+  lang_key_light_scene_working: Munka
+  lang_key_light_scene_freetime: Szabadidő
+  lang_key_light_scene_soft: Szivárvány (lágy)
+  lang_key_light_scene_colorful: Színes
+  lang_key_light_scene_dazzling: Vakító
+  lang_key_light_scene_gorgeous: Pompás
+  lang_key_light_scene_music: Zene
+  lang_key_light_scene_candlelight: Gyertyafény
+  lang_key_light_scene_rainbow_fade: Szivárványátmenet
+  lang_key_light_scene_pulse: Pulzálás
+
+  # ESPHome built-in effects (whole phrases, word order differs per language)
+  lang_key_effect_random: Véletlen effekt
+  lang_key_effect_random_slow: Lassú véletlen effekt
+  lang_key_effect_random_fast: Gyors véletlen effekt
+  lang_key_effect_pulse_default: Pulzálás (alapértelmezett)
+  lang_key_effect_pulse_fast: Gyors pulzálás
+  lang_key_effect_pulse_slow: Lassú pulzálás
+  lang_key_effect_pulse_asymmetric: Aszimmetrikus pulzálás
+  lang_key_effect_strobe: Stroboszkóp
+  lang_key_effect_strobe_custom: Stroboszkóp (saját értékek)
+
+  # --- sockets / power strips -------------------------------------------------
+  lang_key_socket: Aljzat
+  lang_key_power_strip: Elosztó
+  lang_key_child_lock: Gyerekzár
+  lang_key_overload_protection: Túlterhelés elleni védelem
+  lang_key_current: Áram
+  lang_key_voltage: Feszültség
+  lang_key_power: Teljesítmény
+  lang_key_energy: Energia
+  lang_key_status_led_mode: Állapotjelző LED módja
+  lang_key_power_on_behaviour: Viselkedés bekapcsoláskor
+
+  # --- siren -------------------------------------------------------------------
+  lang_key_siren: Sziréna
+  lang_key_siren_light: Sziréna fénye
+  lang_key_siren_sound: Sziréna hangja
+  lang_key_siren_steady: Folyamatos
+  lang_key_siren_pulse: Szaggatott
+  lang_key_siren_two_tone: Kéthangú
+  lang_key_siren_wail: Vijjogás
+  lang_key_siren_yelp: Gyors vijjogás
+  lang_key_siren_fire_alarm: Tűzriasztás
+  lang_key_siren_co_alarm: CO-riasztás
+  lang_key_siren_sos: SOS
+  lang_key_siren_duration: Riasztás időtartama
+  lang_key_siren_light_mode: Sziréna fényének módja
+  lang_key_siren_light_flash: Villogás
+  lang_key_siren_light_steady: Folyamatos
+  lang_key_siren_doorbell: Csengő
+  lang_key_siren_arm_chirp: Élesítési hangjelzés
+  lang_key_siren_disarm_chirp: Hatástalanítási hangjelzés
+  lang_key_siren_volume: Sziréna hangereje
+  lang_key_volume_low: Halk
+  lang_key_volume_medium: Közepes
+  lang_key_volume_high: Hangos
+  lang_key_siren_test_chime: Teszthang
+  lang_key_pair_button: Párosítás gomb
+
+  # --- heaters ---------------------------------------------------------------------
+  lang_key_heater: Fűtőtest
+  lang_key_heater_mode: Fűtési mód
+  lang_key_heater_mode_day: Nappal
+  lang_key_heater_mode_eco: Eco
+  lang_key_heater_mode_frost: Fr
+  lang_key_heater_eco: Eco mód
+  lang_key_heater_child_lock: Gyerekzár
+  lang_key_heater_display_dimming: Kijelző tompítása
+  lang_key_heater_timer: Időzítő
+  lang_key_heater_timer_shown: Kijelzett időzítő
+  lang_key_heater_timer_hours: Fűtési időzítő (óra)
+  lang_key_heater_error: Hibajelentés
+
+  # --- Tuya MCU devices ---------------------------------------------------------
+  lang_key_tuya_work_mode: Üzemmód
+  lang_key_tuya_mode_white: Fehér
+  lang_key_tuya_mode_colour: Szín
+  lang_key_tuya_mode_scene: Jelenet
+  lang_key_tuya_mode_music: Zene
+  lang_key_tuya_mode_sky: Égbolt
+  lang_key_tuya_mode_diy: Saját
+
+  # Scenes of the MCU lights, names as in the LSC Smart Connect app
+  lang_key_scene_rainbow: Szivárvány
+  lang_key_scene_party: Buli
+  lang_key_scene_color_fade: Színátmenet
+
+  # The four sky scenes of the Skyscape light, named after the pictures on its
+  # box, shown as "Skyscape: <name>"
+  lang_key_skyscape: Skyscape
+  lang_key_sky_blue_clouds: Kék ég felhőkkel
+  lang_key_sky_golden_sun: Arany nap a tenger felett
+  lang_key_sky_sunset: Narancssárga naplemente
+  lang_key_sky_dusk: Rózsaszín-lila alkonyat
+
+  # Guessed scenes and the scene explorer (tuya_mcu/effects/scene_explorer.yaml)
+  lang_key_scene: Jelenet
+  lang_key_untested: nem tesztelt
+  lang_key_scene_test: Jelenetteszt
+  lang_key_scene_test_value: Jelenetteszt értéke
+  lang_key_scene_test_mode: Jelenetteszt módja
+  lang_key_datapoint: Adatpont
+
+  # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
+  lang_key_tv_size: TV mérete
+  lang_key_custom: Egyéni
+  lang_key_tv_mounting: TV elhelyezése
+  lang_key_tv_mounting_stand: Állványon (bal, felső, jobb)
+  lang_key_tv_mounting_wall: Falon (körben)
+  lang_key_strip_start: Szalag eleje
+  lang_key_strip_start_left: Bal alsó
+  lang_key_strip_start_right: Jobb alsó
+  lang_key_segments_left: Szegmensek bal
+  lang_key_segments_top: Szegmensek fent
+  lang_key_segments_right: Szegmensek jobb
+  lang_key_segments_bottom: Szegmensek lent
+  lang_key_led_layout: LED-elrendezés
+  lang_key_show_led_layout: LED-elrendezés mutatása
+  lang_key_side_left: bal
+  lang_key_side_top: fent
+  lang_key_side_right: jobb
+  lang_key_side_bottom: lent
+  lang_key_of: /
+  lang_key_too_many: túl sok
+  lang_key_wall_washer_sync: Wall Washer szinkron
+  lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_hdmi_sync_box_name: HDMI Sync Box neve
+  lang_key_hdmi_sync_box_searching: Keresés…
+  lang_key_tv_position: Helyzet a TV mellett
+  lang_key_tv_position_left: Bal
+  lang_key_tv_position_centre: Közép
+  lang_key_tv_position_right: Jobb
+  lang_key_flip_zones: Zónák felcserélése
+  lang_key_hdmi_picture: HDMI kép
+  lang_key_hdmi_input: HDMI bemenet
+  lang_key_picture_row_top: Képsor fent
+  lang_key_picture_row_bottom: Képsor lent
+  lang_key_picture_column_left: Képoszlop bal
+  lang_key_picture_column_right: Képoszlop jobb
+  lang_key_picture_level: Kép szinkronszintje
+  lang_key_level_strong: Erős
+  lang_key_level_medium: Közepes
+  lang_key_level_weak: Gyenge
+  lang_key_mirror_picture: Kép tükrözése
+
+  # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
+  lang_key_app_scene_iceland_blue: Izlandi kék
+  lang_key_app_scene_glacier_express: Gleccserexpressz
+  lang_key_app_scene_sea_of_clouds: Felhőtenger
+  lang_key_app_scene_fireworks_at_sea: Tűzijáték a tengeren
+  lang_key_app_scene_dream_sea: Álomtenger
+  lang_key_app_scene_dream_of_the_sea: Álom a tengerről
+  lang_key_app_scene_spring_fishing: Tavaszi horgászat
+  lang_key_app_scene_neon_world: Neonvilág
+  lang_key_app_scene_planet_journey: Utazás a bolygók között
+  lang_key_app_scene_forest_day: Nap az erdőben
+  lang_key_app_scene_hut_in_the_snow: Kunyhó a hóban
+  lang_key_app_scene_firefly_night: Szentjánosbogár-éj
+  lang_key_app_scene_city_lights: Városi fények
+  lang_key_app_scene_wind_chime: Szélcsengő
+  lang_key_app_scene_meditation: Meditáció
+  lang_key_app_scene_early_spring: Kora tavasz
+  lang_key_app_scene_christmas: Karácsony
+  lang_key_app_scene_halloween: Halloween
+  lang_key_app_scene_valentines_day: Valentin-nap
+  lang_key_app_scene_party_game: Buli / játék
+  lang_key_app_scene_party_strobe_mix: Buli stroboszkóp mix
+
+  # --- addressable effects (effects/native/addressable.yaml) ---------------------
+  lang_key_effect_rainbow: Szivárvány
+  lang_key_effect_neon_cyberpunk_fast: Gyors neon cyberpunk
+  lang_key_effect_slow_zen_wave: Lassú zen hullám
+  lang_key_effect_color_wipe: Színsöprés
+  lang_key_effect_glacier_ice_wipe: Gleccserjég-söprés
+  lang_key_effect_toxic_radiation_wipe: Mérgező sugárzás-söprés
+  lang_key_effect_cylon_scanner: Cylon (szkenner)
+  lang_key_effect_matrix_tracer_hyper: Mátrix nyomvonal hiper
+  lang_key_effect_twinkle: Csillogás
+  lang_key_effect_slow_fireflies: Lassú szentjánosbogarak
+  lang_key_effect_random_twinkle: Véletlen csillogás
+  lang_key_effect_cosmic_stardust_chaotic: Kaotikus csillagpor
+  lang_key_effect_fireworks: Tűzijáték
+  lang_key_effect_supernova_explosion: Szupernóva-robbanás
+
+  # --- music effects, after "Music: " (effects/music.yaml) -----------------------
+  lang_key_music_beat_wave: Ütemhullám
+  lang_key_music_vu_meter: VU-mérő
+  lang_key_music_center_pulse: Pulzálás középről
+  lang_key_music_beat_wave_sine: Szinuszos ütemhullám
+  lang_key_music_ocean_wave_center: Óceánhullám középről
+  lang_key_music_ice_vu_meter: Jeges VU-mérő
+  lang_key_music_blue_pulse_wheel: Kék pulzáló kerék
+  lang_key_music_tidal_sine_ripple: Árapályhullámok
+  lang_key_music_bioluminescent_sparks: Világító szikrák
+  lang_key_music_cyberpunk_tracer: Cyberpunk nyomvonal
+
+  # --- effects that drift by chance (effects/living.yaml) ---------------------
+  lang_key_effect_aurora: Sarki fény
+  lang_key_effect_lava_lamp: Lávalámpa
+  lang_key_effect_meteor_shower: Meteorraj
+  lang_key_effect_plasma: Plazma
+  lang_key_effect_campfire: Tábortűz
+
+  # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
+  lang_key_firmware: Firmware
+  lang_key_language_name: Magyar
+  lang_key_firmware_language: Firmware nyelve
+  lang_key_firmware_change_device: Eszköz cseréje
+
+  # --- universal firmware (universal/universal.yaml) --------------------------
+  lang_key_universal_summary: Tuya konfiguráció
+  lang_key_universal_light: Lámpa
+  lang_key_white_channel: Fehér
+  lang_key_light_base: Talp
+  lang_key_light_head: Fej
+  lang_key_light_projection: Vetítés
+  lang_key_light_all: Összes lámpa
+  lang_key_universal_log: Tuya konfiguráció naplózása
+  lang_key_universal_log_wifi: Wi-Fi adatok naplózása
+
+  # --- Action Smart-Home Custom Firmware (custom_firmware/custom_firmware.yaml) --------------------------------
+  # {device}, {devices} and {seconds} are filled in by the firmware.
+  lang_key_detect_status: Eszközfelismerés
+  lang_key_detect_device: Eszköz
+  lang_key_detect_no_device: "- nincs kiválasztva -"
+  lang_key_detect_kind: Eszköz típusa
+  lang_key_detect_kind_light: Lámpa
+  lang_key_detect_kind_socket: Aljzat vagy elosztó
+  lang_key_detect_kind_siren: Sziréna
+  lang_key_detect_kind_other: Valami más
+  lang_key_detect_answer: Mit látsz?
+  lang_key_detect_install: Firmware telepítése
+  lang_key_detect_skip: Kérdés kihagyása
+  lang_key_detect_restart: Felismerés újra
+  lang_key_detect_auto_install: Automatikus telepítés
+  lang_key_detect_answer_none: "-"
+  lang_key_detect_answer_red: Piros
+  lang_key_detect_answer_green: Zöld
+  lang_key_detect_answer_blue: Kék
+  lang_key_detect_answer_cold_white: Hideg fehér
+  lang_key_detect_answer_warm_white: Meleg fehér
+  lang_key_detect_answer_white: Fehér (nem tudom eldönteni)
+  lang_key_detect_answer_nothing: Semmi sem változott
+  lang_key_detect_reading: Olvasom, mit hagyott az eredeti firmware a flash memóriában...
+  lang_key_detect_asking_mcu: Tuya MCU keresése...
+  lang_key_detect_listening: Figyelés a lábakon...
+  lang_key_detect_which_kind: "Milyen eszköz ez? Válaszd ki az \"Eszköz típusa\" alatt."
+  lang_key_detect_press_button: Nyomd meg egyszer az eszköz gombját.
+  lang_key_detect_press_remote: Fordítsd a távirányítót az eszköz felé, és nyomj meg egy tetszőleges gombot.
+  lang_key_detect_which_colour: "A lámpa most egy színnel világít. Válaszd ki a \"Mit látsz?\" alatt."
+  lang_key_detect_certain: "Ez a(z) {device}. A firmware {seconds} s múlva települ, a leállításhoz kapcsold ki az \"Automatikus telepítés\" opciót."
+  lang_key_detect_likely: "Ez valószínűleg a(z) {device}. Nyomd meg a \"Firmware telepítése\" gombot, vagy válassz másikat az \"Eszköz\" alatt."
+  lang_key_detect_several: "Több eszköz is illik: {devices}. Válaszd ki a sajátodat az \"Eszköz\" alatt a címkén lévő szám alapján."
+  lang_key_detect_none: "Egyik ismert eszköz sem illik. Válaszd ki a sajátodat az \"Eszköz\" alatt, vagy írj róla nekünk a GitHubon."
+  lang_key_detect_selected: "{device} kiválasztva. Nyomd meg a \"Firmware telepítése\" gombot."
+  lang_key_detect_installing: "{device} telepítése... az eszköz a végén újraindul."
+  lang_key_detect_install_failed: "{device} telepítése nem sikerült: elérhető az eszköz? Nyomd meg a \"Firmware telepítése\" gombot az újrapróbáláshoz."
+  lang_key_detect_universal: "Kész, az eredeti firmware lábkiosztásával: {summary}. Az eszközödhöz készült firmware többet tud (nevek, effektek): válaszd ki az \"Eszköz\" alatt, és nyomd meg a \"Firmware telepítése\" gombot."
+  lang_key_detect_universal_match: "Kész, az eredeti firmware lábkiosztásával: {summary}. Ez a(z) {device}: a \"Firmware telepítése\" a hozzá készült firmware-t telepíti, több funkcióval."

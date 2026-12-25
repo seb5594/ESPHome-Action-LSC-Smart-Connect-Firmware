@@ -68,7 +68,7 @@ class AutoInstallSwitch : public switch_::Switch, public Parented<DeviceDetect> 
   void write_state(bool state) override;
 };
 
-// Finds out which device the starter firmware runs on and installs its
+// Finds out which device the Action Smart-Home Custom Firmware runs on and installs its
 // firmware. When the Tuya configuration names the pins, the universal
 // firmware (tuya_profile) runs the device right away and this only names the
 // firmware made for it, as a second way. Otherwise, from certain to likely,
@@ -97,7 +97,8 @@ class DeviceDetect : public Component {
   void set_update(release_update::ReleaseUpdate *update) { this->update_ = update; }
   void set_profile(tuya_profile::TuyaProfile *profile) { this->profile_ = profile; }
   void set_manifest(const std::string &manifest) { this->manifest_ = manifest; }
-  void set_language(const std::string &language) { this->language_ = language; }
+  /// Translates the texts of the status sensor while the device runs; without one they stay as configured.
+  void set_translator(const char *(*translator)(const char *)) { this->translator_ = translator; }
   void set_message(Message message, const std::string &text) { this->messages_[static_cast<size_t>(message)] = text; }
   void set_mcu_pins(int tx, int rx) {
     this->mcu_tx_ = tx;
@@ -159,6 +160,13 @@ class DeviceDetect : public Component {
   const Candidate *first_alive_() const;
   std::string alive_list_() const;
 
+  // The debug log: what a step found and what is left, what every device
+  // looks like to the detection, the name of a phase.
+  void log_step_(const std::string &finding) const;
+  void log_candidates_() const;
+  void log_pins_(const char *what, const std::vector<uint8_t> &pins) const;
+  static const char *phase_name_(Phase phase);
+
   // The detected device, with its twins: other numbers on the same hardware.
   std::string detected_names_() const;
 
@@ -168,7 +176,7 @@ class DeviceDetect : public Component {
   release_update::ReleaseUpdate *update_{nullptr};
   tuya_profile::TuyaProfile *profile_{nullptr};
   std::string manifest_;
-  std::string language_;
+  const char *(*translator_)(const char *){nullptr};
   std::string messages_[static_cast<size_t>(Message::COUNT)];
   int mcu_tx_{-1};
   int mcu_rx_{-1};

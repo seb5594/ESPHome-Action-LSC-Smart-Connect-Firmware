@@ -1,0 +1,34 @@
+# Realtek RTL8720CF (AmebaZ2), as on the Tuya WBR3 module
+#
+# The WBR3 is the only Tuya module with this chip (WBR2 is the same family). ESPHome / LibreTiny has a
+# board for it, `wbr3`, with the Tuya flash layout (two apps of 896 kB), so an OTA update from the
+# original firmware's layout fits.
+#
+# Good to know:
+#   - PA15 (RX2) / PA16 (TX2) are used for flashing and the serial log.
+#   - Download mode needs the strapping pin PA00 at 3.3V while the chip starts. On the WBR3 that pad is
+#     on the bottom side of the module, so flashing it over the serial port usually means taking the
+#     module off the board (LibreTiny's note for the board). Over WiFi (OTA) none of this is needed.
+#   - libretiny_pwm and the GPIOs are the PA numbers: PA00..PA04, PA07, PA11..PA19 exist on the WBR3.
+
+packages:
+  libretiny: !include libretiny.yaml
+
+substitutions:
+  board_chip: rtl8720cf
+
+  # A pin with GPIO, PWM and interrupts, the placeholder of the universal
+  # firmware (../universal/universal.yaml) until it knows the real pins.
+  board_pin_placeholder: PA17
+
+  # UART0 (PA14 TX, PA13 RX), where a Tuya MCU is connected (lib/features/tuya_mcu/hub.yaml).
+  # NOT VERIFIED on a device: the UART0 of the chip can use PA11 / PA12 or PA13 / PA14, which pair the
+  # WBR3 pads carry is not in the material we found. Set device_pin_mcu_tx / device_pin_mcu_rx in the
+  # device file when your board differs.
+  board_pin_mcu_tx: PA14
+  board_pin_mcu_rx: PA13
+
+rtl87xx:
+  board: wbr3
+  framework:
+    version: ${board_framework_version}

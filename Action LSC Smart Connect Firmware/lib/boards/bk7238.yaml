@@ -1,4 +1,4 @@
-# Beken BK7238 (Tuya CBU, ...)
+# Beken BK7238 (Tuya T1-2S, T1-3S, T1-U, ...), the newest of the Beken chips in LSC devices.
 #
 # libretiny reference: https://docs.libretiny.eu/boards/generic-bk7238-tuya/#quick-flashing-guide
 #
@@ -22,9 +22,20 @@ substitutions:
   board_pin_mcu_tx: P11
   board_pin_mcu_rx: P10
 
+  # The board, which means the flash layout: where the OTA area and the calibration are.
+  #   generic-bk7238-tuya   the layout of the Tuya firmware: OTA area at 0x12C000, calibration at 0x1E3000.
+  #                         For a device that still has the bootloader of the Tuya firmware (flashed with
+  #                         tuya-cloudcutter, or the first firmware on it).
+  #   generic-bk7238        the SDK layout of LibreTiny: OTA area at 0x132000, calibration at 0x1E0000.
+  #                         For a device that got a full UF2 over the serial port: that brings its own
+  #                         bootloader, with this layout.
+  # What counts is the bootloader on the device: it looks for an update at ITS address. An OTA update
+  # does not change the layout (the bootloader stays), so a firmware built for the other layout is
+  # not taken. A device file whose devices run the other one sets board_bk7238_board.
+  board_bk7238_board: generic-bk7238-tuya
+
 bk72xx:
-  # Alternative board definition: generic-${board_chip}-tuya
-  board: generic-${board_chip}
+  board: ${board_bk7238_board}
   family: ${board_chip | upper}
   framework:
     version: ${board_framework_version}

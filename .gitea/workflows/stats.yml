@@ -1,0 +1,47 @@
+name: Download statistics
+
+# How often the binaries were downloaded from Gitea: the files of the releases of this repository and of the
+# public Collection (the firmware of the devices), added up with the counts of files that were replaced since
+# (scripts/download_stats.py keeps those in the asset retired-downloads.json of the release "download-stats").
+#
+# The report is printed here, kept as an artifact and written into the text of the release "Downloads"
+# (tag download-stats) of this repository, so it can be read on the Releases page.
+#
+# These are downloads of a file, not people: Gitea cannot tell a person from a device that updates itself.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: write
+
+env:
+  # The public repository the firmware of the devices lives in (see devices.yml).
+  COLLECTION: seb5594/Action_Battleton_Eurodomest_LSC-Smart-Custom-Firmware-Collection
+
+jobs:
+  stats:
+    name: count the downloads
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+
+      - name: Report
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COLLECTION_TOKEN: ${{ secrets.COLLECTION_TOKEN }}
+          API: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}
+          COLLECTION_API: ${{ github.server_url }}/api/v1/repos/${{ env.COLLECTION }}
+        run: |
+          python3 scripts/download_stats.py report --out report.md --publish \
+            --api "$API" --token "$TOKEN" --label "ESPHome-Action-LSC-Smart-Connect-Firmware" \
+            --api "$COLLECTION_API" --token "$COLLECTION_TOKEN" --label "Firmware Collection (devices)"
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: download-statistics
+          path: report.md
