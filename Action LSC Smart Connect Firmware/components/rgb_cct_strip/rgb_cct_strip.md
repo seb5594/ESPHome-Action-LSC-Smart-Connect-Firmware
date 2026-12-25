@@ -41,7 +41,7 @@ pixel     0            1            2
 external_components:
   - source:
       type: git
-      url: https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware
+      url: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware
       path: Action LSC Smart Connect Firmware/components
     components: [rgb_cct_strip]
 

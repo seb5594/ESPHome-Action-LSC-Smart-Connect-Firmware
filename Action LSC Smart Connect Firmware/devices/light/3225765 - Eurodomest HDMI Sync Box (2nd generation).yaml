@@ -1,0 +1,41 @@
+# Eurodomest Smart HDMI Sync Box, second generation (Action 3225765)
+#
+# EXPERIMENTAL. Implemented from the code of its original firmware, not tested with this project yet: tell us
+# how it goes.
+#
+# The same box as 3017060 with a Tuya T1 module (BK7238) instead of the CBU (BK7231N). Everything else comes from
+# that file: LED strip, picture sync from the ESP32, layout, zones for wall washers, music mode.
+#
+# The original firmware (1.0.5, "tuyaos_linklite_hdmi_mcast_02", built 2025-10-21 for the T1) keeps its pins in the
+# code, the storage has no user_param_key. Read from the code of a flash dump:
+#   - LED data on UART2 TX (P0), the same driver as the first generation (uart_lumina)
+#   - the pin that holds the data line low ("lumina ctrl pin"): P24, P8 on the first generation (the same code
+#     gives P8 there, which checks the reading)
+#   - SPI slave with DMA on P14..P17, fed by the ESP32: the same pins on the BK7238
+#   - button: P26 (read by user_button.c, a long press starts pairing)
+#   - microphone: ADC channel 3, the channel of the first generation; on the BK7238 that is P20 (P23, the pin of
+#     the first generation, has no ADC on this chip). The other BK7238 strip of this project has its microphone
+#     there as well.
+#
+# Not known yet: the number of LEDs and the colour order, taken over from the first generation (28 segments,
+# BRG). "Show LED Layout" tells whether they fit.
+#
+# The name of the original application says "mcast": the box shares its colours by multicast, like "Wall Washer
+# Sync" of this firmware does (lib/light/tv_backlight/zone_sender.yaml).
+#
+# Datapoints: those of the first generation plus 120 (bool, purpose unknown).
+
+packages:
+  same_as: !include "3017060 - Eurodomest HDMI Sync Box.yaml"
+
+substitutions:
+  device_chip: bk7238
+
+  device_product_name: HDMI Sync Box (2nd generation)
+  device_product_names: { de: HDMI-Sync-Box (2. Generation) }
+  device_product_id: 3225765
+  device_firmware_build: 2
+
+  device_led_inhibit_pin: P24
+  device_pin_microphone: P20
+  device_pin_power_button: P26

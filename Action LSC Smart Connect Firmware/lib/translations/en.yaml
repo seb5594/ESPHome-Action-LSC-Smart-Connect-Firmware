@@ -23,6 +23,7 @@ substitutions:
   lang_key_ssid: SSID
   lang_key_esphome_version: ESPHome Version
   lang_key_libretiny_version: LibreTiny Version
+  lang_key_reset_reason: Restart Reason
   lang_key_reboot: Reboot
   lang_key_safe_mode: Safe Mode
   lang_key_factory_reset: Factory Reset
@@ -44,6 +45,8 @@ substitutions:
   lang_key_music_sensitivity: Music Sensitivity
   lang_key_microphone_level: Microphone Level
   lang_key_led_power_limit: LED Power Limit
+  lang_key_light_group: Light Group
+  lang_key_light_group_members: Light Group Members
 
   # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
   lang_key_light_scene_night: Night
@@ -108,17 +111,32 @@ substitutions:
   lang_key_siren_test_chime: Test Chime
   lang_key_pair_button: Pair Button
 
+  # --- heaters ---------------------------------------------------------------------
+  lang_key_heater: Heater
+  lang_key_heater_mode: Heating Mode
+  lang_key_heater_mode_day: Day
+  lang_key_heater_mode_eco: Eco
+  lang_key_heater_mode_frost: Fr
+  lang_key_heater_eco: Eco Mode
+  lang_key_heater_child_lock: Child Lock
+  lang_key_heater_display_dimming: Display Dimming
+  lang_key_heater_timer: Timer
+  lang_key_heater_timer_shown: Timer Shown
+  lang_key_heater_timer_hours: Heating Timer (Hours)
+  lang_key_heater_error: Error Report
+
   # --- Tuya MCU devices ---------------------------------------------------------
   lang_key_tuya_work_mode: Work Mode
   lang_key_tuya_mode_white: White
   lang_key_tuya_mode_colour: Colour
   lang_key_tuya_mode_scene: Scene
   lang_key_tuya_mode_music: Music
+  lang_key_tuya_mode_sky: Sky
+  lang_key_tuya_mode_diy: DIY
 
   # Scenes of the MCU lights, names as in the LSC Smart Connect app
   lang_key_scene_rainbow: Rainbow
-  lang_key_scene_party_1: Party 1
-  lang_key_scene_party_2: Party 2
+  lang_key_scene_party: Party
   lang_key_scene_color_fade: Color Fade
 
   # The four sky scenes of the Skyscape light, named after the pictures on its
@@ -134,6 +152,8 @@ substitutions:
   lang_key_untested: untested
   lang_key_scene_test: Scene Test
   lang_key_scene_test_value: Scene Test Value
+  lang_key_scene_test_mode: Scene Test Mode
+  lang_key_datapoint: Datapoint
 
   # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
   lang_key_tv_size: TV Size
@@ -158,11 +178,24 @@ substitutions:
   lang_key_too_many: too many
   lang_key_wall_washer_sync: Wall Washer Sync
   lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_hdmi_sync_box_name: HDMI Sync Box Name
+  lang_key_hdmi_sync_box_searching: Searching…
   lang_key_tv_position: Position at the TV
   lang_key_tv_position_left: Left
   lang_key_tv_position_centre: Centre
   lang_key_tv_position_right: Right
   lang_key_flip_zones: Flip Zones
+  lang_key_hdmi_picture: HDMI Picture
+  lang_key_hdmi_input: HDMI Input
+  lang_key_picture_row_top: Picture Row Top
+  lang_key_picture_row_bottom: Picture Row Bottom
+  lang_key_picture_column_left: Picture Column Left
+  lang_key_picture_column_right: Picture Column Right
+  lang_key_picture_level: Picture Sync Level
+  lang_key_level_strong: Strong
+  lang_key_level_medium: Medium
+  lang_key_level_weak: Weak
+  lang_key_mirror_picture: Mirror Picture
 
   # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
   lang_key_app_scene_iceland_blue: Iceland blue
@@ -224,15 +257,22 @@ substitutions:
 
   # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
   lang_key_firmware: Firmware
+  lang_key_language_name: English
   lang_key_firmware_language: Firmware Language
   lang_key_firmware_change_device: Change Device
 
   # --- universal firmware (universal/universal.yaml) --------------------------
   lang_key_universal_summary: Tuya Configuration
   lang_key_universal_light: Light
+  lang_key_white_channel: White
+  lang_key_light_base: Base
+  lang_key_light_head: Head
+  lang_key_light_projection: Projection
+  lang_key_light_all: All Lights
   lang_key_universal_log: Log Tuya Configuration
+  lang_key_universal_log_wifi: Log WiFi Credentials
 
-  # --- starter firmware (starter/starter.yaml) --------------------------------
+  # --- Action Smart-Home Custom Firmware (custom_firmware/custom_firmware.yaml) --------------------------------
   # {device}, {devices} and {seconds} are filled in by the firmware.
   lang_key_detect_status: Device Detection
   lang_key_detect_device: Device

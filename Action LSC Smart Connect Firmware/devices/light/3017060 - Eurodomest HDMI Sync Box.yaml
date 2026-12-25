@@ -1,8 +1,7 @@
 # Eurodomest Smart HDMI Sync Box (Action 3017060 / 3207950, model 6204000100 / 6204000102)
 #
-# LED strip, effects, music mode and sync streams are ready to be tried, the
-# driver follows the original firmware bit by bit. HDMI screen sync is missing
-# (see below).
+# LED strip, effects, music mode, sync streams and the HDMI picture are ready
+# to be tried, the drivers follow the original firmware bit by bit.
 #
 # Teardowns: https://www.elektroda.com/news/news4090571.html
 #            https://www.elektroda.com/rtvforum/topic4123137.html
@@ -38,11 +37,11 @@
 #   P6        button inside the case, not reachable from outside
 #   P10/P11   UART1, flashing header, carries the serial log here
 #
-# HDMI screen sync: the ESP32 analyses the picture by itself and pushes the
-# zone colours over SPI. ESPHome cannot be an SPI slave, receiving them needs
-# a component of its own, still to be done. Until then the sync of the light
-# ("Sync Protocol": WLED or E1.31, e.g. from HyperHDR or Hyperion) puts a
-# screen on the strip.
+# HDMI picture (lib/light/tv_backlight/screen_sync.yaml): the ESP32 analyses
+# the picture by itself and sends it as 16 x 16 colour cells over SPI, the
+# CBU is the SPI slave (components/hdmi_screen_receiver, mode 2, as in the
+# original firmware). "Sync Protocol" = "HDMI Picture", the default on the
+# first start; WLED and E1.31 (HyperHDR, Hyperion) stay available.
 #
 # Heat: with its HDMI chips and the ESP32 the box draws about 2 W on its own,
 # which no firmware on the CBU can change. The strip adds up to ~18 W at full
@@ -82,20 +81,25 @@
 #   111 / 112  music / sync level  enum: Strong, Medium, Weak
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
 
   # Where the strip sits on the TV, and its colours as zones for wall
   # washers next to the TV.
   tv_layout: !include ../../lib/light/tv_backlight/layout.yaml
   tv_zones: !include ../../lib/light/tv_backlight/zone_sender.yaml
 
+  # The picture of the TV, from the ESP32 of the box.
+  tv_picture: !include ../../lib/light/tv_backlight/screen_sync.yaml
+
 substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
   device_product_brand: Eurodomest
   device_product_name: HDMI Sync Box
   device_product_names: { de: HDMI-Sync-Box }
   device_product_id: 3017060
-  device_firmware_build: 2
+  device_firmware_build: 4
   device_researched_by: seb5594
   device_reference:     https://www.elektroda.com/rtvforum/topic4123137.html
 

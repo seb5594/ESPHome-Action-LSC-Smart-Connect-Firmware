@@ -3,12 +3,20 @@
 # Wall Washer Light next to the TV.
 #
 # Set up:
-#   1. In your device file of this light: `hdmi_sync_box: <name>`, the
-#      device_hostname of the HDMI Sync Box. That includes this file
-#      (../receiver.yaml).
+#   1. The light includes this file with `hdmi_sync_box: AUTO` (the Wall Washer
+#      Light does), see ../receiver.yaml.
 #   2. On this light in Home Assistant: "Position at the TV" and
 #      "Sync Protocol" = "HDMI Sync Box".
 #   3. On the HDMI Sync Box: "Wall Washer Sync" on.
+#
+# The box is found by itself: it sends its zones as UDP broadcast, and a packet
+# with the zones (tv_zone_left_bottom ...) is what makes a device a box, whatever
+# it is called. The first box heard is followed, the sensor "HDMI Sync Box" shows
+# its name. Several boxes in the network: the sensor lists them all, type the
+# name of the one you want into "HDMI Sync Box Name" (empty = the first one).
+# `hdmi_sync_box: <name>` in the device file sets that name from the start.
+# The light listens only while "HDMI Sync Box" is the sync protocol, so the box
+# shows up once that is picked.
 #
 #   Position      zones
 #   left          left side of the TV strip: bottom, middle, top
@@ -23,25 +31,51 @@
 substitutions:
   light_sync_hdmi_option: ${lang_key_hdmi_sync_box}
 
+external_components:
+  - source: ${firmware_components_source}
+    components: [tv_zone_receiver]
+
+tv_zone_receiver:
+  id: tv_zone_rx
+
 udp:
   - id: tv_zone_udp
+    on_receive:
+      - lambda: id(tv_zone_rx)->handle(data);
 
-packet_transport:
-  - platform: udp
-    udp_id: tv_zone_udp
-    providers:
-      - name: ${hdmi_sync_box}
+text_sensor:
+  # The box that is followed, with all boxes found when there are several.
+  - platform: template
+    id: tv_zone_box_state
+    name: ${lang_key_hdmi_sync_box}
+    icon: mdi:television-ambient-light
+    entity_category: diagnostic
+    update_interval: never
 
-sensor:
-  - { platform: packet_transport, provider: "${hdmi_sync_box}", remote_id: tv_zone_left_bottom, id: tv_zone_left_bottom, internal: true, on_value: [script.execute: tv_zone_paint] }
-  - { platform: packet_transport, provider: "${hdmi_sync_box}", remote_id: tv_zone_left_middle, id: tv_zone_left_middle, internal: true, on_value: [script.execute: tv_zone_paint] }
-  - { platform: packet_transport, provider: "${hdmi_sync_box}", remote_id: tv_zone_left_top, id: tv_zone_left_top, internal: true, on_value: [script.execute: tv_zone_paint] }
-  - { platform: packet_transport, provider: "${hdmi_sync_box}", remote_id: tv_zone_centre_bottom, id: tv_zone_centre_bottom, internal: true, on_value: [script.execute: tv_zone_paint] }
-  - { platform: packet_transport, provider: "${hdmi_sync_box}", remote_id: tv_zone_centre_middle, id: tv_zone_centre_middle, internal: true, on_value: [script.execute: tv_zone_paint] }
-  - { platform: packet_transport, provider: "${hdmi_sync_box}", remote_id: tv_zone_centre_top, id: tv_zone_centre_top, internal: true, on_value: [script.execute: tv_zone_paint] }
-  - { platform: packet_transport, provider: "${hdmi_sync_box}", remote_id: tv_zone_right_bottom, id: tv_zone_right_bottom, internal: true, on_value: [script.execute: tv_zone_paint] }
-  - { platform: packet_transport, provider: "${hdmi_sync_box}", remote_id: tv_zone_right_middle, id: tv_zone_right_middle, internal: true, on_value: [script.execute: tv_zone_paint] }
-  - { platform: packet_transport, provider: "${hdmi_sync_box}", remote_id: tv_zone_right_top, id: tv_zone_right_top, internal: true, on_value: [script.execute: tv_zone_paint] }
+text:
+  # The device name of the box to follow, empty = the first one heard.
+  - platform: template
+    id: tv_zone_box_choice
+    name: ${lang_key_hdmi_sync_box_name}
+    icon: mdi:form-textbox
+    entity_category: config
+    mode: text
+    min_length: 0
+    max_length: 63
+    optimistic: true
+    restore_value: true
+    initial_value: "${ '' if hdmi_sync_box in ['AUTO', 'NONE'] else hdmi_sync_box }"
+    set_action:
+      - lambda: id(tv_zone_rx)->set_choice(x);
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: |-
+            id(tv_zone_rx)->set_choice(id(tv_zone_box_choice).state);
+            id(tv_zone_rx)->add_on_zones([]() { id(tv_zone_paint).execute(); });
+            id(tv_zone_rx)->add_on_boxes([]() { id(tv_zone_box_publish).execute(); });
 
 select:
   - id: !extend light_sync_protocol
@@ -82,9 +116,19 @@ script:
           condition:
             select.is: { id: light_sync_protocol, options: ["${light_sync_hdmi_option}"] }
           then:
-            - lambda: id(tv_zone_udp)->enable_loop();
+            - lambda: |-
+                id(tv_zone_rx)->reset();
+                id(tv_zone_udp)->enable_loop();
           else:
             - lambda: id(tv_zone_udp)->disable_loop();
+            - lambda: id(tv_zone_rx)->reset();
+
+  # Shows which box is followed, or that none was heard yet.
+  - id: tv_zone_box_publish
+    then:
+      - lambda: |-
+          const std::string text = id(tv_zone_rx)->summary();
+          id(tv_zone_box_state).publish_state(text.empty() ? std::string(esphome::localization::tr("${lang_key_hdmi_sync_box_searching}")) : text);
 
   # Paints the zones of the chosen position, only while they are the source.
   - id: tv_zone_paint
@@ -94,10 +138,6 @@ script:
             select.is: { id: light_sync_protocol, options: ["${light_sync_hdmi_option}"] }
           then:
             - lambda: |-
-                sensor::Sensor *zones[3][3] = {
-                    {id(tv_zone_left_bottom), id(tv_zone_left_middle), id(tv_zone_left_top)},
-                    {id(tv_zone_centre_bottom), id(tv_zone_centre_middle), id(tv_zone_centre_top)},
-                    {id(tv_zone_right_bottom), id(tv_zone_right_middle), id(tv_zone_right_top)}};
                 const size_t position = id(tv_position).active_index().value_or(0);
                 const size_t pixels = ${light_sync_pixel_count};
 
@@ -108,7 +148,6 @@ script:
                   size_t zone = (2 * i + 1) * 3 / (2 * pixels);
                   if (id(tv_zone_flip).state)
                     zone = 2 - zone;
-                  const float value = zones[position][zone]->state;
-                  colors[i] = std::isnan(value) ? 0 : (uint32_t) value;
+                  colors[i] = id(tv_zone_rx)->zone(position, zone);
                 }
                 id(light_sync_show).execute(0, colors);

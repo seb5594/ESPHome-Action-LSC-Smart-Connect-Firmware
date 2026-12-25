@@ -1,0 +1,228 @@
+{
+ "schema_id": "e1o3bj2o",
+ "category": "dd",
+ "category_name": "Strip Light/Light strip",
+ "name": "",
+ "datapoints": [
+  {
+   "id": 20,
+   "mode": "rw",
+   "type": "bool",
+   "property": {},
+   "code": "switch_led",
+   "name": "\u603b\u706f\u5f00\u5173"
+  },
+  {
+   "id": 21,
+   "mode": "rw",
+   "type": "enum",
+   "property": {
+    "range": [
+     "white",
+     "colour",
+     "scene",
+     "music"
+    ]
+   },
+   "code": "work_mode",
+   "name": "\u754c\u9762\u5207\u6362"
+  },
+  {
+   "id": 22,
+   "mode": "rw",
+   "type": "value",
+   "property": {
+    "max": 1000,
+    "min": 10,
+    "scale": 0,
+    "step": 1,
+    "unit": ""
+   },
+   "code": "bright_value",
+   "name": "\u4e0b\u706f\u4eae\u5ea6\u503c"
+  },
+  {
+   "id": 23,
+   "mode": "rw",
+   "type": "value",
+   "property": {
+    "max": 1000,
+    "min": 0,
+    "scale": 0,
+    "step": 1,
+    "unit": ""
+   },
+   "code": "temp_value",
+   "name": "\u4e0b\u706f\u51b7\u6696\u503c"
+  },
+  {
+   "id": 24,
+   "mode": "rw",
+   "type": "string",
+   "property": {
+    "maxlen": 255
+   },
+   "code": "colour_data",
+   "name": "\u4e2d\u95f4\u706f\u5f69\u5149"
+  },
+  {
+   "id": 26,
+   "mode": "rw",
+   "type": "value",
+   "property": {
+    "max": 86400,
+    "min": 0,
+    "scale": 0,
+    "step": 1,
+    "unit": "s"
+   },
+   "code": "countdown",
+   "name": "\u5012\u8ba1\u65f6"
+  },
+  {
+   "id": 27,
+   "mode": "wr",
+   "type": "string",
+   "property": {
+    "maxlen": 255
+   },
+   "code": "music_data",
+   "name": "\u4e2d\u95f4\u706fAPP\u97f3\u4e50\u5f8b\u52a8"
+  },
+  {
+   "id": 28,
+   "mode": "wr",
+   "type": "string",
+   "property": {
+    "maxlen": 255
+   },
+   "code": "control_data",
+   "name": "\u8c03\u8282"
+  },
+  {
+   "id": 101,
+   "mode": "rw",
+   "type": "bool",
+   "property": {},
+   "code": "up_light",
+   "name": "\u4e0a\u706f"
+  },
+  {
+   "id": 102,
+   "mode": "rw",
+   "type": "bool",
+   "property": {},
+   "code": "mid_light",
+   "name": "\u4e2d\u95f4\u6c1b\u56f4\u706f"
+  },
+  {
+   "id": 103,
+   "mode": "rw",
+   "type": "bool",
+   "property": {},
+   "code": "down_light",
+   "name": "\u4e0b\u706f"
+  },
+  {
+   "id": 104,
+   "mode": "rw",
+   "type": "enum",
+   "property": {
+    "range": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ]
+   },
+   "code": "up_light_mode",
+   "name": "\u4e0a\u706f\u6a21\u5f0f"
+  },
+  {
+   "id": 105,
+   "mode": "rw",
+   "type": "raw",
+   "property": {
+    "maxlen": 128
+   },
+   "code": "local_music",
+   "name": "\u4e2d\u95f4\u706f\u672c\u5730\u97f3\u4e50\u5f8b\u52a8"
+  },
+  {
+   "id": 106,
+   "mode": "rw",
+   "type": "enum",
+   "property": {
+    "range": [
+     "colour",
+     "mode"
+    ]
+   },
+   "code": "mode_switch",
+   "name": "\u4e2d\u95f4\u706f\u6a21\u5f0f\u5207\u6362"
+  },
+  {
+   "id": 107,
+   "mode": "rw",
+   "type": "enum",
+   "property": {
+    "range": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6"
+    ]
+   },
+   "code": "music_mode",
+   "name": "\u6c1b\u56f4\u97f3\u4e50\u6a21\u5f0f"
+  },
+  {
+   "id": 108,
+   "mode": "rw",
+   "type": "value",
+   "property": {
+    "max": 100,
+    "min": 1,
+    "scale": 0,
+    "step": 1,
+    "unit": "%"
+   },
+   "code": "music_speed",
+   "name": "\u6c1b\u56f4\u97f3\u4e50\u901f\u5ea6"
+  },
+  {
+   "id": 109,
+   "mode": "ro",
+   "type": "value",
+   "property": {
+    "max": 1440,
+    "min": 0,
+    "scale": 0,
+    "step": 1,
+    "unit": "min"
+   },
+   "code": "countdown_time",
+   "name": "\u5012\u8ba1\u65f6\u5269\u4f59\u65f6\u95f4"
+  },
+  {
+   "id": 110,
+   "mode": "rw",
+   "type": "value",
+   "property": {
+    "max": 1000,
+    "min": 10,
+    "scale": 0,
+    "step": 1,
+    "unit": ""
+   },
+   "code": "up_bright",
+   "name": "\u4e0a\u706f\u4eae\u5ea6"
+  }
+ ]
+}

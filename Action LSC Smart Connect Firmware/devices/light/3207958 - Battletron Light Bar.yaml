@@ -11,15 +11,17 @@
 # address).
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
   device_product_brand: LSC Battletron
   device_product_name: Light Bar
   device_product_names: { de: Lichtleiste }
   device_product_id: 3207958
-  device_firmware_build: 2
+  device_firmware_build: 3
   device_researched_by: elektroda.com community, seb5594
   device_reference:     https://www.elektroda.com/rtvforum/topic4131618.html
 

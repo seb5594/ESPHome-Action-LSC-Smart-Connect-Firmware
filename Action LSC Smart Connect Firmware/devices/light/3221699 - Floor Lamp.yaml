@@ -1,0 +1,70 @@
+### LSC Smart Connect Floor Lamp (Action item no. 3221699)
+## RGB floor lamp ("LSC Smart Connect Smarte RGB Stehleuchte"): addressable head, RGB base, one white channel
+## Action's product site: https://www.action.com/de-de/p/3221699/lsc-smart-connect-smarte-rgb-stehleuchte/
+##
+## Research: 309electronics, https://www.elektroda.com/rtvforum/topic4181190.html
+#
+# EXPERIMENTAL, not tested with this project yet: tell us how it goes. The GPIOs are the template of the author's own
+# lamp (OpenBeken: chip BK7238, module T1-U-HL; PWM channels 1 to 5 on P8, P24, P9 and P26), the forum thread named
+# the white on P5, which is no pin of this board. No Tuya configuration of the lamp is known yet.
+#
+#   addressable LEDs     P16     the head of the lamp: 96 LEDs, SM16703P (single wire, driven by the SPI peripheral of
+#                                the Beken chips on P16, lib/light/addressable/led_strip.yaml)
+#   red (base)           P8      } three PWM pins: the light "Base"
+#   green (base)         P24     }
+#   blue (base)          P9      }
+#   white (warm / cold)  P26     one pin, so one white channel: the light "White" (as on the Panel Lights, 3216802)
+#   IR receiver          P23
+#
+# How the pieces are put together (the same as the other addressable lights):
+#   - The head is the main light, with the effects, the scenes of the LSC app and the sync of the other addressable
+#     lights (lib/light/addressable/led_strip.yaml).
+#   - The base is a second light beside it, "Base", RGB on the three PWM pins (the outputs of lib/light/pwm/rgb.yaml,
+#     without its effects: the head carries them).
+#   - The white channel is a third light, lib/light/addressable/white_channel.yaml.
+#   - The order of the colours of the head is GRB (confirmed by the author on the lamp). Guessed, to check: the number of
+#     LEDs (96, from the forum thread). 96 LEDs can draw a lot of current, set device_led_power_limit (50) if the lamp
+#     gets warm.
+
+packages:
+  device: !include ../../lib/device.yaml
+  white: !include ../../lib/light/addressable/white_channel.yaml
+  settings: !include ../../lib/light/pwm/settings.yaml
+  base_outputs: !include ../../lib/light/pwm/outputs/rgb.yaml
+
+substitutions:
+  device_chip: bk7238
+  device_type: light/addressable/led_strip
+
+  device_product_name: Floor Lamp
+  device_product_names: { de: Smarte RGB Stehleuchte }
+  device_product_id: 3221699
+  device_firmware_build: 2
+  device_researched_by: 309electronics
+  device_reference: https://www.elektroda.com/rtvforum/topic4181190.html
+
+  # The head: 96 LEDs on P16 (SPI MOSI).
+  device_led_count: 96
+  device_led_channel_colors: GRB
+
+  # The base: three PWM channels.
+  device_pin_red: P8
+  device_pin_green: P24
+  device_pin_blue: P9
+
+  # One white channel.
+  device_pin_cold_white: P26
+
+  device_pin_ir_receiver: P23
+
+light:
+  - platform: rgb
+    id: base_light
+    name: ${lang_key_light_base}
+    red: output_red
+    green: output_green
+    blue: output_blue
+    gamma_correct: 2.8
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 0s
+    icon: mdi:lamps

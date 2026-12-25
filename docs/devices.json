@@ -16,18 +16,51 @@
    "chip": "BK7231N + ESP32",
    "module": "CBU",
    "since": "2025",
+   "released": "2025",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "addressable",
     "microphone"
    ],
    "note": "LED strip around the TV, wall washer zones, no HDMI sync yet",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3017060%20-%20Eurodomest%20HDMI%20Sync%20Box.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3017060%20-%20Eurodomest%20HDMI%20Sync%20Box.yaml",
    "builds": [
     {
      "build": "3017060",
      "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3225765",
+   "name": "Eurodomest HDMI Sync Box (2nd generation)",
+   "names": {
+    "de": "Eurodomest HDMI-Sync-Box (2. Generation)"
+   },
+   "kind": "light",
+   "chip": "BK7238",
+   "module": "T1 (BK7238)",
+   "since": "~2026",
+   "released": "~2026",
+   "sold_until": "on sale",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "addressable",
+    "microphone",
+    "button"
+   ],
+   "note": "second generation of the HDMI Sync Box: pins read from the code of its original firmware",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225765%20-%20Eurodomest%20HDMI%20Sync%20Box%20%282nd%20generation%29.yaml",
+   "builds": [
+    {
+     "build": "3225765",
+     "chip": "bk7238",
      "variant": null
     }
    ]
@@ -42,7 +75,10 @@
    "chip": "BK7231N",
    "module": "",
    "since": "2024-12",
+   "released": "2024-12",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "addressable",
     "microphone",
@@ -51,7 +87,7 @@
    ],
    "note": "",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206528%20-%20Battletron%20Desk%20LED%20Strip%20%283%20m%29.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206528%20-%20Battletron%20Desk%20LED%20Strip%20%283%20m%29.yaml",
    "builds": [
     {
      "build": "3206528",
@@ -70,7 +106,10 @@
    "chip": "BK7231N",
    "module": "on PCB",
    "since": "~2025",
+   "released": "~2025",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "addressable",
     "microphone",
@@ -79,7 +118,7 @@
    ],
    "note": "",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3207958%20-%20Battletron%20Light%20Bar.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3207958%20-%20Battletron%20Light%20Bar.yaml",
    "builds": [
     {
      "build": "3207958",
@@ -98,7 +137,10 @@
    "chip": "BK7231N",
    "module": "CBU",
    "since": "-",
+   "released": "~2025",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "addressable",
     "IR",
@@ -106,7 +148,7 @@
    ],
    "note": "pins from the configuration of its original firmware",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223%20-%20Battletron%20Monitor%20LED%20Strip%20%2890%20cm%29.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223%20-%20Battletron%20Monitor%20LED%20Strip%20%2890%20cm%29.yaml",
    "builds": [
     {
      "build": "3218223",
@@ -125,18 +167,49 @@
    "chip": "BK7231N",
    "module": "",
    "since": "-",
+   "released": "~2024",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "addressable",
     "button"
    ],
    "note": "",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202653.1%20-%20Battletron%20Mousepad%20XXL.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202653.1%20-%20Battletron%20Mousepad%20XXL.yaml",
    "builds": [
     {
      "build": "3202653.1",
      "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3225182",
+   "name": "LSC Smart Connect Aurora Desk Lamp",
+   "names": {
+    "de": "LSC Smart Connect Aurora-Tischlampe"
+   },
+   "kind": "light",
+   "chip": "BK7238",
+   "module": "",
+   "since": "-",
+   "released": "~2026",
+   "sold_until": "on sale",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "RGBW"
+   ],
+   "note": "",
+   "status": "tested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225182%20-%20Aurora%20Desk%20Lamp.yaml",
+   "builds": [
+    {
+     "build": "3225182",
+     "chip": "bk7238",
      "variant": null
     }
    ]
@@ -151,13 +224,16 @@
    "chip": "BK7231N",
    "module": "on PCB",
    "since": "2024-12",
+   "released": "2024-12",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "https://tuya-cloudcutter.github.io/images/lsc-3206306-ceiling-light-v1.0.6.jpg",
    "features": [
     "addressable RGB + white LEDs"
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206306%20-%20Ceiling%20Lamp%201500%20lm.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206306%20-%20Ceiling%20Lamp%201500%20lm.yaml",
    "builds": [
     {
      "build": "3206306",
@@ -176,13 +252,16 @@
    "chip": "BK7231N",
    "module": "CB2S",
    "since": "~2024",
+   "released": "~2024",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "RGB + CCT"
    ],
    "note": "",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3007213.2%20-%20Ceiling%20Light.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3007213.2%20-%20Ceiling%20Light.yaml",
    "builds": [
     {
      "build": "3007213.2",
@@ -201,16 +280,76 @@
    "chip": "BK7238 + Tuya MCU",
    "module": "",
    "since": "2026-05",
+   "released": "2026-05",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "RGB + CCT (Tuya MCU)"
    ],
    "note": "8 scenes of the app + 5 guessed ones, scene explorer",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3224757%20-%20Ceiling%20Skyscape%20Light.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3224757%20-%20Ceiling%20Skyscape%20Light.yaml",
    "builds": [
     {
      "build": "3224757",
+     "chip": "bk7238",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3225458",
+   "name": "LSC Smart Connect Decorative Table Lamp",
+   "names": {
+    "de": "LSC Smart Connect Smarte Tischlampe"
+   },
+   "kind": "light",
+   "chip": "BK7238",
+   "module": "",
+   "since": "-",
+   "released": "~2026",
+   "sold_until": "on sale",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "RGB + CCT (BP5758D)"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225458%20-%20Table%20Lamp.yaml",
+   "builds": [
+    {
+     "build": "3225458",
+     "chip": "bk7238",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3221699",
+   "name": "LSC Smart Connect Floor Lamp",
+   "names": {
+    "de": "LSC Smart Connect Smarte RGB Stehleuchte"
+   },
+   "kind": "light",
+   "chip": "BK7238",
+   "module": "",
+   "since": "-",
+   "released": "~2025",
+   "sold_until": "on sale",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "addressable",
+    "IR"
+   ],
+   "note": "",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3221699%20-%20Floor%20Lamp.yaml",
+   "builds": [
+    {
+     "build": "3221699",
      "chip": "bk7238",
      "variant": null
     }
@@ -226,18 +365,49 @@
    "chip": "BK7231N",
    "module": "CBU",
    "since": "~2025",
+   "released": "~2025",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "RGB + CCT",
     "IR"
    ],
    "note": "",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218147%20-%20Frameless%20Ceiling%20Light.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218147%20-%20Frameless%20Ceiling%20Light.yaml",
    "builds": [
     {
      "build": "3218147",
      "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3004919",
+   "name": "LSC Smart Connect GU10 RGBCT Bulb",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WBLC9",
+   "since": "-",
+   "released": "~2022",
+   "sold_until": "~2025",
+   "aliases": [
+    "970706"
+   ],
+   "image": "",
+   "features": [
+    "RGB + CCT"
+   ],
+   "note": "version 2.9.6, from the Cloudcutter database; the newer versions have another LED driver",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3004919%20-%20GU10%20RGBCT%20Bulb.yaml",
+   "builds": [
+    {
+     "build": "3004919",
+     "chip": "bk7231t",
      "variant": null
     }
    ]
@@ -252,13 +422,16 @@
    "chip": "BK7231T",
    "module": "WBLC9",
    "since": "~2024",
+   "released": "~2024",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "RGB + CCT"
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/970719.1%20-%20LED%20Bulb%20A60%20RGB%20%2B%20CCT.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/970719.1%20-%20LED%20Bulb%20A60%20RGB%20%2B%20CCT.yaml",
    "builds": [
     {
      "build": "970719.1",
@@ -277,16 +450,19 @@
    "chip": "BK7231T",
    "module": "on PCB / WB2L",
    "since": "2020-12",
+   "released": "2020-12",
+   "sold_until": "~2023",
    "aliases": [
     "970715",
     "970716"
    ],
+   "image": "",
    "features": [
     "CCT"
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000272%20-%20LED%20Bulb%20White%20Ambiance.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000272%20-%20LED%20Bulb%20White%20Ambiance.yaml",
    "builds": [
     {
      "build": "3000272",
@@ -305,17 +481,49 @@
    "chip": "BK7231T",
    "module": "",
    "since": "2023-04",
+   "released": "2023-04",
+   "sold_until": "~2026",
    "aliases": [],
+   "image": "",
    "features": [
     "CCT"
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200074%20-%20LED%20Filament%20Bulb.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200074%20-%20LED%20Filament%20Bulb.yaml",
    "builds": [
     {
      "build": "3200074",
      "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3008407",
+   "name": "LSC Smart Connect LED Light Strip",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "CBU",
+   "since": "-",
+   "released": "~2022",
+   "sold_until": "~2025",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "addressable RGB + white LEDs",
+    "microphone",
+    "IR",
+    "button"
+   ],
+   "note": "from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3008407%20-%20LED%20Light%20Strip.yaml",
+   "builds": [
+    {
+     "build": "3008407",
+     "chip": "bk7231n",
      "variant": null
     }
    ]
@@ -330,9 +538,12 @@
    "chip": "BK7231T",
    "module": "on PCB",
    "since": "~2022",
+   "released": "~2022",
+   "sold_until": "~2025",
    "aliases": [
     "970752"
    ],
+   "image": "https://tuya-cloudcutter.github.io/images/lsc-3000342-led-strip-v2.0.0.jpg",
    "features": [
     "RGB + CCT",
     "IR",
@@ -341,7 +552,7 @@
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000342%20-%20LED%20Light%20Strip%20RGB%20%2B%20CCT.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000342%20-%20LED%20Light%20Strip%20RGB%20%2B%20CCT.yaml",
    "builds": [
     {
      "build": "3000342-plain",
@@ -365,13 +576,16 @@
    "chip": "BK7231N",
    "module": "",
    "since": "-",
+   "released": "~2025",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "RGBIC + CCTIC"
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218153%20-%20LED%20Strip%20%2820%20m%29.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218153%20-%20LED%20Strip%20%2820%20m%29.yaml",
    "builds": [
     {
      "build": "3218153",
@@ -390,13 +604,16 @@
    "chip": "BK7231N",
    "module": "",
    "since": "-",
+   "released": "~2025",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "RGBIC + CCTIC"
    ],
    "note": "same strip as 3218153",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3219270%20-%20LED%20Strip%20%2820%20m%29.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3219270%20-%20LED%20Strip%20%2820%20m%29.yaml",
    "builds": [
     {
      "build": "3219270",
@@ -415,7 +632,10 @@
    "chip": "BK7231N",
    "module": "",
    "since": "2025-09",
+   "released": "2025-09",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "RGBIC + CCTIC",
     "microphone",
@@ -424,7 +644,7 @@
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3203632.1%20-%20LED%20Strip%20%285%20m%29.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3203632.1%20-%20LED%20Strip%20%285%20m%29.yaml",
    "builds": [
     {
      "build": "3203632.1",
@@ -443,16 +663,19 @@
    "chip": "BK7231N",
    "module": "CB3S",
    "since": "2021-11",
+   "released": "2021-11",
+   "sold_until": "~2024",
    "aliases": [
     "970743"
    ],
+   "image": "https://tuya-cloudcutter.github.io/images/lsc-3004154-970743-led-mood-light-bk7231n-v2.0.0.jpg",
    "features": [
     "RGB + CCT",
     "button"
    ],
    "note": "",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3004154%20-%20Mood%20Light.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3004154%20-%20Mood%20Light.yaml",
    "builds": [
     {
      "build": "3004154",
@@ -471,18 +694,76 @@
    "chip": "BK7231N",
    "module": "on PCB",
    "since": "~2024",
+   "released": "~2024",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "https://tuya-cloudcutter.github.io/images/lsc-3204432-moodlight-rgbw-bulb.jpg",
    "features": [
     "RGBW",
     "button"
    ],
    "note": "newer version of the mood light",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3204432%20-%20Mood%20Light.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3204432%20-%20Mood%20Light.yaml",
    "builds": [
     {
      "build": "3204432",
      "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3200654.1",
+   "name": "LSC Smart Connect Neon LED Strip",
+   "names": {
+    "de": "LSC Smart Connect Neon-LED-Streifen"
+   },
+   "kind": "light",
+   "chip": "LN882H",
+   "module": "on PCB",
+   "since": "~2024",
+   "released": "~2024",
+   "sold_until": "on sale",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "addressable RGB + white LEDs",
+    "IR"
+   ],
+   "note": "colour zones through the project's own LN882H SPI driver, white channel with a LibreTiny fork that adds PWM for the LN882H",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200654.1%20-%20Neon%20LED%20Strip.yaml",
+   "builds": [
+    {
+     "build": "3200654.1",
+     "chip": "ln882h",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3003366",
+   "name": "LSC Smart Connect Outdoor Flood Light",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WB3S",
+   "since": "2022-01",
+   "released": "2022-01",
+   "sold_until": "~2025",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "CCT"
+   ],
+   "note": "the light only; the motion sensor is not set up. From the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3003366%20-%20Outdoor%20Flood%20Light.yaml",
+   "builds": [
+    {
+     "build": "3003366",
+     "chip": "bk7231t",
      "variant": null
     }
    ]
@@ -497,16 +778,45 @@
    "chip": "BK7231N",
    "module": "CB2L",
    "since": "~2023",
+   "released": "~2023",
+   "sold_until": "~2026",
    "aliases": [],
+   "image": "https://tuya-cloudcutter.github.io/images/lsc-3200719-outdoor-flood-light.jpg",
    "features": [
     "RGBW"
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200719%20-%20Outdoor%20Flood%20Light%20RGBW.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200719%20-%20Outdoor%20Flood%20Light%20RGBW.yaml",
    "builds": [
     {
      "build": "3200719",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3009188",
+   "name": "LSC Smart Connect Outdoor Spotlights",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "CB2L",
+   "since": "-",
+   "released": "~2022",
+   "sold_until": "~2025",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "RGBW"
+   ],
+   "note": "from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3009188%20-%20Outdoor%20Spotlights.yaml",
+   "builds": [
+    {
+     "build": "3009188",
      "chip": "bk7231n",
      "variant": null
     }
@@ -522,7 +832,10 @@
    "chip": "BK7231N",
    "module": "CBU",
    "since": "2025-08",
+   "released": "2025-08",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "addressable",
     "IR",
@@ -530,11 +843,173 @@
    ],
    "note": "",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3216802%20-%20Panel%20Lights.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3216802%20-%20Panel%20Lights.yaml",
    "builds": [
     {
      "build": "3216802",
      "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "2578539",
+   "name": "LSC Smart Connect RGBCT Bulb",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WBLC5",
+   "since": "-",
+   "released": "~2022",
+   "sold_until": "~2025",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "RGB + CCT (BP5758D)"
+   ],
+   "note": "BP5758D LED driver, from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/2578539%20-%20RGBCT%20Bulb.yaml",
+   "builds": [
+    {
+     "build": "2578539",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3225770",
+   "name": "LSC Smart Connect Smart LED Strip Kit",
+   "names": {
+    "de": "LSC Smart Connect Smarter LED-Streifen (Set)"
+   },
+   "kind": "light",
+   "chip": "BK7238",
+   "module": "T1-U-HL",
+   "since": "~2026",
+   "released": "~2026",
+   "sold_until": "~2026",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "addressable",
+    "microphone",
+    "IR",
+    "button"
+   ],
+   "note": "short-lived: gone from the Action website after a very short time",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225770%20-%20Smart%20LED%20Strip%20Kit.yaml",
+   "builds": [
+    {
+     "build": "3225770",
+     "chip": "bk7238",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3005457",
+   "name": "LSC Smart Connect Smart Outdoor LED Light Strip",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231N",
+   "module": "CBU",
+   "since": "-",
+   "released": "~2022",
+   "sold_until": "~2025",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "RGBW",
+    "IR"
+   ],
+   "note": "from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3005457%20-%20Smart%20Outdoor%20LED%20Light%20Strip.yaml",
+   "builds": [
+    {
+     "build": "3005457",
+     "chip": "bk7231n",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3006767",
+   "name": "LSC Smart Connect Tunable White Downlight 360 lm",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WB2S",
+   "since": "-",
+   "released": "~2022",
+   "sold_until": "~2025",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "CCT"
+   ],
+   "note": "from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3006767%20-%20Tunable%20White%20Downlight%20360%20lm.yaml",
+   "builds": [
+    {
+     "build": "3006767",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3000273",
+   "name": "LSC Smart Connect Tunable White E27 1400 lm",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WB2L",
+   "since": "-",
+   "released": "~2021",
+   "sold_until": "~2024",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "CCT"
+   ],
+   "note": "newer version (BK7231T), from the Cloudcutter database; the first one has an ESP8266",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000273%20-%20Tunable%20White%20E27%201400%20lm.yaml",
+   "builds": [
+    {
+     "build": "3000273",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3000267",
+   "name": "LSC Smart Connect Tunable White GU10 345 lm",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WBLC5",
+   "since": "-",
+   "released": "~2021",
+   "sold_until": "~2024",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "CCT"
+   ],
+   "note": "from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000267%20-%20Tunable%20White%20GU10%20345%20lm.yaml",
+   "builds": [
+    {
+     "build": "3000267",
+     "chip": "bk7231t",
      "variant": null
     }
    ]
@@ -549,18 +1024,125 @@
    "chip": "BK7238",
    "module": "T1-U-HL",
    "since": "~2026",
+   "released": "~2026",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "addressable",
     "button"
    ],
    "note": "zones of the HDMI Sync Box",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225769%20-%20Wall%20Washer%20Light.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225769%20-%20Wall%20Washer%20Light.yaml",
    "builds": [
     {
      "build": "3225769",
      "chip": "bk7238",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3001702",
+   "name": "LSC Smart Connect Warm White Ambiance Smart Filament E14 470 lm",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WBLC5",
+   "since": "-",
+   "released": "~2021",
+   "sold_until": "~2024",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "CCT"
+   ],
+   "note": "from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3001702%20-%20Warm%20White%20Ambiance%20Smart%20Filament%20E14%20470%20lm.yaml",
+   "builds": [
+    {
+     "build": "3001702",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3001686",
+   "name": "LSC Smart Connect Warm White Smart Filament E27 806 lm",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WBLC5",
+   "since": "-",
+   "released": "~2021",
+   "sold_until": "~2024",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "CCT"
+   ],
+   "note": "from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3001686%20-%20Warm%20White%20Smart%20Filament%20E27%20806%20lm.yaml",
+   "builds": [
+    {
+     "build": "3001686",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3001700",
+   "name": "LSC Smart Connect Warm White Smart Filament E27 806 lm",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WB3L",
+   "since": "-",
+   "released": "~2021",
+   "sold_until": "~2024",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "CCT"
+   ],
+   "note": "from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3001700%20-%20Warm%20White%20Smart%20Filament%20E27%20806%20lm.yaml",
+   "builds": [
+    {
+     "build": "3001700",
+     "chip": "bk7231t",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "3005364",
+   "name": "LSC Smart Connect WiFi Smart Outdoor Garden Lamp",
+   "names": {},
+   "kind": "light",
+   "chip": "BK7231T",
+   "module": "WB2S",
+   "since": "-",
+   "released": "~2022",
+   "sold_until": "~2025",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "RGB + CCT"
+   ],
+   "note": "from the Cloudcutter database",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3005364%20-%20WiFi%20Smart%20Outdoor%20Garden%20Lamp.yaml",
+   "builds": [
+    {
+     "build": "3005364",
+     "chip": "bk7231t",
      "variant": null
     }
    ]
@@ -575,7 +1157,10 @@
    "chip": "BK7231N",
    "module": "",
    "since": "2024-08",
+   "released": "2024-08",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "https://tuya-cloudcutter.github.io/images/lsc-3202086-xxl-led-strip-v1.0.18.jpg",
    "features": [
     "addressable RGB + white LEDs",
     "IR",
@@ -583,7 +1168,7 @@
    ],
    "note": "first version",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml",
    "builds": [
     {
      "build": "3202086",
@@ -602,7 +1187,10 @@
    "chip": "BK7231N",
    "module": "",
    "since": "2025-11",
+   "released": "2025-11",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "https://tuya-cloudcutter.github.io/images/lsc-3202086-xxl-led-strip-v1.0.18.jpg",
    "features": [
     "addressable RGB + white LEDs",
     "microphone",
@@ -610,8 +1198,8 @@
     "button"
    ],
    "note": "second version",
-   "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.2%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml",
+   "status": "tested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.2%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml",
    "builds": [
     {
      "build": "3202086.2",
@@ -630,7 +1218,10 @@
    "chip": "BK7231N",
    "module": "CBU",
    "since": "2025-11",
+   "released": "2025-11",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "RGBIC + CCTIC",
     "microphone",
@@ -639,7 +1230,7 @@
    ],
    "note": "third version, see docs/devices/3202086.3",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.3%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.3%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml",
    "builds": [
     {
      "build": "3202086.3",
@@ -647,26 +1238,6 @@
      "variant": null
     }
    ]
-  },
-  {
-   "article": "3200654.1",
-   "name": "LSC Smart Connect Neon LED Strip",
-   "names": {
-    "de": "LSC Smart Connect Neon-LED-Streifen"
-   },
-   "kind": "light",
-   "chip": "LN882H",
-   "module": "on PCB",
-   "since": "~2024",
-   "aliases": [],
-   "features": [
-    "LED driver missing",
-    "IR"
-   ],
-   "note": "unfinished: ESPHome has no LED driver for the LN882H yet",
-   "status": "unfinished",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/light/3200654.1%20-%20Neon%20LED%20Strip.yaml",
-   "builds": []
   },
   {
    "article": "970762",
@@ -678,14 +1249,17 @@
    "chip": "BK7231T",
    "module": "WB2S",
    "since": "-",
+   "released": "~2019",
+   "sold_until": "~2023",
    "aliases": [],
+   "image": "",
    "features": [
     "1 socket",
     "button"
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/970762%20-%20Power%20Plug%202.0.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/970762%20-%20Power%20Plug%202.0.yaml",
    "builds": [
     {
      "build": "970762",
@@ -703,8 +1277,11 @@
    "kind": "socket",
    "chip": "BK7238",
    "module": "T1-2S-NL",
-   "since": "2026-06",
+   "since": "2026-04",
+   "released": "2026-04",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "1 socket",
     "energy monitoring",
@@ -712,7 +1289,7 @@
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.2%20-%20Power%20Plug%2020%20A%20with%20Energy%20Monitor.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.2%20-%20Power%20Plug%2020%20A%20with%20Energy%20Monitor.yaml",
    "builds": [
     {
      "build": "3202087.2",
@@ -731,7 +1308,10 @@
    "chip": "BK7231N",
    "module": "",
    "since": "2025-01",
+   "released": "2025-01",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "3 sockets",
     "energy monitoring",
@@ -739,7 +1319,7 @@
    ],
    "note": "",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3211131%20-%20Power%20Strip%20%283%20Sockets%20%2B%202%20USB%29.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3211131%20-%20Power%20Strip%20%283%20Sockets%20%2B%202%20USB%29.yaml",
    "builds": [
     {
      "build": "3211131",
@@ -758,14 +1338,17 @@
    "chip": "BK7231N",
    "module": "CB3S",
    "since": "2024-12",
+   "released": "2024-12",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "4 sockets",
     "button"
    ],
    "note": "3 sockets + USB, one relay each",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202887%20-%20Power%20Strip%203680%20W.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202887%20-%20Power%20Strip%203680%20W.yaml",
    "builds": [
     {
      "build": "3202887",
@@ -784,14 +1367,17 @@
    "chip": "BK7231N",
    "module": "CB3S",
    "since": "~2024",
+   "released": "~2024",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "4 sockets",
     "button"
    ],
    "note": "3 sockets + USB, one relay each",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202888%20-%20Power%20Strip%203680%20W.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202888%20-%20Power%20Strip%203680%20W.yaml",
    "builds": [
     {
      "build": "3202888",
@@ -810,16 +1396,19 @@
    "chip": "BK7231N",
    "module": "CB2S",
    "since": "2021-10",
+   "released": "2021-10",
+   "sold_until": "~2025",
    "aliases": [
     "970764"
    ],
+   "image": "",
    "features": [
     "1 socket",
     "button"
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578677%20-%20Smart%20Plug.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578677%20-%20Smart%20Plug.yaml",
    "builds": [
     {
      "build": "2578677",
@@ -838,7 +1427,10 @@
    "chip": "BK7231T / BK7231N",
    "module": "CB2S / WB2S",
    "since": "2022-11",
+   "released": "2022-11",
+   "sold_until": "~2026",
    "aliases": [],
+   "image": "https://tuya-cloudcutter.github.io/images/lsc-2578685-970766-smart-plug-cb2s-v1.1.8.jpg",
    "features": [
     "1 socket",
     "button",
@@ -846,7 +1438,7 @@
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578685%20-%20Smart%20Plug.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578685%20-%20Smart%20Plug.yaml",
    "builds": [
     {
      "build": "2578685-bk7231t",
@@ -875,7 +1467,10 @@
    "chip": "BK7231N",
    "module": "CB2S",
    "since": "2023-12",
+   "released": "2023-12",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "https://tuya-cloudcutter.github.io/images/lsc-3202087-plug-with-energy-monitoring-v1.3.5.jpg",
    "features": [
     "1 socket",
     "energy monitoring",
@@ -883,7 +1478,7 @@
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml",
    "builds": [
     {
      "build": "3202087",
@@ -902,7 +1497,10 @@
    "chip": "BK7238",
    "module": "T1-2S-NL",
    "since": "2025-12",
+   "released": "2025-12",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "1 socket",
     "energy monitoring",
@@ -911,7 +1509,7 @@
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.1%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.1%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml",
    "builds": [
     {
      "build": "3202087.1-1",
@@ -935,7 +1533,10 @@
    "chip": "BK7231T",
    "module": "WB2S",
    "since": "~2024",
+   "released": "~2024",
+   "sold_until": "on sale",
    "aliases": [],
+   "image": "",
    "features": [
     "1 socket",
     "energy monitoring",
@@ -943,7 +1544,7 @@
    ],
    "note": "",
    "status": "untested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202088%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202088%20-%20Smart%20Plug%20with%20Energy%20Monitor.yaml",
    "builds": [
     {
      "build": "3202088",
@@ -951,6 +1552,56 @@
      "variant": null
     }
    ]
+  },
+  {
+   "article": "3207853",
+   "name": "LSC Smart Connect Convector Heater 2000 W",
+   "names": {
+    "de": "LSC Smart Connect Konvektorheizung 2000 W"
+   },
+   "kind": "heater",
+   "chip": "unknown (BK7238 assumed)",
+   "module": "",
+   "since": "2026",
+   "released": "2026",
+   "sold_until": "on sale",
+   "aliases": [],
+   "image": "https://asset.action.com/image/upload/t_digital_product_image/w_480/3207853_8712879170389-111_01_o68zqz.webp",
+   "features": [
+    "thermostat, heating modes, timer"
+   ],
+   "note": "new convector heater; chip and datapoints unknown, the file is there to find them (debug log)",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/heater/3207853%20-%20Convector%20Heater%202000%20W.yaml",
+   "builds": [
+    {
+     "build": "3207853",
+     "chip": "bk7238",
+     "variant": null
+    }
+   ]
+  },
+  {
+   "article": "0742978017955",
+   "name": "LSC Smart Connect IR Panel Heater 500 W",
+   "names": {
+    "de": "LSC Smart Connect Infrarot-Heizpaneel 500 W"
+   },
+   "kind": "heater",
+   "chip": "RTL8720CF + Tuya MCU",
+   "module": "WBR3",
+   "since": "2021",
+   "released": "2021",
+   "sold_until": "~2024",
+   "aliases": [],
+   "image": "",
+   "features": [
+    "thermostat, heating modes, timer"
+   ],
+   "note": "old model; Tuya WBR3 = Realtek RTL8720CF, datapoints from a Tasmota template; the UART pins of the MCU are not verified",
+   "status": "untested",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/heater/0742978017955%20-%20IR%20Panel%20Heater%20500%20W.yaml",
+   "builds": []
   },
   {
    "article": "970772",
@@ -962,14 +1613,17 @@
    "chip": "RTL8710BN",
    "module": "",
    "since": "-",
+   "released": "~2019",
+   "sold_until": "~2022",
    "aliases": [],
+   "image": "",
    "features": [
     "alarm sounds, light, melodies",
     "button"
    ],
    "note": "",
    "status": "tested",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/siren/970772%20-%20Siren.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/siren/970772%20-%20Siren.yaml",
    "builds": [
     {
      "build": "970772",
@@ -988,15 +1642,60 @@
    "chip": "ESP8266 + Tuya MCU",
    "module": "",
    "since": "-",
+   "released": "-",
+   "sold_until": "",
    "aliases": [],
+   "image": "",
    "features": [],
    "note": "",
    "status": "unfinished",
-   "file": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/blob/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/sensor/PIR%20Sensor.yaml",
+   "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/sensor/PIR%20Sensor.yaml",
    "builds": []
   }
  ],
  "undocumented": [
+  {
+   "id": "3008407",
+   "kind": "light",
+   "name": "Digital LED Strip RGB + CCT 2x 5 m (other version)",
+   "chip": "BK7231N",
+   "source": "https://www.elektroda.com/rtvforum/topic4090568.html"
+  },
+  {
+   "id": "3004919",
+   "kind": "light",
+   "name": "GU10 LED Spot RGB (other versions)",
+   "chip": "BK7231T",
+   "source": "https://www.elektroda.com/rtvforum/viewtopic.php?p=20372474#20372474"
+  },
+  {
+   "id": "3202821",
+   "kind": "light",
+   "name": "Battletron RGB Gaming LED Strip",
+   "chip": "BK7231N",
+   "source": "https://www.elektroda.pl/news/news4019772.html"
+  },
+  {
+   "id": "-",
+   "kind": "light",
+   "name": "Ceiling Lamp (latest version)",
+   "chip": "unknown",
+   "source": "https://www.elektroda.com/rtvforum/topic4162084.html"
+  },
+  {
+   "id": "3012731",
+   "kind": "heater",
+   "name": "Convector Heater 2000 W (older one",
+   "chip": "unknown",
+   "source": "https://shop.action.com/en-nl/p/8712879155997/lsc-smart-connect-convector-heater"
+  },
+  {
+   "id": "3011633",
+   "kind": "other",
+   "name": "Pet Feeder with camera (4 l",
+   "chip": "unknown (Tuya camera)",
+   "source": "https://github.com/make-all/tuya-local/issues/2743"
+  },
   {
    "id": "3225778",
    "kind": "light",
@@ -1045,20 +1744,6 @@
    "name": "Ceiling Light RGB + CCT (first version)",
    "chip": "BK7231N",
    "source": "https://www.elektroda.com/rtvforum/topic3909154.html"
-  },
-  {
-   "id": "3008407",
-   "kind": "light",
-   "name": "Digital LED Strip RGB + CCT 2x 5 m",
-   "chip": "BK7231N",
-   "source": "https://www.elektroda.com/rtvforum/topic4090568.html"
-  },
-  {
-   "id": "3004919",
-   "kind": "light",
-   "name": "GU10 LED Spot RGB",
-   "chip": "BK7231T",
-   "source": "https://www.elektroda.com/rtvforum/viewtopic.php?p=20372474#20372474"
   },
   {
    "id": "-",
@@ -1117,13 +1802,6 @@
    "source": "https://templates.blakadder.com/lsc_smart_connect_3006824.html"
   },
   {
-   "id": "3003366",
-   "kind": "light",
-   "name": "LED Flood Light with motion sensor",
-   "chip": "BK7231T",
-   "source": "https://templates.blakadder.com/lsc_smart_connect_3003366.html"
-  },
-  {
    "id": "3005447",
    "kind": "light",
    "name": "Outdoor Wall Light up / down",
@@ -1140,7 +1818,7 @@
   {
    "id": "3000273",
    "kind": "light",
-   "name": "LED Bulb A55 CCT 1400 lm",
+   "name": "LED Bulb A55 CCT 1400 lm (first version)",
    "chip": "ESP8266",
    "source": "https://templates.blakadder.com/lsc_smart_connect_3000273.html"
   },

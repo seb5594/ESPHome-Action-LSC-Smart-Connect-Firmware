@@ -7,13 +7,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231t.yaml
-  light: !include ../../lib/light/pwm/cwww.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231t
+  device_type: light/pwm/cwww
+
   device_product_name: LED Filament Bulb
   device_product_names: { de: LED-Filamentlampe }
   device_product_id: 3200074
+  device_firmware_build:  2
   device_researched_by: marcelolcosta
   device_reference:     https://devices.esphome.io/devices/LSC-Led-Filament-Smart-3200074/
 

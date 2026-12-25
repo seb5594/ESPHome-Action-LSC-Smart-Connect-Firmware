@@ -8,13 +8,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/pwm/rgbw.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/pwm/rgbw
+
   device_product_name: Mood Light
   device_product_names: { de: Stimmungslicht }
   device_product_id: 3204432
+  device_firmware_build:  2
   device_researched_by: snakesrules94
   device_reference:     https://www.elektroda.com/rtvforum/topic4033331.html
 

@@ -35,7 +35,8 @@ CONFIG_SCHEMA = cv.All(
     update.update_schema(ReleaseUpdate)
     .extend(
         {
-            # URL of the manifest, the firmware path in it is relative to it.
+            # URL of the manifest, the firmware path in it is relative to it. With #<device> at the end:
+            # the manifest of all devices, this device in it.
             cv.Required(CONF_SOURCE): cv.url,
 
             # Only builds for this chip family are taken, e.g. "bk7231n".

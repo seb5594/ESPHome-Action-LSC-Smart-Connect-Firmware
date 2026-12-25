@@ -1,0 +1,70 @@
+# LSC Smart Connect RGBCT Bulb (Action 2578539)
+# RGB and tunable white on a BP5758D LED driver, WBLC5 module (BK7231T).
+#
+# EXPERIMENTAL, not tested with this project yet: made by tools/cloudcutter_profile.py from the pins of
+# the original firmware in the Tuya Cloudcutter database (lsc-2578539-970719-rgbct-bulb-2.9.27.json, lsc-2578539-970724-white-and-color-ambiance-e27-806lumen.json),
+# nobody has run this firmware on the device. Check every pin before it goes anywhere near a device.
+# Research: the tuya-cloudcutter project and the people who add devices to its database, https://tuya-cloudcutter.github.io/
+#
+# Database entry
+#   firmware profile: oem-bk7231s-light-ty-2.9.27-sdk-2.3.2-40.00
+#   firmware profile: oem-bk7231s-light-ty-2.9.16-sdk-1.0.8-40.00
+#   category: 0505
+#   cmod: rgbcw
+#   module: WBLC5
+#
+# The datapoint schema of the original firmware (schema id 0000047fqb):
+#
+#    20  bool    rw
+#    21  enum    rw  0 white, 1 colour, 2 scene, 3 music
+#    22  value   rw  10..1000 step 1 scale 0
+#    23  value   rw  0..1000 step 1 scale 0
+#    24  string  rw  max 255
+#    25  string  rw  max 255
+#    26  value   rw  0..86400 step 1 scale 0
+#    28  string  wr  max 255
+#    29  string  rw  max 255
+#    30  raw     rw
+#    31  raw     rw
+#    32  raw     rw
+#    41  bool    rw
+#
+# The datapoint schema of the original firmware (schema id 0000035mj7):
+#
+#    20  bool    rw
+#    21  enum    rw  0 white, 1 colour, 2 scene, 3 music
+#    22  value   rw  10..1000 step 1 scale 0
+#    23  value   rw  0..1000 step 1 scale 0
+#    24  string  rw  max 255
+#    25  string  rw  max 255
+#    26  value   rw  0..86400 step 1 scale 0
+#    28  string  wr  max 255
+#    29  string  rw  max 255
+#    30  raw     rw
+#    31  raw     rw
+#    32  raw     rw
+#    41  bool    rw
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: bk7231t
+  device_type: light/bp5758d/rgbww
+
+  device_product_name: RGBCT Bulb
+  # device_product_names: { de: <name in German> }
+  device_product_id: 2578539
+  device_firmware_build:  2
+  device_researched_by: Tuya Cloudcutter
+  device_reference:     https://tuya-cloudcutter.github.io/
+
+  device_pin_clock: P24  # iicscl
+  device_pin_data: P26  # iicsda
+  device_bp5758d_channel_red: "2"  # iicr 1, the configuration counts from 0
+  device_bp5758d_channel_green: "1"  # iicg 0, the configuration counts from 0
+  device_bp5758d_channel_blue: "3"  # iicb 2, the configuration counts from 0
+  device_bp5758d_channel_cold_white: "5"  # iicc 4, the configuration counts from 0
+  device_bp5758d_channel_warm_white: "4"  # iicw 3, the configuration counts from 0
+  # Currents of the original firmware: drgbcur 14, dccur 29, dwcur 29. Not taken over: raise
+  # device_bp5758d_current_color / _white with the LEDs in sight.

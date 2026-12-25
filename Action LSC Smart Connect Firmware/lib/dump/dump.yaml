@@ -1,0 +1,143 @@
+# Dump firmware: for the general diagnosis of a device. It reads and shows what
+# the original Tuya firmware left in the flash, and does nothing else. Built for
+# a device nobody has a device file for yet (e.g. to get its pins and datapoints
+# before writing one), one build per chip family: BK7231N, BK7231T, BK7238,
+# RTL8710BN and LN882H.
+#
+# What it does NOT do, on purpose:
+#   - no device detection, nothing is installed by itself,
+#   - no "Firmware" update entity, nothing is downloaded,
+#   - no pin is driven, read as input or bound (tuya_profile with
+#     `universal: false`), no UART is opened,
+#   - the flash is not served by itself: only while the switch "Allow Flash Download" is on (10 minutes, then it
+#     closes), see the part "The flash" below,
+#   - the WiFi network of the original firmware is neither taken over nor logged by itself;
+#     a network is entered in the hotspot's captive portal as usual. Only the button
+#     "Log WiFi Credentials" (for tests) puts it into the log.
+#
+# What it does:
+#   - the Tuya configuration (pins, product key, original firmware version,
+#     datapoint schema) goes into the log at the start and with the button
+#     "Log Tuya Configuration" (web page of the device: the log under "Debug Log"),
+#   - the button "Log WiFi Credentials": SSID and password of the network the original firmware
+#     was set up for, in plain text in the log (secret, for tests only),
+#   - OTA over the web page (Firmware Update) and ESPHome OTA from the dashboard,
+#     so a device file or another firmware can be flashed afterwards without a cable,
+#   - the hotspot "<hostname>-<mac>-fallback" (password in ../core/network.yaml) comes up
+#     while no network is set.
+#
+# The storage of the original firmware is read in the format of the Beken chips
+# (bk7231tools, kvstorage.py). On the other chip families the log says that it
+# found no Tuya storage, which is an answer too: the flash is then to be read
+# with a tool on the computer.
+#
+# Built by .gitea/workflows/dump.yml, in addition to the releases:
+#
+#   packages:
+#     dump: !include Action LSC Smart Connect Firmware/lib/dump/dump.yaml
+#   substitutions:
+#     dump_board: bk7238          # bk7231n, bk7231t, bk7238, rtl8710bn or ln882hki
+
+packages:
+  board: !include ../boards/${dump_board}.yaml
+
+substitutions:
+  # The board file in ../boards.
+  dump_board: bk7238
+
+  device_hostname: tuya-dump
+  device_product_name: Dump
+  device_product_names: { de: Dump }
+  device_product_id: dump
+
+esphome:
+  # Several devices in one network keep apart.
+  name_add_mac_suffix: true
+
+logger:
+  # The Tuya configuration is logged at INFO. The serial port stays closed (baud_rate 0 from core.yaml):
+  # UART2 sits on P0/P1, which are pins of the device nobody knows yet.
+  level: INFO
+
+ota:
+  - platform: web_server
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [tuya_profile, flash_dump]
+
+# Reads the flash only. `universal: false` binds no slot and touches no pin,
+# `take_over_wifi: false` leaves the WiFi of the original firmware alone.
+tuya_profile:
+  id: dump_profile
+  universal: false
+  take_over_wifi: false
+
+button:
+  - platform: template
+    id: dump_log_tuya_configuration
+    name: ${lang_key_universal_log}
+    icon: mdi:text-box-search-outline
+    on_press:
+      - lambda: id(dump_profile).log_config();
+
+  # What tools/tuya_profile.py writes, done on the device (components/tuya_profile/tuya_export.cpp): no secrets.
+  - platform: template
+    id: dump_log_device_file
+    name: Log Device File
+    icon: mdi:file-code-outline
+    on_press:
+      - lambda: id(dump_profile).log_device_file();
+  - platform: template
+    id: dump_log_esphome_config
+    name: Log ESPHome Configuration
+    icon: mdi:file-code-outline
+    on_press:
+      - lambda: id(dump_profile).log_esphome_config();
+  - platform: template
+    id: dump_log_config_json
+    name: Log Configuration JSON
+    icon: mdi:code-json
+    on_press:
+      - lambda: id(dump_profile).log_config_json();
+
+  # For tests: the one place where the network of the original firmware reaches the log, SSID and
+  # password in plain text (only on this press, never at the start). Anyone who can read the log of
+  # the device can read it, so do not share that log.
+  - platform: template
+    id: dump_log_wifi_credentials
+    name: ${lang_key_universal_log_wifi}
+    icon: mdi:wifi-lock-open
+    entity_category: diagnostic
+    on_press:
+      - lambda: id(dump_profile).log_wifi();
+
+# The flash, for the analysis of a storage nobody can read yet. The flash of the device holds its keys and the
+# WiFi network of the original firmware: keep the file to yourself. After the download:
+#
+#   python tools/tuya_profile.py http://<device>/hub/flash_read          the configuration, straight from the device
+#   curl -o flash.bin "http://<device>/hub/flash_read"                  the whole flash (2 MB, takes a minute)
+#   curl -o storage.bin "http://<device>/hub/flash_read?offset=0x1F0000&length=0x10000"
+#                                                                       only the Tuya storage (BK7238: 0x1F5000)
+#
+# What a firmware of ESPHome over the original one leaves is the storage (the pins of a lamp whose Tuya
+# firmware has them built in are NOT in it): to keep the original firmware, read the flash over the serial
+# port before the first flash (ltchiptool flash read).
+flash_dump:
+  id: dump_flash
+
+switch:
+  - platform: template
+    id: dump_flash_download
+    name: Allow Flash Download
+    icon: mdi:download-lock-outline
+    entity_category: diagnostic
+    optimistic: false
+    lambda: return id(dump_flash).enabled();
+    turn_on_action:
+      - lambda: id(dump_flash).enable();
+    turn_off_action:
+      - lambda: id(dump_flash).disable();
+
+web_server:
+  include_internal: false

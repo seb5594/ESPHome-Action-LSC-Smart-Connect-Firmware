@@ -1,32 +1,37 @@
 # LSC Smart Connect Wall Washer Light (Action 3225769)
 #
-# Light bar that washes a wall with colour: three LED sections, each driven by
-# a WS2811 as one addressable pixel, a touch key (TTP223) and a Tuya T1-U-HL
-# module (BK7238).
+# Light bar that washes a wall with colour, a Tuya T1-U-HL module (BK7238), addressable RGB LEDs on an SPI data line
+# and one key.
 #
-# Pins from the teardown and the original Tuya configuration ("mosi":"16",
-# "key_pin":"6", "colororder":"0" = RGB), checked with OpenBeken:
-# https://www.elektroda.com/rtvforum/topic4184137.html
+# Everything below is read from the backup of the original Tuya configuration of the author's own device
+# (docs/products/dumps.yaml, confirmed): category 0503 / cmod rgb, "mosi": 16 (LED data), "LedNum": 18 and
+# "totallen": 18 (18 LEDs), "colororder": 0 (= RGB), "key_pin": 6 with "key_lv": 0 (key, low while pressed).
+# The pins of the two other SPI lines (SCL 14, CS 15, MISO 17) are not used by ESPHome.
 # Not flashed with ESPHome yet: tell us how it goes.
 #
-# Next to a TV it can show colour zones of the Eurodomest HDMI Sync Box: set
-# `hdmi_sync_box` in your device file (see
+# Next to a TV it shows colour zones of the Eurodomest HDMI Sync Box. It finds the
+# box by itself, whatever the box is called (see
 # lib/light/sync/protocols/hdmi_sync_box.yaml).
 
 packages:
-  board: !include ../../lib/boards/bk7238.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7238
+  device_type: light/addressable/led_strip
+
   device_product_name: Wall Washer Light
   device_product_names: { de: Wandfluter }
   device_product_id: 3225769
-  device_researched_by: elektroda.com community
-  device_reference:     https://www.elektroda.com/rtvforum/topic4184137.html
+  device_firmware_build:  2
 
-  # Three WS2811, one per LED section, data on P16 (SPI MOSI).
-  device_led_count: 3
+  # Finds an HDMI Sync Box in the network by itself.
+  hdmi_sync_box: AUTO
+  device_researched_by: seb5594
+
+  # 18 LEDs, data on P16 (SPI MOSI), order RGB.
+  device_led_count: 18
   device_led_channel_colors: RGB
 
-  # Touch key, low while touched.
+  # Key, low while pressed.
   device_pin_power_button: P6

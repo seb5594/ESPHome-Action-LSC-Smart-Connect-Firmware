@@ -1,0 +1,212 @@
+# HDMI Picture: the strip shows the picture of the TV, as the original
+# firmware of the HDMI Sync Box does. Picked in Home Assistant as the source
+# of the light ("Sync Protocol" = "HDMI Picture").
+#
+# The ESP32 inside the box looks at the HDMI signal by itself and sends the
+# WiFi module a picture of 16 x 16 colour cells over SPI
+# (components/hdmi_screen_receiver). Every side of the strip shows one row or
+# column of that picture, its segments spread along it, the same way the
+# original firmware samples. Where the strip sits comes from layout.yaml (TV
+# size, mounting, strip start).
+#
+# Settings, the ones of the Tuya app of the box:
+#
+#   Picture Row Top / Bottom          the rows the top and the bottom of the
+#   Picture Column Left / Right       strip show, and the columns of the
+#                                     sides, counted from 1 (app: zone start
+#                                     1..8, zone end 9..16). 2 and 15 skip the
+#                                     outermost cells, where black bars and
+#                                     the edge of the picture sit.
+#   Picture Sync Level                strong, medium, weak: every cell three
+#                                     times as bright, at most 100, 50 or
+#                                     20 % (app: sync level)
+#   Mirror Picture                    left and right swapped, if the sides
+#                                     show the wrong half of the screen
+#
+# Like the original firmware, every cell first goes through its tone curve
+# (darker mid tones, so dark noise of the picture does not turn into colour)
+# and then the sync level. ScreenMapper (components/hdmi_screen_receiver,
+# screen_mapper.h) does all of it.
+#
+# "Wall Washer Sync" passes the picture on to the lights next to the TV, as
+# regions of the picture (a quarter on the left, a quarter on the right, the
+# half between them, each in thirds from the bottom up), see zone_sender.yaml,
+# which has to be part of the same device (the HDMI Sync Box has both).
+# Without a picture for 2 seconds (ESP32 still starting, HDMI cable out) the
+# strip goes dark. "HDMI Input" shows how many pictures arrive.
+
+substitutions:
+  light_sync_hdmi_picture_option: ${lang_key_hdmi_picture}
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [hdmi_screen_receiver]
+
+hdmi_screen_receiver:
+  id: hdmi_screen
+
+globals:
+  # Sampling, tone curve and sync level, with the buffers for the strip.
+  - id: hdmi_picture_mapper
+    type: esphome::hdmi_screen_receiver::ScreenMapper
+
+  # Pictures counted at the last check, for "no picture any more".
+  - id: hdmi_picture_seen
+    type: uint32_t
+    initial_value: "0"
+  - id: hdmi_picture_quiet
+    type: uint8_t
+    initial_value: "0"
+
+select:
+  # The picture is what the box is for: the source on the first start.
+  - id: !extend light_sync_protocol
+    options:
+      - ${light_sync_hdmi_picture_option}
+    initial_option: ${light_sync_hdmi_picture_option}
+
+  - platform: template
+    id: hdmi_picture_level
+    name: ${lang_key_picture_level}
+    icon: mdi:brightness-6
+    entity_category: config
+    optimistic: true
+    restore_value: true
+
+    # Same order as LEVEL_CEILINGS in screen_mapper.h.
+    options: ["${lang_key_level_strong}", "${lang_key_level_medium}", "${lang_key_level_weak}"]
+    initial_option: "${lang_key_level_strong}"
+
+number:
+  - platform: template
+    id: hdmi_picture_row_top
+    name: ${lang_key_picture_row_top}
+    icon: mdi:border-top-variant
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 1
+    max_value: 8
+    step: 1
+    initial_value: 2
+    mode: box
+  - platform: template
+    id: hdmi_picture_row_bottom
+    name: ${lang_key_picture_row_bottom}
+    icon: mdi:border-bottom-variant
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 9
+    max_value: 16
+    step: 1
+    initial_value: 15
+    mode: box
+  - platform: template
+    id: hdmi_picture_column_left
+    name: ${lang_key_picture_column_left}
+    icon: mdi:border-left-variant
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 1
+    max_value: 8
+    step: 1
+    initial_value: 2
+    mode: box
+  - platform: template
+    id: hdmi_picture_column_right
+    name: ${lang_key_picture_column_right}
+    icon: mdi:border-right-variant
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    min_value: 9
+    max_value: 16
+    step: 1
+    initial_value: 15
+    mode: box
+
+switch:
+  - platform: template
+    id: hdmi_picture_mirror
+    name: ${lang_key_mirror_picture}
+    icon: mdi:flip-horizontal
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+text_sensor:
+  - platform: template
+    id: hdmi_picture_input
+    name: ${lang_key_hdmi_input}
+    icon: mdi:video-input-hdmi
+    entity_category: diagnostic
+    update_interval: never
+
+interval:
+  # Once a second while the picture is the source: dark after 2 seconds
+  # without a picture, and every 5 seconds what arrives.
+  - id: hdmi_picture_watch
+    interval: 1s
+    then:
+      - lambda: |-
+          const uint32_t frames = id(hdmi_screen)->frames();
+          if (frames != id(hdmi_picture_seen)) {
+            id(hdmi_picture_seen) = frames;
+            id(hdmi_picture_quiet) = 0;
+          } else if (id(hdmi_picture_quiet) < 255 && ++id(hdmi_picture_quiet) == 2) {
+            std::vector<int> dark(${light_sync_pixel_count}, 0);
+            id(light_sync_show).execute(0, dark);
+          }
+          static uint8_t seconds = 0;
+          if (++seconds >= 5) {
+            seconds = 0;
+            id(hdmi_picture_input).publish_state(id(hdmi_screen)->status());
+          }
+
+script:
+  - id: !extend light_sync_listen
+    then:
+      - if:
+          condition:
+            select.is: { id: light_sync_protocol, options: ["${light_sync_hdmi_picture_option}"] }
+          then:
+            - lambda: id(hdmi_screen)->start();
+            - component.resume: hdmi_picture_watch
+          else:
+            - component.suspend: hdmi_picture_watch
+            - lambda: |-
+                id(hdmi_screen)->stop();
+                id(hdmi_picture_input).publish_state(id(hdmi_screen)->status());
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - component.suspend: hdmi_picture_watch
+
+        # Every picture onto the strip with the layout and settings of now,
+        # and as zones to the lights next to the TV while they listen.
+        - lambda: |-
+            id(hdmi_screen)->add_on_frame_callback([](const uint8_t *frame) {
+              auto &mapper = id(hdmi_picture_mapper);
+              auto &layout = mapper.layout;
+              layout.left = id(tv_segments_left).state;
+              layout.top = id(tv_segments_top).state;
+              layout.right = id(tv_segments_right).state;
+              layout.bottom = id(tv_segments_bottom).state;
+              layout.from_right = id(tv_strip_start).active_index().value_or(0) == 1;
+              layout.top_row = id(hdmi_picture_row_top).state - 1;
+              layout.bottom_row = id(hdmi_picture_row_bottom).state - 1;
+              layout.left_column = id(hdmi_picture_column_left).state - 1;
+              layout.right_column = id(hdmi_picture_column_right).state - 1;
+              layout.mirror = id(hdmi_picture_mirror).state;
+              mapper.level = id(hdmi_picture_level).active_index().value_or(0);
+
+              id(light_sync_show).execute(0, mapper.strip(frame));
+              if (id(tv_zone_sync).state) {
+                id(tv_zone_source) = mapper.zones(frame);
+                id(tv_zone_source_time) = millis();
+              }
+            });

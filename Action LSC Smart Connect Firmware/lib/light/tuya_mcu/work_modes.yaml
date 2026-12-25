@@ -18,8 +18,48 @@
 #     2: ${lang_key_tuya_mode_scene}
 #     3: ${lang_key_tuya_mode_music}
 #
-# but not every device follows it, the Skyscape light uses 0 = scene,
-# 2 = white, 3 = colour.
+# but not every device follows it. The Skyscape light has six modes, in the
+# order of its schema: 0 = sky, 1 = music, 2 = white, 3 = colour, 4 = scene,
+# 5 = diy. List all of them: a mode the select does not know is a report the
+# light can not make sense of (the remote steps through the modes).
+
+substitutions:
+  # The numbers of the colour and the white mode (the keys of device_tuya_work_modes): an effect that ends
+  # sends them even when the select believes the MCU is in the mode already.
+  device_tuya_mode_colour_value: ${ (device_tuya_work_modes.items() | selectattr('1', 'equalto', lang_key_tuya_mode_colour) | list | first)[0] }
+  device_tuya_mode_white_value: ${ (device_tuya_work_modes.items() | selectattr('1', 'equalto', lang_key_tuya_mode_white) | list | first)[0] }
+
+globals:
+  # The effect of the light at the last state, 0 = none.
+  - id: light_effect_seen
+    type: uint32_t
+    initial_value: "0"
+
+  # Set when an effect ended (a colour or a white tone was picked, or "None"): the MCU is still in the mode of the
+  # effect, mode and light go out once more (light_resync_after_effect).
+  - id: light_effect_left
+    type: bool
+    initial_value: "false"
+
+  # When the last resync after an effect started (0 = never). The resync moves the light itself, and that must
+  # not count as the end of another effect: for a few seconds after a resync none is noted.
+  - id: light_resync_last
+    type: uint32_t
+    initial_value: "0"
+
+  # What the light showed before light_resend_values moved it a step.
+  - id: light_resend_red
+    type: float
+    initial_value: "0"
+  - id: light_resend_green
+    type: float
+    initial_value: "0"
+  - id: light_resend_blue
+    type: float
+    initial_value: "0"
+  - id: light_resend_temperature
+    type: float
+    initial_value: "0"
 
 select:
   # Switched automatically. Visible as a diagnostic entity, to see what the MCU
@@ -45,6 +85,16 @@ script:
   - id: light_mode_sync
     mode: restart
     then:
+      # An effect that ended: "None" picked, or a colour or white tone that took its place. Noted here, at every
+      # state, because the MCU stays in the mode of the effect until it is told otherwise.
+      - lambda: |-
+          const uint32_t effect = id(main_light).get_current_effect_index();
+          if (!id(main_light).remote_values.is_on())
+            id(light_effect_left) = false;
+          else if (id(light_effect_seen) != 0 && effect == 0 &&
+                   (id(light_resync_last) == 0 || millis() - id(light_resync_last) > 4000))
+            id(light_effect_left) = true;
+          id(light_effect_seen) = effect;
       # Before and during the handshake the handshake decides, and it sends
       # the light itself (handshake.yaml).
       - if:
@@ -63,7 +113,7 @@ script:
             select.is:
               id: light_work_mode
               options: ${ device_tuya_work_modes.values() | list }
-          timeout: 10s
+          timeout: 2s
       - if:
           condition:
             and:
@@ -75,11 +125,22 @@ script:
           then:
             - if:
                 condition:
-                  lambda: return static_cast<bool>(id(main_light).remote_values.get_color_mode() & light::ColorCapability::RGB);
+                  lambda: return id(light_effect_left);
                 then:
-                  - script.execute: light_enter_colour_mode
+                  - lambda: id(light_effect_left) = false;
+                  - logger.log:
+                      level: INFO
+                      tag: tuya_mcu.light
+                      format: "An effect ended: the work mode and the light go out once more"
+                  - script.execute: light_resync_after_effect
                 else:
-                  - script.execute: light_enter_white_mode
+                  - if:
+                      condition:
+                        lambda: return static_cast<bool>(id(main_light).remote_values.get_color_mode() & light::ColorCapability::RGB);
+                      then:
+                        - script.execute: light_enter_colour_mode
+                      else:
+                        - script.execute: light_enter_white_mode
 
   # The mode is only sent when the MCU is not in it already, so changing the
   # brightness or the colour does not send it again. The before_* scripts run
@@ -104,6 +165,63 @@ script:
               select.is: { id: light_work_mode, options: ["${lang_key_tuya_mode_white}"] }
           then:
             - select.set: { id: light_work_mode, option: "${lang_key_tuya_mode_white}" }
+
+  # After an effect: the work mode of the light is sent whatever the select says, then the light itself. The MCU
+  # ignores what arrives right after a mode change (datapoints/scene.yaml), and the colour that was picked
+  # went out while the MCU was still in the mode of the effect. The light does not send a value twice, so it is
+  # moved a step and back (light_resend_values): both values differ from the last one and go out.
+  - id: light_resync_after_effect
+    mode: single
+    then:
+      - lambda: id(light_resync_last) = millis();
+      - if:
+          condition:
+            lambda: return static_cast<bool>(id(main_light).remote_values.get_color_mode() & light::ColorCapability::RGB);
+          then:
+            - script.execute: light_before_colour_mode
+            - lambda: id(tuya_mcu)->force_set_enum_datapoint_value(${device_tuya_dp_work_mode}, ${device_tuya_mode_colour_value});
+          else:
+            - script.execute: light_before_white_mode
+            - lambda: id(tuya_mcu)->force_set_enum_datapoint_value(${device_tuya_dp_work_mode}, ${device_tuya_mode_white_value});
+      - delay: ${device_tuya_scene_settle_time}
+      - script.execute: light_resend_values
+      - delay: 500ms
+      - lambda: |-
+          id(light_resync_last) = millis();
+          id(light_effect_left) = false;
+
+  - id: light_resend_values
+    mode: restart
+    then:
+      - lambda: |-
+          auto *light = id(main_light);
+          const auto values = light->remote_values;
+          if (!values.is_on())
+            return;
+          id(light_resend_red) = values.get_red();
+          id(light_resend_green) = values.get_green();
+          id(light_resend_blue) = values.get_blue();
+          id(light_resend_temperature) = values.get_color_temperature();
+          auto call = light->make_call();
+          call.set_transition_length(0);
+          if (static_cast<bool>(values.get_color_mode() & light::ColorCapability::RGB))
+            call.set_rgb(values.get_red(), values.get_green() > 0.5f ? values.get_green() - 0.015f : values.get_green() + 0.015f,
+                         values.get_blue());
+          else
+            call.set_color_temperature(values.get_color_temperature() + 3.0f);
+          call.perform();
+      - delay: 150ms
+      - lambda: |-
+          auto *light = id(main_light);
+          if (!light->remote_values.is_on())
+            return;
+          auto call = light->make_call();
+          call.set_transition_length(0);
+          if (static_cast<bool>(light->remote_values.get_color_mode() & light::ColorCapability::RGB))
+            call.set_rgb(id(light_resend_red), id(light_resend_green), id(light_resend_blue));
+          else
+            call.set_color_temperature(id(light_resend_temperature));
+          call.perform();
 
   # Called by the effects (effects/, datapoints/scene.yaml) before they set
   # their mode.

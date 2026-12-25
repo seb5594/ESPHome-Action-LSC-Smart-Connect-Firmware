@@ -6,13 +6,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231t.yaml
-  light: !include ../../lib/light/pwm/rgbww.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231t
+  device_type: light/pwm/rgbww
+
   device_product_name: LED Bulb A60 RGB + CCT
   device_product_names: { de: LED-Lampe A60 RGB + CCT }
   device_product_id: 970719.1
+  device_firmware_build:  2
   device_researched_by: elektroda.com community
   device_reference:     https://www.elektroda.com/rtvforum/topic4094053.html
 

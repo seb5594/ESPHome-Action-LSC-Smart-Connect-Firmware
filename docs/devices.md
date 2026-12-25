@@ -36,6 +36,38 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
+### 3225765 - Eurodomest HDMI Sync Box (2nd generation)
+
+| | |
+|---|---|
+| Device file | [devices/light/3225765 - Eurodomest HDMI Sync Box (2nd generation).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225765%20-%20Eurodomest%20HDMI%20Sync%20Box%20%282nd%20generation%29.yaml) |
+| Chip | BK7238 |
+| Module | T1 (BK7238) |
+| Since | ~2026 |
+| Other numbers | - |
+| What it has | addressable, microphone, button |
+| Status | not tested yet |
+| Researched by | seb5594 |
+| Source | https://www.elektroda.com/rtvforum/topic4123137.html |
+| Note | second generation of the HDMI Sync Box: pins read from the code of its original firmware |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_led_driver` | `uart` |
+| `device_led_inhibit_pin` | `P24` |
+| `device_led_count` | `28` |
+| `device_led_strip_length_cm` | `260` |
+| `device_led_channel_colors` | `BRG` |
+| `device_led_color_correct` | `90% 90% 90%` |
+| `device_led_power_limit` | `50` |
+| `device_pin_microphone` | `P20` |
+| `device_pin_power_button` | `P26` |
+
+</details>
+
 ### 3206528 - LSC Battletron Desk LED Strip (3 m)
 
 | | |
@@ -146,7 +178,37 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
+### 3225182 - LSC Smart Connect Aurora Desk Lamp
+
+| | |
+|---|---|
+| Device file | [devices/light/3225182 - Aurora Desk Lamp.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225182%20-%20Aurora%20Desk%20Lamp.yaml) |
+| Chip | BK7238 |
+| Module | - |
+| Since | - |
+| Other numbers | - |
+| What it has | RGBW |
+| Status | runs on the author's devices |
+| Researched by | seb5594 |
+| Source | - |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_red` | `P7` |
+| `device_pin_green` | `P26` |
+| `device_pin_blue` | `P6` |
+| `device_pin_white` | `P24` |
+| `device_pin_cold_white` | `P9` |
+| `device_pin_warm_white` | `P8` |
+
+</details>
+
 ### 3206306 - LSC Smart Connect Ceiling Lamp 1500 lm
+
+<img src="https://tuya-cloudcutter.github.io/images/lsc-3206306-ceiling-light-v1.0.6.jpg" alt="LSC Smart Connect Ceiling Lamp 1500 lm" width="240">
 
 | | |
 |---|---|
@@ -192,9 +254,9 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | Substitution | Value |
 |---|---|
-| `device_pin_red` | `P06` |
-| `device_pin_green` | `P07` |
-| `device_pin_blue` | `P08` |
+| `device_pin_red` | `P6` |
+| `device_pin_green` | `P7` |
+| `device_pin_blue` | `P8` |
 | `device_pin_cold_white` | `P24` |
 | `device_pin_warm_white` | `P26` |
 
@@ -227,6 +289,59 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
+### 3225458 - LSC Smart Connect Decorative Table Lamp
+
+| | |
+|---|---|
+| Device file | [devices/light/3225458 - Table Lamp.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225458%20-%20Table%20Lamp.yaml) |
+| Chip | BK7238 |
+| Module | - |
+| Since | - |
+| Other numbers | - |
+| What it has | RGB + CCT (BP5758D) |
+| Status | not tested yet |
+| Researched by | seb5594 |
+| Source | - |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_clock` | `P6` |
+| `device_pin_data` | `P26` |
+
+</details>
+
+### 3221699 - LSC Smart Connect Floor Lamp
+
+| | |
+|---|---|
+| Device file | [devices/light/3221699 - Floor Lamp.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3221699%20-%20Floor%20Lamp.yaml) |
+| Chip | BK7238 |
+| Module | - |
+| Since | - |
+| Other numbers | - |
+| What it has | addressable, IR |
+| Status | not tested yet |
+| Researched by | 309electronics |
+| Source | https://www.elektroda.com/rtvforum/topic4181190.html |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_led_count` | `96` |
+| `device_led_channel_colors` | `GRB` |
+| `device_pin_red` | `P8` |
+| `device_pin_green` | `P24` |
+| `device_pin_blue` | `P9` |
+| `device_pin_cold_white` | `P26` |
+| `device_pin_ir_receiver` | `P23` |
+
+</details>
+
 ### 3218147 - LSC Smart Connect Frameless Ceiling Light
 
 | | |
@@ -246,12 +361,40 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | Substitution | Value |
 |---|---|
-| `device_pin_red` | `P06` |
+| `device_pin_red` | `P6` |
 | `device_pin_green` | `P26` |
 | `device_pin_blue` | `P24` |
-| `device_pin_cold_white` | `P08` |
-| `device_pin_warm_white` | `P07` |
+| `device_pin_cold_white` | `P8` |
+| `device_pin_warm_white` | `P7` |
 | `device_pin_ir_receiver` | `P15` |
+
+</details>
+
+### 3004919 - LSC Smart Connect GU10 RGBCT Bulb
+
+| | |
+|---|---|
+| Device file | [devices/light/3004919 - GU10 RGBCT Bulb.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3004919%20-%20GU10%20RGBCT%20Bulb.yaml) |
+| Chip | BK7231T |
+| Module | WBLC9 |
+| Since | - |
+| Other numbers | 970706 |
+| What it has | RGB + CCT |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | version 2.9.6, from the Cloudcutter database; the newer versions have another LED driver |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_red` | `P8` |
+| `device_pin_green` | `P9` |
+| `device_pin_blue` | `P24` |
+| `device_pin_cold_white` | `P26` |
+| `device_pin_warm_white` | `P7` |
 
 </details>
 
@@ -330,7 +473,40 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
+### 3008407 - LSC Smart Connect LED Light Strip
+
+| | |
+|---|---|
+| Device file | [devices/light/3008407 - LED Light Strip.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3008407%20-%20LED%20Light%20Strip.yaml) |
+| Chip | BK7231N |
+| Module | CBU |
+| Since | - |
+| Other numbers | - |
+| What it has | addressable RGB + white LEDs, microphone, IR, button |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | from the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_led_count` | `20` |
+| `device_led_driver` | `rgb_cct` |
+| `device_pin_cold_white` | `P24` |
+| `device_pin_warm_white` | `P9` |
+| `device_pin_power_button` | `P7` |
+| `device_pin_ir_receiver` | `P26` |
+| `device_pin_power_supply` | `P6` |
+| `device_pin_microphone` | `P23` |
+
+</details>
+
 ### 3000342 - LSC Smart Connect LED Light Strip RGB + CCT
+
+<img src="https://tuya-cloudcutter.github.io/images/lsc-3000342-led-strip-v2.0.0.jpg" alt="LSC Smart Connect LED Light Strip RGB + CCT" width="240">
 
 | | |
 |---|---|
@@ -453,6 +629,8 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 ### 3004154 - LSC Smart Connect Mood Light
 
+<img src="https://tuya-cloudcutter.github.io/images/lsc-3004154-970743-led-mood-light-bk7231n-v2.0.0.jpg" alt="LSC Smart Connect Mood Light" width="240">
+
 | | |
 |---|---|
 | Device file | [devices/light/3004154 - Mood Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3004154%20-%20Mood%20Light.yaml) |
@@ -470,16 +648,18 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | Substitution | Value |
 |---|---|
-| `device_pin_red` | `P08` |
+| `device_pin_red` | `P8` |
 | `device_pin_green` | `P24` |
 | `device_pin_blue` | `P26` |
-| `device_pin_cold_white` | `P07` |
-| `device_pin_warm_white` | `P06` |
+| `device_pin_cold_white` | `P7` |
+| `device_pin_warm_white` | `P6` |
 | `device_pin_power_button` | `P14` |
 
 </details>
 
 ### 3204432 - LSC Smart Connect Mood Light
+
+<img src="https://tuya-cloudcutter.github.io/images/lsc-3204432-moodlight-rgbw-bulb.jpg" alt="LSC Smart Connect Mood Light" width="240">
 
 | | |
 |---|---|
@@ -507,7 +687,61 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
+### 3200654.1 - LSC Smart Connect Neon LED Strip
+
+| | |
+|---|---|
+| Device file | [devices/light/3200654.1 - Neon LED Strip.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3200654.1%20-%20Neon%20LED%20Strip.yaml) |
+| Chip | LN882H |
+| Module | on PCB |
+| Since | ~2024 |
+| Other numbers | - |
+| What it has | addressable RGB + white LEDs, IR |
+| Status | not tested yet |
+| Researched by | elektroda.com community, seb5594 |
+| Source | https://www.elektroda.com/rtvforum/topic4083817.html |
+| Note | colour zones through the project's own LN882H SPI driver, white channel with a LibreTiny fork that adds PWM for the LN882H |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_led_count` | `36` |
+| `device_pin_led_data` | `P6` |
+| `device_pin_white` | `P7` |
+| `device_pin_ir_receiver` | `P21` |
+
+</details>
+
+### 3003366 - LSC Smart Connect Outdoor Flood Light
+
+| | |
+|---|---|
+| Device file | [devices/light/3003366 - Outdoor Flood Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3003366%20-%20Outdoor%20Flood%20Light.yaml) |
+| Chip | BK7231T |
+| Module | WB3S |
+| Since | 2022-01 |
+| Other numbers | - |
+| What it has | CCT |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | the light only; the motion sensor is not set up. From the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_cold_white` | `P8` |
+| `device_pin_warm_white` | `P9` |
+
+</details>
+
 ### 3200719 - LSC Smart Connect Outdoor Flood Light RGBW
+
+<img src="https://tuya-cloudcutter.github.io/images/lsc-3200719-outdoor-flood-light.jpg" alt="LSC Smart Connect Outdoor Flood Light RGBW" width="240">
 
 | | |
 |---|---|
@@ -520,6 +754,33 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 | Status | not tested yet |
 | Researched by | elektroda.com community |
 | Source | https://www.elektroda.com/rtvforum/topic4012186.html |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_red` | `P26` |
+| `device_pin_green` | `P24` |
+| `device_pin_blue` | `P6` |
+| `device_pin_white` | `P7` |
+
+</details>
+
+### 3009188 - LSC Smart Connect Outdoor Spotlights
+
+| | |
+|---|---|
+| Device file | [devices/light/3009188 - Outdoor Spotlights.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3009188%20-%20Outdoor%20Spotlights.yaml) |
+| Chip | BK7231N |
+| Module | CB2L |
+| Since | - |
+| Other numbers | - |
+| What it has | RGBW |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | from the Cloudcutter database |
 
 <details>
   <summary>Pins and settings</summary>
@@ -553,9 +814,167 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 | Substitution | Value |
 |---|---|
 | `device_led_count` | `12` |
-| `device_led_channel_colors` | `RGBW` |
+| `device_led_channel_colors` | `RGB` |
 | `device_pin_ir_receiver` | `P26` |
 | `device_pin_power_button` | `P28` |
+| `device_pin_cold_white` | `P24` |
+
+</details>
+
+### 2578539 - LSC Smart Connect RGBCT Bulb
+
+| | |
+|---|---|
+| Device file | [devices/light/2578539 - RGBCT Bulb.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/2578539%20-%20RGBCT%20Bulb.yaml) |
+| Chip | BK7231T |
+| Module | WBLC5 |
+| Since | - |
+| Other numbers | - |
+| What it has | RGB + CCT (BP5758D) |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | BP5758D LED driver, from the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_clock` | `P24` |
+| `device_pin_data` | `P26` |
+
+</details>
+
+### 3225770 - LSC Smart Connect Smart LED Strip Kit
+
+| | |
+|---|---|
+| Device file | [devices/light/3225770 - Smart LED Strip Kit.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225770%20-%20Smart%20LED%20Strip%20Kit.yaml) |
+| Chip | BK7238 |
+| Module | T1-U-HL |
+| Since | ~2026 |
+| Other numbers | - |
+| What it has | addressable, microphone, IR, button |
+| Status | not tested yet |
+| Researched by | seb5594 |
+| Source | - |
+| Note | short-lived: gone from the Action website after a very short time |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_led_count` | `120` |
+| `device_led_channel_colors` | `GRB` |
+| `device_pin_power_supply` | `P22` |
+| `device_pin_power_button` | `P21` |
+| `device_pin_ir_receiver` | `P9` |
+| `device_pin_microphone` | `P20` |
+
+</details>
+
+### 3005457 - LSC Smart Connect Smart Outdoor LED Light Strip
+
+| | |
+|---|---|
+| Device file | [devices/light/3005457 - Smart Outdoor LED Light Strip.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3005457%20-%20Smart%20Outdoor%20LED%20Light%20Strip.yaml) |
+| Chip | BK7231N |
+| Module | CBU |
+| Since | - |
+| Other numbers | - |
+| What it has | RGBW, IR |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | from the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_red` | `P6` |
+| `device_pin_green` | `P7` |
+| `device_pin_blue` | `P8` |
+| `device_pin_white` | `P9` |
+| `device_pin_ir_receiver` | `P20` |
+
+</details>
+
+### 3006767 - LSC Smart Connect Tunable White Downlight 360 lm
+
+| | |
+|---|---|
+| Device file | [devices/light/3006767 - Tunable White Downlight 360 lm.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3006767%20-%20Tunable%20White%20Downlight%20360%20lm.yaml) |
+| Chip | BK7231T |
+| Module | WB2S |
+| Since | - |
+| Other numbers | - |
+| What it has | CCT |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | from the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_cold_white` | `P26` |
+| `device_pin_warm_white` | `P24` |
+
+</details>
+
+### 3000273 - LSC Smart Connect Tunable White E27 1400 lm
+
+| | |
+|---|---|
+| Device file | [devices/light/3000273 - Tunable White E27 1400 lm.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000273%20-%20Tunable%20White%20E27%201400%20lm.yaml) |
+| Chip | BK7231T |
+| Module | WB2L |
+| Since | - |
+| Other numbers | - |
+| What it has | CCT |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | newer version (BK7231T), from the Cloudcutter database; the first one has an ESP8266 |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_cold_white` | `P8` |
+| `device_pin_warm_white` | `P7` |
+
+</details>
+
+### 3000267 - LSC Smart Connect Tunable White GU10 345 lm
+
+| | |
+|---|---|
+| Device file | [devices/light/3000267 - Tunable White GU10 345 lm.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000267%20-%20Tunable%20White%20GU10%20345%20lm.yaml) |
+| Chip | BK7231T |
+| Module | WBLC5 |
+| Since | - |
+| Other numbers | - |
+| What it has | CCT |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | from the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_cold_white` | `P26` |
+| `device_pin_warm_white` | `P24` |
 
 </details>
 
@@ -570,8 +989,8 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 | Other numbers | - |
 | What it has | addressable, button |
 | Status | runs on the author's devices |
-| Researched by | elektroda.com community |
-| Source | https://www.elektroda.com/rtvforum/topic4184137.html |
+| Researched by | seb5594 |
+| Source | - |
 | Note | zones of the HDMI Sync Box |
 
 <details>
@@ -579,13 +998,118 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | Substitution | Value |
 |---|---|
-| `device_led_count` | `3` |
+| `device_led_count` | `18` |
 | `device_led_channel_colors` | `RGB` |
 | `device_pin_power_button` | `P6` |
 
 </details>
 
+### 3001702 - LSC Smart Connect Warm White Ambiance Smart Filament E14 470 lm
+
+| | |
+|---|---|
+| Device file | [devices/light/3001702 - Warm White Ambiance Smart Filament E14 470 lm.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3001702%20-%20Warm%20White%20Ambiance%20Smart%20Filament%20E14%20470%20lm.yaml) |
+| Chip | BK7231T |
+| Module | WBLC5 |
+| Since | - |
+| Other numbers | - |
+| What it has | CCT |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | from the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_cold_white` | `P26` |
+| `device_pin_warm_white` | `P24` |
+
+</details>
+
+### 3001686 - LSC Smart Connect Warm White Smart Filament E27 806 lm
+
+| | |
+|---|---|
+| Device file | [devices/light/3001686 - Warm White Smart Filament E27 806 lm.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3001686%20-%20Warm%20White%20Smart%20Filament%20E27%20806%20lm.yaml) |
+| Chip | BK7231T |
+| Module | WBLC5 |
+| Since | - |
+| Other numbers | - |
+| What it has | CCT |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | from the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_cold_white` | `P26` |
+| `device_pin_warm_white` | `P24` |
+
+</details>
+
+### 3001700 - LSC Smart Connect Warm White Smart Filament E27 806 lm
+
+| | |
+|---|---|
+| Device file | [devices/light/3001700 - Warm White Smart Filament E27 806 lm.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3001700%20-%20Warm%20White%20Smart%20Filament%20E27%20806%20lm.yaml) |
+| Chip | BK7231T |
+| Module | WB3L |
+| Since | - |
+| Other numbers | - |
+| What it has | CCT |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | from the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_cold_white` | `P26` |
+| `device_pin_warm_white` | `P24` |
+
+</details>
+
+### 3005364 - LSC Smart Connect WiFi Smart Outdoor Garden Lamp
+
+| | |
+|---|---|
+| Device file | [devices/light/3005364 - WiFi Smart Outdoor Garden Lamp.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3005364%20-%20WiFi%20Smart%20Outdoor%20Garden%20Lamp.yaml) |
+| Chip | BK7231T |
+| Module | WB2S |
+| Since | - |
+| Other numbers | - |
+| What it has | RGB + CCT |
+| Status | not tested yet |
+| Researched by | Tuya Cloudcutter |
+| Source | https://tuya-cloudcutter.github.io/ |
+| Note | from the Cloudcutter database |
+
+<details>
+  <summary>Pins and settings</summary>
+
+| Substitution | Value |
+|---|---|
+| `device_pin_red` | `P7` |
+| `device_pin_green` | `P6` |
+| `device_pin_blue` | `P8` |
+| `device_pin_cold_white` | `P24` |
+| `device_pin_warm_white` | `P26` |
+
+</details>
+
 ### 3202086 - LSC Smart Connect XXL LED Strip (10 m)
+
+<img src="https://tuya-cloudcutter.github.io/images/lsc-3202086-xxl-led-strip-v1.0.18.jpg" alt="LSC Smart Connect XXL LED Strip (10 m)" width="240">
 
 | | |
 |---|---|
@@ -619,6 +1143,8 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 ### 3202086.2 - LSC Smart Connect XXL LED Strip (10 m)
 
+<img src="https://tuya-cloudcutter.github.io/images/lsc-3202086-xxl-led-strip-v1.0.18.jpg" alt="LSC Smart Connect XXL LED Strip (10 m)" width="240">
+
 | | |
 |---|---|
 | Device file | [devices/light/3202086.2 - XXL LED Strip (10 m).yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202086.2%20-%20XXL%20LED%20Strip%20%2810%20m%29.yaml) |
@@ -627,7 +1153,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 | Since | 2025-11 |
 | Other numbers | - |
 | What it has | addressable RGB + white LEDs, microphone, IR, button |
-| Status | not tested yet |
+| Status | runs on the author's devices |
 | Researched by | michauMiau |
 | Source | https://devices.esphome.io/devices/LSC-Smart-Connect-XXL-LED-Stripe-10Meter-v1.1/ |
 | Note | second version |
@@ -641,8 +1167,8 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 | `device_led_chipset` | `WS2812` |
 | `device_led_count` | `40` |
 | `device_led_channel_colors` | `RBG` |
-| `device_pin_cold_white` | `P24` |
-| `device_pin_warm_white` | `P6` |
+| `device_pin_cold_white` | `P6` |
+| `device_pin_warm_white` | `P24` |
 | `device_pin_power_supply` | `P22` |
 | `device_pin_power_button` | `P20` |
 | `device_pin_microphone` | `P23` |
@@ -682,36 +1208,6 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 </details>
 
-### 3200654.1 - LSC Smart Connect Neon LED Strip
-
-| | |
-|---|---|
-| Device file | [devices/incomplete/light/3200654.1 - Neon LED Strip.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/incomplete/light/3200654.1%20-%20Neon%20LED%20Strip.yaml) |
-| Chip | LN882H |
-| Module | on PCB |
-| Since | ~2024 |
-| Other numbers | - |
-| What it has | LED driver missing, IR |
-| Status | unfinished |
-| Researched by | elektroda.com community, seb5594 |
-| Source | https://www.elektroda.com/rtvforum/topic4083817.html |
-| Note | unfinished: ESPHome has no LED driver for the LN882H yet |
-
-<details>
-  <summary>Pins and settings</summary>
-
-| Substitution | Value |
-|---|---|
-| `device_led_count` | `36` |
-| `device_led_chipset` | `SM16703` |
-| `device_pin_led_data` | `P6` |
-| `device_pin_led_clock` | `P12` |
-| `device_pin_white` | `P7` |
-| `device_pin_mode_switch` | `P11` |
-| `device_pin_ir_receiver` | `P21` |
-
-</details>
-
 ## Plugs and power strips
 
 ### 970762 - LSC Smart Connect Power Plug 2.0
@@ -746,7 +1242,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 | Device file | [devices/socket/3202087.2 - Power Plug 20 A with Energy Monitor.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/3202087.2%20-%20Power%20Plug%2020%20A%20with%20Energy%20Monitor.yaml) |
 | Chip | BK7238 |
 | Module | T1-2S-NL |
-| Since | 2026-06 |
+| Since | 2026-04 |
 | Other numbers | - |
 | What it has | 1 socket, energy monitoring, button |
 | Status | not tested yet |
@@ -787,13 +1283,13 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 | Substitution | Value |
 |---|---|
-| `device_pin_socket_relays` | `["P07", "P06", "P24"]` |
-| `device_pin_socket_leds` | `["P26", "P08", "P23"]` |
+| `device_pin_socket_relays` | `["P7", "P6", "P24"]` |
+| `device_pin_socket_leds` | `["P26", "P8", "P23"]` |
 | `device_pin_button` | `P15` |
 | `device_pin_status_led` | `P16` |
 | `device_pin_bl0937_sel` | `P17` |
 | `device_pin_bl0937_cf` | `P14` |
-| `device_pin_bl0937_cf1` | `P09` |
+| `device_pin_bl0937_cf1` | `P9` |
 
 </details>
 
@@ -877,6 +1373,8 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 
 ### 2578685 - LSC Smart Connect Smart Plug
 
+<img src="https://tuya-cloudcutter.github.io/images/lsc-2578685-970766-smart-plug-cb2s-v1.1.8.jpg" alt="LSC Smart Connect Smart Plug" width="240">
+
 | | |
 |---|---|
 | Device file | [devices/socket/2578685 - Smart Plug.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/socket/2578685%20-%20Smart%20Plug.yaml) |
@@ -913,6 +1411,8 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 </details>
 
 ### 3202087 - LSC Smart Connect Smart Plug with Energy Monitor
+
+<img src="https://tuya-cloudcutter.github.io/images/lsc-3202087-plug-with-energy-monitoring-v1.3.5.jpg" alt="LSC Smart Connect Smart Plug with Energy Monitor" width="240">
 
 | | |
 |---|---|
@@ -952,7 +1452,7 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 | Other numbers | - |
 | What it has | 1 socket, energy monitoring, button, 2 variants |
 | Status | not tested yet |
-| Researched by | elektroda.com community |
+| Researched by | seb5594, elektroda.com community |
 | Source | https://www.elektroda.com/rtvforum/topic4161922.html |
 
 <details>
@@ -973,10 +1473,10 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 <details>
   <summary>Variants (1, 2)</summary>
 
-| `device_variant` | network_led | network_led_inverted | sel | cf | cf1 |
-|---|---|---|---|---|---|
-| `1` | P0 | False | P11 | P7 | P8 |
-| `2` | P11 | True | P1 | P6 | P8 |
+| `device_variant` | network_led | network_led_inverted | sel | cf | cf1 | current_factor | overload |
+|---|---|---|---|---|---|---|---|
+| `1` | P0 | False | P11 | P7 | P8 | 1.0 | 15.5 |
+| `2` | P11 | True | P1 | P6 | P8 | 0.450158 | 18 |
 
 </details>
 
@@ -1008,6 +1508,40 @@ not edit by hand. The overview is in the [README](../README.md#find-your-device)
 | `device_pin_bl0937_cf1` | `P24` |
 
 </details>
+
+## Heaters
+
+### 3207853 - LSC Smart Connect Convector Heater 2000 W
+
+<img src="https://asset.action.com/image/upload/t_digital_product_image/w_480/3207853_8712879170389-111_01_o68zqz.webp" alt="LSC Smart Connect Convector Heater 2000 W" width="240">
+
+| | |
+|---|---|
+| Device file | [devices/heater/3207853 - Convector Heater 2000 W.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/heater/3207853%20-%20Convector%20Heater%202000%20W.yaml) |
+| Chip | unknown (BK7238 assumed) |
+| Module | - |
+| Since | 2026 |
+| Other numbers | - |
+| What it has | thermostat, heating modes, timer |
+| Status | not tested yet |
+| Researched by | blakadder (assumed datapoints) |
+| Source | https://www.action.com/de-de/p/3207853/lsc-smart-connect-konvektorheizung/ |
+| Note | new convector heater; chip and datapoints unknown, the file is there to find them (debug log) |
+
+### 0742978017955 - LSC Smart Connect IR Panel Heater 500 W
+
+| | |
+|---|---|
+| Device file | [devices/heater/0742978017955 - IR Panel Heater 500 W.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/heater/0742978017955%20-%20IR%20Panel%20Heater%20500%20W.yaml) |
+| Chip | RTL8720CF + Tuya MCU |
+| Module | WBR3 |
+| Since | 2021 |
+| Other numbers | - |
+| What it has | thermostat, heating modes, timer |
+| Status | not tested yet |
+| Researched by | blakadder (Tasmota template) |
+| Source | https://templates.blakadder.com/lsc_smart_connect_0742978017955.html |
+| Note | old model; Tuya WBR3 = Realtek RTL8720CF, datapoints from a Tasmota template; the UART pins of the MCU are not verified |
 
 ## Sirens
 

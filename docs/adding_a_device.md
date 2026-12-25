@@ -11,10 +11,12 @@ the firmware folder (`Action LSC Smart Connect Firmware/`), e.g. `devices/light/
 # Research: your-name, https://www.elektroda.com/rtvforum/topic0000000.html
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/pwm/rgbww.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n             # a file in lib/boards
+  device_type: light/pwm/rgbww     # a file in lib, without .yaml
+
   device_product_name: Some Lamp
   device_product_names: { de: Irgendeine Lampe }
   device_product_id: 1234567
@@ -55,6 +57,7 @@ python scripts/devices.py docs
 | `lib/light/pwm/rgbw.yaml` | RGB + one white on 4 PWM channels |
 | `lib/light/pwm/rgb.yaml` | RGB on 3 PWM channels |
 | `lib/light/pwm/cwww.yaml` | tunable white on 2 PWM channels |
+| `lib/light/bp5758d/rgbww.yaml` | RGB + cold/warm white on a BP5758D LED driver (two wires: `device_pin_clock`, `device_pin_data`, a channel and a current per colour) |
 | `lib/light/tuya_mcu/light.yaml` | lights run by a Tuya MCU, no PWM pins (see [Devices with a Tuya MCU](tuya_mcu.md)) |
 | `lib/socket/power_socket.yaml` | plugs and power strips with 1 to 12 sockets |
 | `lib/siren/pwm_buzzer.yaml` | piezo sirens |

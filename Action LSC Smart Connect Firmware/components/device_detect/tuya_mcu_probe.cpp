@@ -50,6 +50,25 @@ static std::string describe_datapoint(uint8_t id, uint8_t type, const uint8_t *v
   return buffer;
 }
 
+// "55 aa 00 00 00 00 ff": a frame for the log, cut after 48 bytes.
+static std::string hex_frame(const uint8_t *data, size_t length) {
+  static const size_t MAX_BYTES = 48;
+  std::string text;
+  char byte[4];
+  for (size_t i = 0; i < length && i < MAX_BYTES; i++) {
+    snprintf(byte, sizeof(byte), i == 0 ? "%02x" : " %02x", data[i]);
+    text += byte;
+  }
+  if (length > MAX_BYTES)
+    text += " ... (" + std::to_string(length) + " bytes)";
+  return text;
+}
+
+static const char *step_name(int step) {
+  static const char *const NAMES[] = {"heartbeat", "product", "working mode", "WiFi state", "datapoints", "done"};
+  return step >= 0 && step < int(sizeof(NAMES) / sizeof(NAMES[0])) ? NAMES[step] : "?";
+}
+
 void TuyaMcuProbe::start(Hardware *hardware) {
   this->hardware_ = hardware;
   this->baud_index_ = 0;
@@ -72,6 +91,7 @@ bool TuyaMcuProbe::next_baud_rate_() {
 }
 
 void TuyaMcuProbe::next_(Step step) {
+  ESP_LOGD(TAG, "MCU probe: %s", step_name(static_cast<int>(step)));
   this->step_ = step;
   this->step_start_ = millis();
   this->tries_ = 0;
@@ -86,6 +106,7 @@ void TuyaMcuProbe::send_(uint8_t command, const std::vector<uint8_t> &data) {
   for (uint8_t byte : frame)
     sum += byte;
   frame.push_back(sum);
+  ESP_LOGV(TAG, "MCU <- %s", hex_frame(frame.data(), frame.size()).c_str());
   this->hardware_->serial_write(frame.data(), frame.size());
   this->last_send_ = millis();
   this->tries_++;
@@ -98,10 +119,11 @@ bool TuyaMcuProbe::loop() {
   // Collect frames.
   for (int byte = this->hardware_->serial_read(); byte >= 0; byte = this->hardware_->serial_read()) {
     this->buffer_.push_back(byte);
-    if (this->buffer_.size() == 1 && this->buffer_[0] != 0x55)
+    if ((this->buffer_.size() == 1 && this->buffer_[0] != 0x55) ||
+        (this->buffer_.size() == 2 && this->buffer_[1] != 0xAA)) {
+      ESP_LOGVV(TAG, "MCU noise byte %02x", byte);
       this->buffer_.clear();
-    else if (this->buffer_.size() == 2 && this->buffer_[1] != 0xAA)
-      this->buffer_.clear();
+    }
     if (this->buffer_.size() < 7)
       continue;
     const size_t length = this->buffer_[4] << 8 | this->buffer_[5];
@@ -110,7 +132,10 @@ bool TuyaMcuProbe::loop() {
     uint8_t sum = 0;
     for (size_t i = 0; i < 6 + length; i++)
       sum += this->buffer_[i];
-    if (sum == this->buffer_[6 + length])
+    ESP_LOGV(TAG, "MCU -> %s", hex_frame(this->buffer_.data(), this->buffer_.size()).c_str());
+    if (sum != this->buffer_[6 + length])
+      ESP_LOGD(TAG, "MCU frame with a wrong checksum dropped (%02x, expected %02x)", this->buffer_[6 + length], sum);
+    else
       this->handle_(this->buffer_[3],
                     std::vector<uint8_t>(this->buffer_.begin() + 6, this->buffer_.begin() + 6 + length));
     this->buffer_.clear();
@@ -127,6 +152,8 @@ bool TuyaMcuProbe::loop() {
       }
 
       // No answer at this baud rate, try the next one.
+      ESP_LOGD(TAG, "No heartbeat answer at %u baud after %u tries", unsigned(BAUD_RATES[this->baud_index_]),
+               unsigned(HEARTBEAT_TRIES));
       if (this->next_baud_rate_())
         break;
       this->next_(Step::DONE);
@@ -134,14 +161,18 @@ bool TuyaMcuProbe::loop() {
     case Step::PRODUCT:
       if (this->tries_ == 0)
         this->send_(COMMAND_PRODUCT);
-      else if (now - this->step_start_ > STEP_TIMEOUT_MS)
+      else if (now - this->step_start_ > STEP_TIMEOUT_MS) {
+        ESP_LOGD(TAG, "No product answer within %u ms", unsigned(STEP_TIMEOUT_MS));
         this->next_(Step::WORKING_MODE);
+      }
       break;
     case Step::WORKING_MODE:
       if (this->tries_ == 0)
         this->send_(COMMAND_WORKING_MODE);
-      else if (now - this->step_start_ > STEP_TIMEOUT_MS)
+      else if (now - this->step_start_ > STEP_TIMEOUT_MS) {
+        ESP_LOGD(TAG, "No working mode answer within %u ms", unsigned(STEP_TIMEOUT_MS));
         this->next_(Step::WIFI_STATE);
+      }
       break;
     case Step::WIFI_STATE:
       this->send_(COMMAND_WIFI_STATE, {WIFI_CONNECTED});
@@ -151,6 +182,8 @@ bool TuyaMcuProbe::loop() {
       if (this->tries_ == 0)
         this->send_(COMMAND_DATAPOINT_QUERY);
       else if (now - this->step_start_ > REPORTS_QUIET_MS) {
+        ESP_LOGD(TAG, "MCU quiet for %u ms: %u datapoints reported", unsigned(REPORTS_QUIET_MS),
+                 unsigned(this->datapoints_.size()));
         this->hardware_->serial_end();
         this->next_(Step::DONE);
         return false;
@@ -172,6 +205,9 @@ void TuyaMcuProbe::handle_(uint8_t command, const std::vector<uint8_t> &data) {
     ESP_LOGI(TAG, "MCU product: %s", this->product_.c_str());
     this->next_(Step::WORKING_MODE);
   } else if (command == COMMAND_WORKING_MODE && this->step_ == Step::WORKING_MODE) {
+    ESP_LOGD(TAG, "MCU working mode: %s",
+             data.empty() ? "the MCU handles WiFi status and reset"
+                          : ("module pins " + hex_frame(data.data(), data.size())).c_str());
     this->next_(Step::WIFI_STATE);
   } else if (command == COMMAND_DATAPOINT_REPORT && this->step_ == Step::DATAPOINTS) {
     // One or more datapoints: id, type, length (2 bytes), value. Each report
@@ -189,6 +225,8 @@ void TuyaMcuProbe::handle_(uint8_t command, const std::vector<uint8_t> &data) {
       i += 4 + length;
     }
     this->step_start_ = millis();
+  } else {
+    ESP_LOGV(TAG, "MCU command %02x ignored in step %s", command, step_name(static_cast<int>(this->step_)));
   }
 }
 

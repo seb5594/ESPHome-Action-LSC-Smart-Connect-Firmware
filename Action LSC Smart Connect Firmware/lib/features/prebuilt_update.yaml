@@ -1,0 +1,29 @@
+# The update check of a firmware that installs other firmware: the "Firmware" update entity (checks the latest
+# build every 6 hours, installs it) and the button "Change Device". Only the Action Smart-Home Custom Firmware
+# (../custom_firmware/custom_firmware.yaml) includes this, the final firmware of a device has no update check:
+# the check runs in the main loop and holds it for seconds (TLS, unreachable server), which a Tuya MCU does not
+# forgive. The substitutions are in prebuilt_firmware.yaml.
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [release_update]
+
+update:
+  - platform: release_update
+    id: firmware_update
+    name: ${lang_key_firmware}
+    # ESPHome files an update under config by default; the version is a diagnosis.
+    entity_category: diagnostic
+    source: ${prebuilt_manifest}
+    chip: ${board_chip}
+
+button:
+  - platform: template
+    id: firmware_change_device
+    name: ${lang_key_firmware_change_device}
+    icon: mdi:swap-horizontal
+    entity_category: config
+    # Off until someone switches it on: The Action Smart-Home Custom Firmware is not part of the public releases.
+    disabled_by_default: true
+    on_press:
+      - lambda: id(firmware_update).install_from("${prebuilt_starter_manifest}");

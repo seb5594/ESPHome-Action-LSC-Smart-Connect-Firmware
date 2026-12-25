@@ -11,6 +11,12 @@
 # correction, power limit and gamma of the strip: every receiver applies its
 # own.
 #
+# A source that knows more than the strip puts its own zones into
+# tv_zone_source: the HDMI picture (screen_sync.yaml) sends regions of the
+# picture itself, so a light left of the TV follows the left part of the
+# picture. Zones of a source older than a second give way to the strip
+# again (effects, music, WLED and E1.31 streams).
+#
 # The zones travel with ESPHome's packet transport over UDP broadcast, so
 # there are no IP addresses to set up. Each zone is one sensor with the
 # colour as 0xRRGGBB. Only zones that changed are sent, and nothing at all
@@ -36,6 +42,16 @@ packet_transport:
       - tv_zone_centre_bottom
       - tv_zone_centre_middle
       - tv_zone_centre_top
+
+globals:
+  # Zones of a source with more to tell than the strip, in the order of
+  # components/tv_zone_receiver (left, centre, right, each bottom, middle,
+  # top), and when they came (millis, 0 = never).
+  - id: tv_zone_source
+    type: std::array<uint32_t, 9>
+  - id: tv_zone_source_time
+    type: uint32_t
+    initial_value: "0"
 
 sensor:
   - { platform: template, id: tv_zone_left_bottom, internal: true, update_interval: never }
@@ -78,73 +94,78 @@ interval:
     interval: 50ms
     then:
       - lambda: |-
-          auto *light = id(main_light);
-          auto *strip = static_cast<light::AddressableLight *>(light->get_output());
-          const int l = id(tv_segments_left).state, t = id(tv_segments_top).state,
-                    r = id(tv_segments_right).state, b = id(tv_segments_bottom).state;
-          const float brightness = light->current_values.get_brightness() * light->current_values.get_state();
+          // Zones in the order of components/tv_zone_receiver: left, centre,
+          // right, each bottom, middle, top.
+          std::array<uint32_t, 9> zones;
+          const uint32_t source_age = millis() - id(tv_zone_source_time);
+          if (id(tv_zone_source_time) != 0 && source_age < 1000) {
+            zones = id(tv_zone_source);
+          } else {
+            auto *light = id(main_light);
+            auto *strip = static_cast<light::AddressableLight *>(light->get_output());
+            const int l = id(tv_segments_left).state, t = id(tv_segments_top).state,
+                      r = id(tv_segments_right).state, b = id(tv_segments_bottom).state;
+            const float brightness = light->current_values.get_brightness() * light->current_values.get_state();
 
-          // Average colour of `count` segments from `first` on.
-          auto average = [&](int first, int count) {
-            uint32_t sum[3] = {0, 0, 0};
-            int used = 0;
-            for (int i = first; i < first + count && i < strip->size(); i++, used++) {
-              const Color colour = (*strip)[i].get();
-              sum[0] += colour.r;
-              sum[1] += colour.g;
-              sum[2] += colour.b;
+            // Average colour (0xRRGGBB) of `count` segments from `first` on.
+            auto average = [&](int first, int count) -> uint32_t {
+              uint32_t sum[3] = {0, 0, 0};
+              int used = 0;
+              for (int i = first; i < first + count && i < strip->size(); i++, used++) {
+                const Color colour = (*strip)[i].get();
+                sum[0] += colour.r;
+                sum[1] += colour.g;
+                sum[2] += colour.b;
+              }
+              if (used == 0)
+                return 0;
+              auto channel = [&](uint32_t total) { return uint32_t(total * brightness / used); };
+              return (channel(sum[0]) << 16) | (channel(sum[1]) << 8) | channel(sum[2]);
+            };
+
+            // A third of a side (0 = bottom, 1 = middle, 2 = top). `upwards`:
+            // the segments of this side count from the bottom up. Sides with
+            // fewer than three segments give their whole length.
+            auto third = [&](int first, int count, bool upwards, int part) {
+              if (count < 3)
+                return average(first, count);
+              int from = count * part / 3, to = count * (part + 1) / 3;
+              if (!upwards) {
+                const int flipped = count - to;
+                to = count - from;
+                from = flipped;
+              }
+              return average(first + from, to - from);
+            };
+
+            // From its start the strip runs up the near side, along the top,
+            // down the far side and back along the bottom.
+            const bool from_right = id(tv_strip_start).active_index().value_or(0) == 1;
+            const int left_first = from_right ? r + t : 0;
+            const int right_first = from_right ? 0 : l + t;
+            for (int part = 0; part < 3; part++) {
+              zones[part] = third(left_first, l, !from_right, part);
+              zones[6 + part] = third(right_first, r, from_right, part);
             }
-            if (used == 0)
-              return Color::BLACK;
-            return Color(sum[0] * brightness / used, sum[1] * brightness / used, sum[2] * brightness / used);
-          };
 
-          // A third of a side (0 = bottom, 1 = middle, 2 = top). `upwards`:
-          // the segments of this side count from the bottom up. Sides with
-          // fewer than three segments give their whole length.
-          auto third = [&](int first, int count, bool upwards, int part) {
-            if (count < 3)
-              return average(first, count);
-            int from = count * part / 3, to = count * (part + 1) / 3;
-            if (!upwards) {
-              const int flipped = count - to;
-              to = count - from;
-              from = flipped;
-            }
-            return average(first + from, to - from);
-          };
-
-          // From its start the strip runs up the near side, along the top,
-          // down the far side and back along the bottom.
-          const bool from_right = id(tv_strip_start).active_index().value_or(0) == 1;
-          const int left_first = from_right ? r + t : 0;
-          const int right_first = from_right ? 0 : l + t;
-          const bool left_upwards = !from_right;
-          const bool right_upwards = from_right;
-          const int top_first = from_right ? r : l;
-          const int bottom_first = l + t + r;
-
-          auto publish = [](sensor::Sensor *zone, Color colour) {
-            const float value = (colour.r << 16) | (colour.g << 8) | colour.b;
-            if (zone->state != value)
-              zone->publish_state(value);
-          };
-          for (int part = 0; part < 3; part++) {
-            sensor::Sensor *left[3] = {id(tv_zone_left_bottom), id(tv_zone_left_middle), id(tv_zone_left_top)};
-            sensor::Sensor *right[3] = {id(tv_zone_right_bottom), id(tv_zone_right_middle), id(tv_zone_right_top)};
-            publish(left[part], third(left_first, l, left_upwards, part));
-            publish(right[part], third(right_first, r, right_upwards, part));
+            // Without a strip under the TV the lower ends of both sides stand in.
+            auto mix = [](uint32_t a, uint32_t b) {
+              return (((a >> 1) & 0x7F7F7F) + ((b >> 1) & 0x7F7F7F));
+            };
+            zones[3] = b > 0 ? third(l + t + r, b, true, 1) : mix(zones[0], zones[6]);
+            zones[4] = average(0, l + t + r + b);
+            zones[5] = third(from_right ? r : l, t, true, 1);
           }
 
-          // Without a strip under the TV the lower ends of both sides stand in.
-          const Color left_low = third(left_first, l, left_upwards, 0);
-          const Color right_low = third(right_first, r, right_upwards, 0);
-          const Color bottom_centre = b > 0 ? third(bottom_first, b, true, 1)
-                                            : Color((left_low.r + right_low.r) / 2, (left_low.g + right_low.g) / 2,
-                                                    (left_low.b + right_low.b) / 2);
-          publish(id(tv_zone_centre_bottom), bottom_centre);
-          publish(id(tv_zone_centre_middle), average(0, l + t + r + b));
-          publish(id(tv_zone_centre_top), third(top_first, t, true, 1));
+          static sensor::Sensor *const SENSORS[9] = {
+              id(tv_zone_left_bottom),   id(tv_zone_left_middle),   id(tv_zone_left_top),
+              id(tv_zone_centre_bottom), id(tv_zone_centre_middle), id(tv_zone_centre_top),
+              id(tv_zone_right_bottom),  id(tv_zone_right_middle),  id(tv_zone_right_top)};
+          for (size_t i = 0; i < zones.size(); i++) {
+            const float value = zones[i];
+            if (SENSORS[i]->state != value)
+              SENSORS[i]->publish_state(value);
+          }
 
 esphome:
   on_boot:

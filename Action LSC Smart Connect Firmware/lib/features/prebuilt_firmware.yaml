@@ -4,27 +4,35 @@
 # (<hostname>-fallback, password in ../core/network.yaml) and asks for the
 # network there, ESPHome stores it in the flash. Because no network is
 # compiled in, ESPHome keeps the stored one under a fixed key, so it survives
-# when another of these files is flashed: e.g. the same device in another
-# language.
+# when another of these files is flashed.
 #
-# Updates come on their own: the "Firmware" update entity checks the latest
-# release on GitHub every 6 hours, Home Assistant offers new versions like for
-# any ESPHome device, installing downloads and checks the image on the device
-# (components/release_update). "Firmware Language" installs the same device
-# in the other language, "Change Device" goes back to the starter firmware of
-# the chip (../starter/starter.yaml), which detects the device again or lets
-# you pick another one. Uploading a file on the web page of the device
-# (Firmware Update / OTA) works as well.
+# There is no update check in the firmware of a device (nothing that talks to a server on its own, nothing that
+# holds the main loop): a new version is uploaded on the web page of the device (Firmware Update / OTA) or
+# installed from ESPHome. Only the Action Smart-Home Custom Firmware has the update entity and the button
+# "Change Device" (prebuilt_update.yaml). The language is chosen on the device
+# ("Firmware Language", ../core/translations.yaml), the same file serves all.
 #
-# Used by .github/workflows/release.yml, not meant for your own device file:
-# with your own file ESPHome builds exactly what you need anyway, and installs
-# from the ESPHome dashboard. (A release firmware has no WiFi credentials
-# compiled in, a firmware of your own has; the two don't hand them over.)
+# Built by .gitea/workflows/devices.yml, not
+# meant for your own device file: with your own file ESPHome builds exactly
+# what you need anyway, and installs from the ESPHome dashboard. (A release
+# firmware has no WiFi credentials compiled in, a firmware of your own has; the
+# two don't hand them over.)
 
 substitutions:
   # The build name of the release workflow, e.g. 3207958 or 2578685-wb2s.
   prebuilt_build: ""
-  prebuilt_releases: https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/releases/latest/download
+
+  # manifest.json of the public Collection repository holds the newest version, file and MD5 of every device
+  # (one release, one tag per device). The part after the # picks the device in it.
+  prebuilt_manifests: https://gitea.seb5594.xyz/seb5594/Action_Battleton_Eurodomest_LSC-Smart-Custom-Firmware-Collection/raw/branch/main
+  prebuilt_devices_manifest: ${prebuilt_manifests}/manifest.json
+
+  # What the "Firmware" update entity follows.
+  prebuilt_manifest: ${prebuilt_devices_manifest}#${prebuilt_build}
+
+  # The manifests of the Action Smart-Home Custom Firmware stay with the project, in its own release.
+  prebuilt_starter_manifests: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/releases/download/manifests
+  prebuilt_starter_manifest: ${prebuilt_starter_manifests}/action-lsc-smart-custom-firmware-${board_chip}.json
 
 esphome:
   # Several devices of the same kind in one network keep apart.
@@ -32,37 +40,3 @@ esphome:
 
 ota:
   - platform: web_server
-
-external_components:
-  - source: ${firmware_components_source}
-    components: [release_update]
-
-update:
-  - platform: release_update
-    id: firmware_update
-    name: ${lang_key_firmware}
-    source: ${prebuilt_releases}/lsc-${prebuilt_build}-${translation_language}.json
-    chip: ${board_chip}
-
-select:
-  - platform: template
-    id: firmware_language
-    name: ${lang_key_firmware_language}
-    icon: mdi:translate
-    entity_category: config
-    options: [English, Deutsch]
-    lambda: return std::string("${ 'Deutsch' if translation_language == 'de' else 'English' }");
-    set_action:
-      - lambda: |-
-          const std::string language = std::string(x) == "Deutsch" ? "de" : "en";
-          if (language != "${translation_language}")
-            id(firmware_update).install_from("${prebuilt_releases}/lsc-${prebuilt_build}-" + language + ".json");
-
-button:
-  - platform: template
-    id: firmware_change_device
-    name: ${lang_key_firmware_change_device}
-    icon: mdi:swap-horizontal
-    entity_category: config
-    on_press:
-      - lambda: id(firmware_update).install_from("${prebuilt_releases}/lsc-starter-${board_chip}-${translation_language}.json");

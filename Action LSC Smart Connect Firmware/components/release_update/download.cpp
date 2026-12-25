@@ -28,6 +28,13 @@ static const char *const TAG = "release_update";
 static const uint32_t READ_TIMEOUT_MS = 15000;
 static const int MAX_REDIRECTS = 5;
 
+// A URL for the log: without its query, which holds the signature of a
+// redirect to a release file.
+static std::string without_query(const std::string &url) {
+  const size_t query = url.find('?');
+  return query == std::string::npos ? url : url.substr(0, query) + "?...";
+}
+
 // HTTP/1.0 GET with redirects. The transport (a socket, a TLS client) is up
 // to the platform below; the protocol is the same everywhere, so the host
 // build tests the code that runs on the chips.
@@ -41,11 +48,12 @@ class HttpDownload : public Download {
         return true;
       this->disconnect();
       if (status < 300 || status >= 400 || location.empty()) {
-        ESP_LOGW(TAG, "%s: HTTP %d", url.c_str(), status);
+        ESP_LOGW(TAG, "%s: HTTP %d", without_query(url).c_str(), status);
         return false;
       }
       if (location.rfind("http", 0) != 0)
         location = url.substr(0, url.find('/', url.find("//") + 2)) + location;
+      ESP_LOGD(TAG, "HTTP %d, redirect %d to %s", status, redirect + 1, without_query(location).c_str());
       url = location;
     }
     ESP_LOGW(TAG, "Too many redirects");
@@ -89,20 +97,31 @@ class HttpDownload : public Download {
       host = host.substr(0, host.find(':'));
     }
 
+    ESP_LOGV(TAG, "GET %s from %s:%u%s", without_query(path).c_str(), host.c_str(), port, tls ? " (TLS)" : "");
+    const uint32_t start = millis();
     if (!this->connect(host, port, tls)) {
       ESP_LOGW(TAG, "Can't connect to %s:%u", host.c_str(), port);
       return 0;
     }
+    ESP_LOGD(TAG, "Connected to %s:%u in %u ms%s", host.c_str(), port, unsigned(millis() - start),
+             tls ? " (TLS, certificate not checked)" : "");
     if (!this->send("GET " + path + " HTTP/1.0\r\nHost: " + host +
-                    "\r\nUser-Agent: esphome-release-update\r\nConnection: close\r\n\r\n"))
+                    "\r\nUser-Agent: esphome-release-update\r\nConnection: close\r\n\r\n")) {
+      ESP_LOGW(TAG, "Sending the request to %s failed", host.c_str());
       return 0;
+    }
 
     std::string header;
     uint8_t chunk[256];
     while (header.find("\r\n\r\n") == std::string::npos) {
       const int got = this->receive(chunk, sizeof(chunk));
-      if (got <= 0 || header.size() > 8192)
+      if (got <= 0 || header.size() > 8192) {
+        ESP_LOGW(TAG, "No HTTP header from %s: %s", host.c_str(),
+                 got == 0  ? "connection closed"
+                 : got < 0 ? "timeout or error"
+                           : "too long");
         return 0;
+      }
       header.append(reinterpret_cast<char *>(chunk), got);
     }
     const size_t body = header.find("\r\n\r\n") + 4;
@@ -119,7 +138,19 @@ class HttpDownload : public Download {
       location = header.substr(start, header.find('\r', start) - start);
     }
     const size_t status = header.find(' ');
-    return status == std::string::npos ? 0 : std::atoi(header.c_str() + status + 1);
+    const int code = status == std::string::npos ? 0 : std::atoi(header.c_str() + status + 1);
+    ESP_LOGD(TAG, "%s answered %s after %u ms, %u bytes announced", host.c_str(),
+             header.substr(0, header.find('\r')).c_str(), unsigned(millis() - start), unsigned(this->size_));
+#if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_VERY_VERBOSE
+    for (size_t line = header.find('\n') + 1; line < body - 2; line = header.find('\n', line) + 1) {
+      const std::string text = header.substr(line, header.find('\r', line) - line);
+      ESP_LOGVV(TAG, "  %s",
+                (text.rfind("Location:", 0) == 0 || text.rfind("location:", 0) == 0)
+                    ? ("Location:" + without_query(text.substr(9))).c_str()
+                    : text.c_str());
+    }
+#endif
+    return code;
   }
 
   std::string pending_;
@@ -141,7 +172,14 @@ class LibreTinyDownload final : public HttpDownload {
       this->secure_.setInsecure();
       this->client_ = &this->secure_;
     }
-    return this->client_->connect(host.c_str(), port) == 1;
+    const bool connected = this->client_->connect(host.c_str(), port) == 1;
+    if (!connected && tls) {
+      // The reason of a failed handshake (mbedTLS error text), the log would only say "can't connect" otherwise.
+      char reason[100] = "";
+      const int code = this->secure_.lastError(reason, sizeof(reason));
+      ESP_LOGW(TAG, "TLS to %s failed: %s (%d)", host.c_str(), reason, code);
+    }
+    return connected;
   }
 
   bool send(const std::string &data) override {
@@ -249,6 +287,8 @@ std::string download_text(const std::string &url, size_t max_size) {
     if (download->size() != 0 && text.size() >= download->size())
       break;
   }
+  if (text.size() >= max_size)
+    ESP_LOGW(TAG, "%s is larger than %u bytes, cut", without_query(url).c_str(), unsigned(max_size));
   return text;
 }
 

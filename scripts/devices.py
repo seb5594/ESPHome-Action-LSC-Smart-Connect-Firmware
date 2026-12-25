@@ -3,10 +3,14 @@
 
     python scripts/devices.py docs           update README.md, docs/devices.md, the device finder
                                              (Action LSC Smart Connect Firmware/device.yaml), the
-                                             device list of the starter firmware (lib/starter/candidates.yaml)
+                                             device list of the Action Smart-Home Custom Firmware (lib/custom_firmware/candidates.yaml)
                                              and of the flasher website (docs/devices.json)
     python scripts/devices.py docs --check   only check that both are up to date (CI)
-    python scripts/devices.py matrix         build list for the release firmware as JSON
+    python scripts/devices.py matrix --starters                 the Action Smart-Home Custom Firmware of every chip (release)
+    python scripts/devices.py matrix --dumps                    the dump firmware of every chip (release)
+    python scripts/devices.py matrix --devices all|3207958,...  the firmware of devices (devices workflow)
+    python scripts/devices.py matrix --devices missing --existing names.txt   only those without published firmware
+    python scripts/devices.py matrix --changed <commit>         the devices whose file changed since <commit>
 
 What a device is, which chip and pins it has, comes from devices/**/*.yaml.
 What the files can't know (WiFi module, since when the device is around, other
@@ -16,12 +20,15 @@ numbers on the label, devices without a file) comes from docs/catalog.yaml.
 import argparse
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote
 
 import yaml
+
+from collect_firmware import UPDATE_SUFFIX
 
 ROOT = Path(__file__).resolve().parent.parent
 FIRMWARE_DIR = ROOT / "Action LSC Smart Connect Firmware"
@@ -30,17 +37,18 @@ CATALOG_FILE = ROOT / "docs" / "catalog.yaml"
 README_FILE = ROOT / "README.md"
 DETAILS_FILE = ROOT / "docs" / "devices.md"
 HELPER_FILE = FIRMWARE_DIR / "device.yaml"
-CANDIDATES_FILE = FIRMWARE_DIR / "lib" / "starter" / "candidates.yaml"
+CANDIDATES_FILE = FIRMWARE_DIR / "lib" / "custom_firmware" / "candidates.yaml"
 SITE_FILE = ROOT / "docs" / "devices.json"
-REPOSITORY = "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware"
+REPOSITORY = "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware"
 
 DEFAULT_BRAND = "LSC Smart Connect"
-KINDS = {"light": "Lights", "socket": "Plugs and power strips", "siren": "Sirens", "other": "Other"}
+KINDS = {"light": "Lights", "socket": "Plugs and power strips", "heater": "Heaters", "siren": "Sirens", "other": "Other"}
 CHIPS = {
     "bk7231n": "BK7231N",
     "bk7231t": "BK7231T",
     "bk7238": "BK7238",
     "rtl8710bn": "RTL8710BN",
+    "rtl8720cf": "RTL8720CF",
     "ln882hki": "LN882H",
     "esp8266": "ESP8266",
 }
@@ -49,6 +57,7 @@ LIGHT_TYPES = {
     "pwm/rgbw": "RGBW",
     "pwm/rgb": "RGB",
     "pwm/cwww": "CCT",
+    "bp5758d/rgbww": "RGB + CCT (BP5758D)",
     "tuya_mcu/light": "RGB + CCT (Tuya MCU)",
 }
 
@@ -192,6 +201,10 @@ class Device:
                 if driver == "rgb_cct":
                     return "RGBIC + CCTIC"
                 return "addressable"
+
+        # A strip with a driver of its own instead of led_strip.yaml (the LN882H Neon LED Strip).
+        if self.has("device_pin_led_data"):
+            return "addressable RGB + white LEDs" if self.has("device_pin_white") else "addressable"
         return None
 
     @property
@@ -207,6 +220,8 @@ class Device:
                 found.append("energy monitoring")
         if self.kind == "siren":
             found.append("alarm sounds, light, melodies")
+        if self.kind == "heater":
+            found.append("thermostat, heating modes, timer")
         if self.has("device_pin_microphone"):
             found.append("microphone")
         if self.has("device_pin_ir_receiver"):
@@ -251,6 +266,11 @@ def read_device(path):
             includes = parent.includes + includes
     substitutions.update(data.get("substitutions", {}) or {})
 
+    # Board and kind come from lib/device.yaml, picked by device_chip and device_type.
+    if substitutions.get("device_chip") and substitutions.get("device_type"):
+        picked = [f"lib/boards/{substitutions['device_chip']}.yaml", f"lib/{substitutions['device_type']}.yaml"]
+        includes = picked + [include for include in includes if include not in picked and "lib/boards/" not in include]
+
     relative = path.relative_to(DEVICES_DIR).parts
     kind = relative[1] if relative[0] == "incomplete" else relative[0]
     variants = substitutions.get("device_variants", {})
@@ -277,6 +297,22 @@ def status_of(device):
     return "✓" if device.tested else "○"
 
 
+# The product photos are the ones of the Tuya Cloudcutter database (images/ of its website), hotlinked, none is kept
+# here. Only photos of the packaging: a catalog entry names the file with `image` once someone has looked at it.
+IMAGE_URL = "https://tuya-cloudcutter.github.io/images/"
+
+
+def image_url(info):
+    image = info.get("image", "")
+    return image if image.startswith("https://") else IMAGE_URL + image if image else ""
+
+
+def thumbnail(info, device):
+    """The cell of the first column of the overview: the box, small."""
+    url = image_url(info)
+    return f'<img src="{url}" alt="{device.name}" width="72">' if url else ""
+
+
 def article_cell(device, info, link_prefix=""):
     cell = f"[{device.article}]({link_prefix}{device.link})"
     aliases = info.get("aliases")
@@ -285,26 +321,143 @@ def article_cell(device, info, link_prefix=""):
     return cell
 
 
+# --- when a device came out and until when it was sold: dates of the catalog, otherwise ESTIMATES ---------------------------------
+#
+# docs/catalog.yaml has `since` (first public trace) and `until` (end of the sale) where a person settled on them. For the
+# rest the dates are estimated and shown with a `~`, in two steps:
+#   released   Action numbers its products as they come, within one number range (25xxxxx, 30xxxxx, 32xxxxx, the old LSC model numbers
+#              97xxxx): the mean of the dates of the two nearest articles that have one (variants like .2 don't count as anchors).
+#   sold until released + the usual time such a product stays in the range (lights 3, plugs 3.5 years); a product that would
+#              still be on sale by ASOF is shown as "on sale".
+# Only the year is shown for an estimate: the numbers are not better than that. ASOF is fixed, so the README does not change by itself.
+ASOF = 2026.8  # October 2026
+LIFE_YEARS = {"light": 3.0, "socket": 3.5, "siren": 3.0, "heater": 3.0, "other": 3.0}
+
+
+def date_value(text):
+    """'2024-08' -> 2024.62, '~2024' -> 2024.5, anything else None."""
+    match = re.fullmatch(r"~?(\d{4})(?:-(\d{2}))?", str(text or "").strip())
+    if not match:
+        return None
+    return int(match.group(1)) + ((int(match.group(2)) - 0.5) / 12 if match.group(2) else 0.5)
+
+
+def number_family(article):
+    match = re.fullmatch(r"(\d{6,7})(?:\.\d+)?(?:-.*)?", str(article))
+    return (int(match.group(1)) // 100000 if len(match.group(1)) == 7 else 9, int(match.group(1))) if match else None
+
+
+def estimate_dates(entries):
+    """entries: {article: (kind, since, until)} -> {article: (released, sold_until, how)} as shown texts."""
+    anchors = {}
+    for article, (kind, since, _) in entries.items():
+        family = number_family(article)
+        value = date_value(since)
+        if family and value is not None and "." not in str(article).split("-")[0]:
+            anchors.setdefault(family[0], []).append((family[1], value))
+    result = {}
+    for article, (kind, since, until) in entries.items():
+        family = number_family(article)
+        released = since if date_value(since) is not None else ""
+        how = "catalog" if released else ""
+        value = date_value(released)
+        if value is None and family and anchors.get(family[0]):
+            near = sorted(anchors[family[0]], key=lambda a: abs(a[0] - family[1]))[:2]
+            value = sum(v for _, v in near) / len(near)
+            released = f"~{int(value)}"
+            how = "estimate from the nearest article numbers"
+        if value is None:
+            result[article] = ("-", "", "")
+            continue
+        if until:
+            ended = str(until)
+        else:
+            end = value + LIFE_YEARS.get(kind, 3.0)
+            ended = "on sale" if end >= ASOF else f"~{int(end)}"
+        result[article] = (released, ended, how)
+    return result
+
+
+def article_order(article):
+    """3202653.1 -> (3202653, 1): by the number, the variants after the product."""
+    match = re.match(r"(\d+)(?:\.(\d+))?", str(article))
+    return (int(match.group(1)), int(match.group(2) or 0)) if match else (10**15, 0)
+
+
+def chronology(devices, catalog, undocumented):
+    """Every device by article number: Action numbers its products as they come, so the order is the order of release.
+
+    The dates: `since` (first public trace) and `until` (end of the sale) are written into docs/catalog.yaml by a person.
+    docs/availability.json (tools/availability.py) adds when the product page of the Action website was first and last
+    captured by the Internet Archive: a late bound for the launch and an early bound for the end of the sale.
+    """
+    path = ROOT / "docs" / "availability.json"
+    seen = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    rows = []
+    for device in devices:
+        info = catalog.get(device.article, {})
+        rows.append((device.article, device.name, device.kind, info.get("chip", device.chip), since_of(device, info), info,
+                     status_of(device), f"[{device.article}]({device.link})"))
+    for entry in undocumented:
+        rows.append((str(entry.get("id", "-")), entry["name"], entry.get("kind", "other"), entry.get("chip", "-"),
+                     str(entry.get("since", "-")), entry, "no file", str(entry.get("id", "-"))))
+    out = [
+        "<details>",
+        f"  <summary><b>Chronology: all {sum(1 for row in rows if article_order(row[0])[0] < 10**15)} numbered devices by article number</b></summary>",
+        "",
+        "Action numbers its products as they come, so the article number is the order of release (the articles of one",
+        "product line have close numbers). **Released**: first public trace (teardown, template, device page; `~` = estimate).",
+        "**Sold until**: the end of the sale, empty while the product is still on sale or the end is not known.",
+        "**Product page online** (Internet Archive): first and last capture of the page on action.com, a late bound for the",
+        "launch and an early bound for the end of the sale; `-` = never captured. Evidence, not a date.",
+        "",
+        "| Article | Device | Kind | Chip | Released | Sold until | Product page online | Status |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    dates = all_dates(devices, catalog, undocumented)
+    for article, name, kind, chip, since, info, status, cell in sorted(rows, key=lambda row: article_order(row[0])):
+        if article_order(article)[0] >= 10**15:
+            continue
+        base = re.match(r"\d+", str(article))
+        archive = seen.get(base.group(0) if base else "", {})
+        online = f"{archive['first']} to {archive['last']}" if archive.get("first") else "-"
+        released, sold_until, _ = dates.get(article, (since, "", ""))
+        out.append(f"| {cell} | {name} | {kind} | {chip} | {released} | {sold_until} | {online} | {status} |")
+    out += ["", "</details>"]
+    return "\n".join(out)
+
+
+def all_dates(devices, catalog, undocumented):
+    entries = {d.article: (d.kind, since_of(d, catalog.get(d.article, {})), catalog.get(d.article, {}).get("until", "")) for d in devices}
+    for entry in undocumented:
+        entries.setdefault(str(entry.get("id")), (entry.get("kind", "other"), str(entry.get("since", "")), entry.get("until", "")))
+    return estimate_dates(entries)
+
+
 def overview(devices, catalog, undocumented):
     """The device tables of README.md."""
+    dates = all_dates(devices, catalog, undocumented)
     out = [
         "✓ runs on the author's devices · ○ written from the research of others, not tested with this project yet:"
-        " tell us how it goes · ◐ unfinished. Small numbers under the article: other numbers on the box or label.",
+        " tell us how it goes · ◐ unfinished. Small numbers under the article: other numbers on the box or label."
+        " Photos of the boxes: [Tuya Cloudcutter database](https://tuya-cloudcutter.github.io/)."
+        " **Released** and **Sold until**: dates from the catalog, otherwise estimates marked `~` (how: the comment above `estimate_dates` in scripts/devices.py).",
         "",
     ]
     for kind, title in KINDS.items():
         rows = [device for device in devices if device.kind == kind]
         if not rows:
             continue
-        out += [f"**{title}**", "", "| Article | Device | Chip | Module | Since | What it has | |", "|---|---|---|---|---|---|---|"]
+        out += [f"**{title}**", "", "| Article | | Device | Chip | Module | Released | Sold until | What it has | |", "|---|---|---|---|---|---|---|---|---|"]
         for device in rows:
             info = catalog.get(device.article, {})
             features = ", ".join(device.features)
             if info.get("note"):
                 features += f" - {info['note']}"
+            released, sold_until, _ = dates.get(device.article, (since_of(device, info), "", ""))
             out.append(
-                f"| {article_cell(device, info)} | {device.name} | {info.get('chip', device.chip)} | {info.get('module', '-')} "
-                f"| {since_of(device, info)} | {features} | {status_of(device)} |"
+                f"| {article_cell(device, info)} | {thumbnail(info, device)} | {device.name} | {info.get('chip', device.chip)} | {info.get('module', '-')} "
+                f"| {released} | {sold_until} | {features} | {status_of(device)} |"
             )
         out.append("")
 
@@ -329,7 +482,7 @@ def overview(devices, catalog, undocumented):
             f"| {article} | {name} | {entry.get('chip', '-')} | {entry.get('module', '-')} "
             f"| {entry.get('since', '-')} | [{host}]({source}) |"
         )
-    out += ["", "</details>"]
+    out += ["", "</details>", "", chronology(devices, catalog, undocumented)]
     return "\n".join(out)
 
 
@@ -350,6 +503,8 @@ def details(devices, catalog):
         for device in rows:
             info = catalog.get(device.article, {})
             out += [f"### {device.article} - {device.name}", ""]
+            if image_url(info):
+                out += [f'<img src="{image_url(info)}" alt="{device.name}" width="240">', ""]
             facts = [
                 ("Device file", f"[{device.short_path}](../{device.link})"),
                 ("Chip", info.get("chip", device.chip)),
@@ -388,13 +543,15 @@ HELPER_HEADER = """\
 # Device finder: picks the device file by article number or name.
 #
 #   packages:
-#     device: !include
-#       file: Action LSC Smart Connect Firmware/device.yaml
-#       vars: { device: Ceiling Skyscape }
+#     lsc: !include Action LSC Smart Connect Firmware/device.yaml
+#   substitutions:
+#     device_identifier: Ceiling Skyscape
+#     device_hostname: lsc-ceiling-skyscape-light
 #
-# `device` is an article number (3224757), a part of it, or a part of the
-# product name in English or German ("skyscape", "Deckenleuchte Skyscape"),
-# upper or lower case alike. An article number that matches exactly wins,
+# `device_identifier` is an article number (3224757), a part of it, or a part
+# of the product name in English or German ("skyscape", "Deckenleuchte
+# Skyscape"), upper or lower case alike. (`device` is the same, and can be
+# given as `vars: { device: ... }` of the include as before.) An article number that matches exactly wins,
 # otherwise exactly one device has to match: several matches or none stop
 # the build, the message names the candidates.
 #
@@ -409,12 +566,13 @@ HELPER_HEADER = """\
 HELPER_BODY = """
 packages:
   device: !include >-
-    <%- set query = device | string | lower | trim -%>
+    <%- set query = (device_identifier if device_identifier else device) | string | lower | trim -%>
     <%- set exact = device_index | selectattr('article', 'equalto', query) | list -%>
     <%- set found = [] -%>
     <%- for entry in device_index %><%- if query and query in entry.search %><%- do found.append(entry) %><%- endif -%><%- endfor -%>
     ${ exact[0].file if exact
        else found[0].file if found | length == 1
+       else 'devices/device_identifier IS EMPTY - set it under substitutions, see the list in device.yaml.yaml' if not query
        else 'devices/NO DEVICE MATCHES ' ~ query ~ ', see the list in device.yaml.yaml' if not found
        else 'devices/SEVERAL DEVICES MATCH ' ~ query ~ ' - ' ~ (found | map(attribute='article') | join(', ')) ~ '.yaml' }
 """
@@ -422,7 +580,7 @@ packages:
 
 def helper(devices, catalog):
     """Action LSC Smart Connect Firmware/device.yaml: the device finder with its list."""
-    lines = ["substitutions:", "  device: \"\"", "  device_index:"]
+    lines = ["substitutions:", "  device_identifier: \"\"", "  device: \"\"", "  device_index:"]
     for device in devices:
         if device.article == "-":
             continue
@@ -463,6 +621,7 @@ def site_devices(devices, catalog, undocumented):
     for device, variant, name in release_builds(devices):
         builds.setdefault(device.path, []).append({"build": name, "chip": board_of(device, variant), "variant": variant})
     entries = []
+    dates = all_dates(devices, catalog, undocumented)
     for device in devices:
         info = catalog.get(device.article, {})
         local = device.substitutions.get("device_product_names") or {}
@@ -475,11 +634,14 @@ def site_devices(devices, catalog, undocumented):
             "chip": info.get("chip", device.chip),
             "module": info.get("module", ""),
             "since": since_of(device, info),
+            "released": dates.get(device.article, ("", "", ""))[0],
+            "sold_until": dates.get(device.article, ("", "", ""))[1],
             "aliases": [str(alias) for alias in info.get("aliases", [])],
+            "image": image_url(info),
             "features": device.features,
             "note": re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", info.get("note", "")),
             "status": {"◐": "unfinished", "✓": "tested", "○": "untested"}[status_of(device)],
-            "file": f"{REPOSITORY}/blob/main/{device.link}",
+            "file": f"{REPOSITORY}/src/branch/main/{device.link}",
             "builds": builds.get(device.path, []),
         })
     others = [
@@ -538,45 +700,121 @@ def board_of(device, variant):
     return ""
 
 
+NO_RELEASE_CHIPS = {"esp8266", "rtl8720cf"}
+
+
 def release_builds(devices):
     """Every finished device, every variant: (device, variant, build name) of what the release workflow builds."""
     for device in devices:
         if device.incomplete:
             continue
         for variant in device.variant_names or [None]:
+            # Not in the release pipeline: an ESP8266 has no LibreTiny uf2, and the update manifests and the Action
+            # Smart-Home Custom Firmware know no RTL8720CF yet. Such devices are built by hand with esphome.
+            if board_of(device, variant) in NO_RELEASE_CHIPS:
+                continue
             yield device, variant, device.article + (f"-{variant}" if variant else "")
 
 
-# The chips that get a starter firmware: those with ready-made firmware that
+# The chips that get a Action Smart-Home Custom Firmware: those with ready-made firmware that
 # release_update can install.
 STARTER_CHIPS = ["bk7231n", "bk7231t", "bk7238", "rtl8710bn"]
 
+# The dump firmware (lib/dump/dump.yaml) for the general diagnosis of a device: chip -> board file in lib/boards.
+# It reads the Tuya configuration out of the flash and logs it; every release carries one per chip family.
+DUMP_BOARDS = {"bk7238": "bk7238", "bk7231n": "bk7231n", "bk7231t": "bk7231t", "rtl8710bn": "rtl8710bn", "ln882h": "ln882hki"}
+DUMP_FILE = "tuya-dump-firmware-{chip}"
 
-def command_matrix(with_starters=False):
-    """The release builds as JSON, for the matrix of the release workflow."""
+
+# What the Action Smart-Home Custom Firmware of a chip is called: action-lsc-smart-custom-firmware-<chip>.
+# The firmware of a device lives in its own release (tag <build>-<product name>) and is called
+# <chip>-<build>-action-<product name>-esphome-firmware-<version>-by-seb5594,
+# e.g. bk7231n-3207958-action-lsc-battletron-light-bar-esphome-firmware-2.0.1.2-by-seb5594. The
+# devices find theirs in manifest.json (one entry per build), nothing else.
+STARTER_FILE = "action-lsc-smart-custom-firmware-{chip}"
+DEVICE_FILE = "{chip}-{name}-action-{product}-esphome-firmware-{version}-by-seb5594"
+
+
+def product_slug(title):
+    """LSC Smart Connect Power Strip (3 Sockets + 2 USB) -> lsc-smart-connect-power-strip-3-sockets-2-usb"""
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+
+
+def changed_files(base):
+    """The files that differ between the commit `base` and the working tree."""
+    result = subprocess.run(
+        ["git", "diff", "--name-only", base, "HEAD", "--", str(DEVICES_DIR.relative_to(ROOT))],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    return {line.strip() for line in result.stdout.splitlines() if line.strip()}
+
+
+def command_matrix(starters=False, devices=None, changed=None, existing=None, limit=0, dumps=False):
+    """Builds as JSON, for the matrix of a workflow.
+
+    starters   the Action Smart-Home Custom Firmware of every chip (what a release builds)
+    dumps      the dump firmware of every chip (a release builds it too, first: it is what reads the configuration)
+    devices    "all", "missing", or build names (3207958, 2578685-wb2s) separated by commas
+    changed    a commit: the devices whose device file differs from it
+    limit      at most this many devices (0: no limit), to spread a long list over several runs
+    existing   a file with the build names that manifest.json already holds, one per line:
+               "missing" leaves out the devices that are in it
+    """
     base = firmware_version_base()
     builds = []
-    if with_starters:
+    if dumps:
+        for chip, board in DUMP_BOARDS.items():
+            builds.append({
+                "device": "", "variant": "", "starter": "", "dump": board, "name": f"dump-{chip}",
+                "file": DUMP_FILE.format(chip=chip), "manifest": "", "tag": "",
+                "version": f"{base}.1", "chip": chip, "title": f"Dump {chip.upper()}",
+            })
+    if starters:
         for chip in STARTER_CHIPS:
             builds.append({
-                "device": "", "variant": "", "starter": chip, "name": f"starter-{chip}",
-                "version": f"{base}.1", "chip": chip, "title": f"Starter {CHIPS[chip]}",
+                "device": "", "variant": "", "starter": chip, "dump": "", "name": f"starter-{chip}",
+                "file": STARTER_FILE.format(chip=chip),
+                "manifest": STARTER_FILE.format(chip=chip), "tag": "",
+                "version": f"{base}.1", "chip": chip, "title": f"Action Smart-Home Custom Firmware {CHIPS[chip]}",
             })
-    for device, variant, name in release_builds(read_devices()):
-        build = device.substitutions.get("device_firmware_build", 1)
-        builds.append({
-            "device": device.relative_path,
-            "variant": "" if variant is None else str(variant),
-            "starter": "",
-            "name": name,
-            "version": f"{base}.{build}",
-            "chip": board_of(device, variant),
-            "title": device.name,
-        })
+    missing = devices == "missing"
+    wanted = None if devices in (None, "", "all", "missing") else {name.strip() for name in devices.split(",") if name.strip()}
+    files = changed_files(changed) if changed else None
+    present = set()
+    if missing:
+        if not existing:
+            raise SystemExit("--devices missing needs --existing, the list of the devices already published")
+        present = {line.strip() for line in Path(existing).read_text(encoding="utf-8").splitlines() if line.strip()}
+    if devices or changed:
+        for device, variant, name in release_builds(read_devices()):
+            if wanted is not None and name not in wanted and device.article not in wanted:
+                continue
+            if files is not None and device.relative_path not in files:
+                continue
+            build = device.substitutions.get("device_firmware_build", 1)
+            chip = board_of(device, variant)
+            if missing and name in present:
+                continue
+            builds.append({
+                "device": device.relative_path,
+                "variant": "" if variant is None else str(variant),
+                "starter": "",
+                "dump": "",
+                "name": name,
+                "file": DEVICE_FILE.format(chip=chip, name=name, product=product_slug(device.name), version=f"{base}.{build}"),
+                "manifest": name,
+                # One release per device: <article>-<product name>, e.g. 3207958-lsc-battletron-light-bar
+                "tag": f"{name}-{product_slug(device.name)}",
+                "version": f"{base}.{build}",
+                "chip": chip,
+                "title": device.name,
+            })
+    if limit:
+        builds = [build for build in builds if build["starter"] or build["dump"]] + [build for build in builds if not (build["starter"] or build["dump"])][:limit]
     print(json.dumps(builds))
 
 
-# What a pin does on a device, by the substitution that names it. The starter
+# What a pin does on a device, by the substitution that names it. The Action Smart-Home Custom
 # firmware compares these roles with the pins of the Tuya configuration.
 PIN_ROLES = {
     "device_pin_socket_relays": "relay",
@@ -601,6 +839,9 @@ PIN_ROLES = {
     "device_pin_microphone": "mic",
     "device_pin_power_supply": "power",
     "device_pin_led_clock": "clock",
+    "device_pin_clock": "clock",  # LED driver on two wires (lib/light/bp5758d)
+    "device_pin_data": "data",
+    "device_pin_led_data": "data",  # LED strip with a driver of its own (LN882H Neon LED Strip)
     "device_pin_buzzer": "buzzer",
     "device_pin_siren_light": "light",
 }
@@ -615,6 +856,17 @@ TUYA_MCU_DATAPOINTS = {
     "device_tuya_dp_scene": None,
     "device_tuya_dp_colour_channel": None,
     "device_tuya_dp_white_channel": None,
+}
+
+# Datapoints of the Tuya MCU heater (lib/heater/tuya_mcu_heater.yaml), with its defaults.
+TUYA_MCU_HEATER_DATAPOINTS = {
+    "device_tuya_dp_switch": 1,
+    "device_tuya_dp_target_temperature": 2,
+    "device_tuya_dp_current_temperature": 3,
+    "device_tuya_dp_heating_mode": 4,
+    "device_tuya_dp_eco": 5,
+    "device_tuya_dp_child_lock": 6,
+    "device_tuya_dp_timer": 19,
 }
 
 
@@ -641,8 +893,9 @@ def hardware_of(device, variant):
         pins.setdefault("data", []).append(pin_number(device.value(key, variant, default)))
 
     datapoints = []
+    heater = any("heater/tuya_mcu_heater.yaml" in include for include in device.includes)
     if any("tuya_mcu" in include for include in device.includes):
-        for key, default in TUYA_MCU_DATAPOINTS.items():
+        for key, default in (TUYA_MCU_HEATER_DATAPOINTS if heater else TUYA_MCU_DATAPOINTS).items():
             value = device.value(key, variant, default)
             if str(value).isdigit():
                 datapoints.append(int(value))
@@ -651,7 +904,7 @@ def hardware_of(device, variant):
 
 CANDIDATES_HEADER = """\
 # The release builds and their hardware, for the device detection of the
-# starter firmware (components/device_detect). Kind of device, pins by role,
+# Action Smart-Home Custom Firmware (components/device_detect). Kind of device, pins by role,
 # the datapoints a Tuya MCU reports, the LEDs of an addressable strip, the
 # name shown in the device list.
 #
@@ -661,15 +914,20 @@ CANDIDATES_HEADER = """\
 """
 
 
+# The kinds the device detection asks about (components/device_detect, enum class Kind); the rest are "other".
+DETECTION_KINDS = ("light", "socket", "siren", "other")
+
+
 def candidates(devices):
-    """lib/starter/candidates.yaml: every release build with its pins."""
+    """lib/custom_firmware/candidates.yaml: every release build with its pins."""
     lines = []
     for device, variant, name in release_builds(devices):
         pins, datapoints = hardware_of(device, variant)
         roles = ", ".join(f"{role}: [{', '.join(map(str, numbers))}]" for role, numbers in pins.items())
         title = device.name.removeprefix(DEFAULT_BRAND + " ")
+        kind = device.kind if device.kind in DETECTION_KINDS else "other"
         entry = (
-            f'- {{ build: "{name}", chip: {board_of(device, variant)}, kind: {device.kind}, name: "{name} {title}", '
+            f'- {{ build: "{name}", chip: {board_of(device, variant)}, kind: {kind}, name: "{name} {title}", '
             f"pins: {{ {roles} }}"
         )
         if datapoints:
@@ -686,14 +944,19 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     docs = sub.add_parser("docs", help="update README.md and docs/devices.md")
     docs.add_argument("--check", action="store_true", help="only check, change nothing")
-    matrix = sub.add_parser("matrix", help="release builds as JSON")
-    matrix.add_argument("--with-starters", action="store_true", help="the starter firmware of every chip as well")
+    matrix = sub.add_parser("matrix", help="builds as JSON")
+    matrix.add_argument("--starters", action="store_true", help="the Action Smart-Home Custom Firmware of every chip")
+    matrix.add_argument("--dumps", action="store_true", help="the dump firmware of every chip")
+    matrix.add_argument("--devices", help="all, missing, or build names separated by commas")
+    matrix.add_argument("--changed", help="devices whose file differs from this commit")
+    matrix.add_argument("--limit", type=int, default=0, help="at most this many devices")
+    matrix.add_argument("--existing", help="file with the build names already in manifest.json (for --devices missing)")
     args = parser.parse_args(argv)
 
     if args.command == "docs":
         command_docs(args.check)
     else:
-        command_matrix(args.with_starters)
+        command_matrix(args.starters, args.devices, args.changed, args.existing, args.limit, args.dumps)
 
 
 if __name__ == "__main__":

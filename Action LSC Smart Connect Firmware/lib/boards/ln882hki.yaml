@@ -3,7 +3,9 @@
 # Good to know:
 #   - PA2 (TX0) / PA3 (RX0) are used for flashing and the serial log.
 #   - Pulling BOOT1 (PA9) low during boot enters download mode.
-#   - libretiny_pwm is not available on this chip family yet.
+#   - libretiny_pwm needs analogWrite(), which LibreTiny does not have for the
+#     LN882H yet. The Neon LED Strip builds with a fork that adds it, see its
+#     device file (ln882x: framework: source).
 #
 # Earlier versions of this project used the `dev` framework, back when LN882H
 # support was brand new. Set `board_framework_version: dev` in your device

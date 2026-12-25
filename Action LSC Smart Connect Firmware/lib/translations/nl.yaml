@@ -1,0 +1,303 @@
+# Dutch strings (Nederlands).
+
+substitutions:
+  # --- diagnostics ----------------------------------------------------------
+  lang_key_status: Status
+  lang_key_wifi_signal: Wifi-signaal
+  lang_key_uptime: Bedrijfstijd
+  lang_key_days: dagen
+  lang_key_hours: uur
+  lang_key_minutes: minuten
+  lang_key_ip_address: IP-adres
+  lang_key_mac_address: MAC-adres
+  lang_key_ssid: SSID
+  lang_key_esphome_version: ESPHome-versie
+  lang_key_libretiny_version: LibreTiny-versie
+  lang_key_reset_reason: Reden van herstart
+  lang_key_reboot: Herstarten
+  lang_key_safe_mode: Veilige modus
+  lang_key_factory_reset: Fabrieksinstellingen
+
+  # --- generic words / select options ----------------------------------------
+  lang_key_none: Geen
+  lang_key_default: Standaard
+  lang_key_invert: Omkeren
+  lang_key_off: Uit
+  lang_key_on: Aan
+  lang_key_last_state: Laatste stand
+  lang_key_stream: Stream
+
+  # --- lights ----------------------------------------------------------------
+  lang_key_sync_protocol: Sync-protocol
+  lang_key_auto_off_timer: Uitschakeltimer
+  lang_key_music_mode: Muziekmodus
+  lang_key_music_effect: Muziek
+  lang_key_music_sensitivity: Muziekgevoeligheid
+  lang_key_microphone_level: Microfoonniveau
+  lang_key_led_power_limit: LED-vermogenslimiet
+  lang_key_light_group: Lichtgroep
+  lang_key_light_group_members: Leden van de lichtgroep
+
+  # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
+  lang_key_light_scene_night: Nacht
+  lang_key_light_scene_read: Lezen
+  lang_key_light_scene_working: Werken
+  lang_key_light_scene_freetime: Vrije tijd
+  lang_key_light_scene_soft: Regenboog (zacht)
+  lang_key_light_scene_colorful: Kleurrijk
+  lang_key_light_scene_dazzling: Verblindend
+  lang_key_light_scene_gorgeous: Prachtig
+  lang_key_light_scene_music: Muziek
+  lang_key_light_scene_candlelight: Kaarslicht
+  lang_key_light_scene_rainbow_fade: Regenboogovergang
+  lang_key_light_scene_pulse: Puls
+
+  # ESPHome built-in effects (whole phrases, word order differs per language)
+  lang_key_effect_random: Willekeurig effect
+  lang_key_effect_random_slow: Langzaam willekeurig effect
+  lang_key_effect_random_fast: Snel willekeurig effect
+  lang_key_effect_pulse_default: Puls (standaard)
+  lang_key_effect_pulse_fast: Snelle puls
+  lang_key_effect_pulse_slow: Langzame puls
+  lang_key_effect_pulse_asymmetric: Asymmetrische puls
+  lang_key_effect_strobe: Stroboscoop
+  lang_key_effect_strobe_custom: Stroboscoop (eigen waarden)
+
+  # --- sockets / power strips -------------------------------------------------
+  lang_key_socket: Stopcontact
+  lang_key_power_strip: Stekkerdoos
+  lang_key_child_lock: Kinderslot
+  lang_key_overload_protection: Overbelastingsbeveiliging
+  lang_key_current: Stroom
+  lang_key_voltage: Spanning
+  lang_key_power: Vermogen
+  lang_key_energy: Energie
+  lang_key_status_led_mode: Status-LED-modus
+  lang_key_power_on_behaviour: Gedrag na inschakelen
+
+  # --- siren -------------------------------------------------------------------
+  lang_key_siren: Sirene
+  lang_key_siren_light: Sirenelicht
+  lang_key_siren_sound: Sirenegeluid
+  lang_key_siren_steady: Continu
+  lang_key_siren_pulse: Puls
+  lang_key_siren_two_tone: Tweetonig
+  lang_key_siren_wail: Jankend
+  lang_key_siren_yelp: Snel jankend
+  lang_key_siren_fire_alarm: Brandalarm
+  lang_key_siren_co_alarm: CO-alarm
+  lang_key_siren_sos: SOS
+  lang_key_siren_duration: Alarmduur
+  lang_key_siren_light_mode: Modus sirenelicht
+  lang_key_siren_light_flash: Knipperen
+  lang_key_siren_light_steady: Continu
+  lang_key_siren_doorbell: Deurbel
+  lang_key_siren_arm_chirp: Inschakelpiep
+  lang_key_siren_disarm_chirp: Uitschakelpiep
+  lang_key_siren_volume: Sirenevolume
+  lang_key_volume_low: Laag
+  lang_key_volume_medium: Middel
+  lang_key_volume_high: Hoog
+  lang_key_siren_test_chime: Testsignaal
+  lang_key_pair_button: Koppelknop
+
+  # --- heaters ---------------------------------------------------------------------
+  lang_key_heater: Verwarming
+  lang_key_heater_mode: Verwarmingsmodus
+  lang_key_heater_mode_day: Dag
+  lang_key_heater_mode_eco: Eco
+  lang_key_heater_mode_frost: Fr
+  lang_key_heater_eco: Eco-modus
+  lang_key_heater_child_lock: Kinderslot
+  lang_key_heater_display_dimming: Display dimmen
+  lang_key_heater_timer: Timer
+  lang_key_heater_timer_shown: Getoonde timer
+  lang_key_heater_timer_hours: Verwarmingstimer (uren)
+  lang_key_heater_error: Foutmelding
+
+  # --- Tuya MCU devices ---------------------------------------------------------
+  lang_key_tuya_work_mode: Werkmodus
+  lang_key_tuya_mode_white: Wit
+  lang_key_tuya_mode_colour: Kleur
+  lang_key_tuya_mode_scene: Scène
+  lang_key_tuya_mode_music: Muziek
+  lang_key_tuya_mode_sky: Hemel
+  lang_key_tuya_mode_diy: DIY
+
+  # Scenes of the MCU lights, names as in the LSC Smart Connect app
+  lang_key_scene_rainbow: Regenboog
+  lang_key_scene_party: Feest
+  lang_key_scene_color_fade: Kleurovergang
+
+  # The four sky scenes of the Skyscape light, named after the pictures on its
+  # box, shown as "Skyscape: <name>"
+  lang_key_skyscape: Skyscape
+  lang_key_sky_blue_clouds: Blauwe lucht met wolken
+  lang_key_sky_golden_sun: Gouden zon boven zee
+  lang_key_sky_sunset: Oranje zonsondergang
+  lang_key_sky_dusk: Roze en paarse schemering
+
+  # Guessed scenes and the scene explorer (tuya_mcu/effects/scene_explorer.yaml)
+  lang_key_scene: Scène
+  lang_key_untested: niet getest
+  lang_key_scene_test: Scènetest
+  lang_key_scene_test_value: Scènetest waarde
+  lang_key_scene_test_mode: Scènetest modus
+  lang_key_datapoint: Datapunt
+
+  # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
+  lang_key_tv_size: Tv-formaat
+  lang_key_custom: Aangepast
+  lang_key_tv_mounting: Tv-montage
+  lang_key_tv_mounting_stand: Op een voet (links, boven, rechts)
+  lang_key_tv_mounting_wall: Aan de muur (rondom)
+  lang_key_strip_start: Begin van de strip
+  lang_key_strip_start_left: Linksonder
+  lang_key_strip_start_right: Rechtsonder
+  lang_key_segments_left: Segmenten links
+  lang_key_segments_top: Segmenten boven
+  lang_key_segments_right: Segmenten rechts
+  lang_key_segments_bottom: Segmenten onder
+  lang_key_led_layout: LED-indeling
+  lang_key_show_led_layout: LED-indeling tonen
+  lang_key_side_left: links
+  lang_key_side_top: boven
+  lang_key_side_right: rechts
+  lang_key_side_bottom: onder
+  lang_key_of: van
+  lang_key_too_many: te veel
+  lang_key_wall_washer_sync: Wall Washer-sync
+  lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_hdmi_sync_box_name: Naam HDMI Sync Box
+  lang_key_hdmi_sync_box_searching: Zoeken…
+  lang_key_tv_position: Positie bij de tv
+  lang_key_tv_position_left: Links
+  lang_key_tv_position_centre: Midden
+  lang_key_tv_position_right: Rechts
+  lang_key_flip_zones: Zones omdraaien
+  lang_key_hdmi_picture: HDMI-beeld
+  lang_key_hdmi_input: HDMI-ingang
+  lang_key_picture_row_top: Beeldrij boven
+  lang_key_picture_row_bottom: Beeldrij onder
+  lang_key_picture_column_left: Beeldkolom links
+  lang_key_picture_column_right: Beeldkolom rechts
+  lang_key_picture_level: Sync-niveau beeld
+  lang_key_level_strong: Sterk
+  lang_key_level_medium: Middel
+  lang_key_level_weak: Zwak
+  lang_key_mirror_picture: Beeld spiegelen
+
+  # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
+  lang_key_app_scene_iceland_blue: IJslands blauw
+  lang_key_app_scene_glacier_express: Gletsjerexpres
+  lang_key_app_scene_sea_of_clouds: Wolkenzee
+  lang_key_app_scene_fireworks_at_sea: Vuurwerk op zee
+  lang_key_app_scene_dream_sea: Droomzee
+  lang_key_app_scene_dream_of_the_sea: Droom van de zee
+  lang_key_app_scene_spring_fishing: Lentevissen
+  lang_key_app_scene_neon_world: Neonwereld
+  lang_key_app_scene_planet_journey: Planetenreis
+  lang_key_app_scene_forest_day: Dag in het bos
+  lang_key_app_scene_hut_in_the_snow: Hut in de sneeuw
+  lang_key_app_scene_firefly_night: Vuurvliegjesnacht
+  lang_key_app_scene_city_lights: Stadslichten
+  lang_key_app_scene_wind_chime: Windgong
+  lang_key_app_scene_meditation: Meditatie
+  lang_key_app_scene_early_spring: Vroege lente
+  lang_key_app_scene_christmas: Kerst
+  lang_key_app_scene_halloween: Halloween
+  lang_key_app_scene_valentines_day: Valentijnsdag
+  lang_key_app_scene_party_game: Feest / spel
+  lang_key_app_scene_party_strobe_mix: Feest-stroboscoopmix
+
+  # --- addressable effects (effects/native/addressable.yaml) ---------------------
+  lang_key_effect_rainbow: Regenboog
+  lang_key_effect_neon_cyberpunk_fast: Neon-cyberpunk snel
+  lang_key_effect_slow_zen_wave: Langzame zengolf
+  lang_key_effect_color_wipe: Kleurveeg
+  lang_key_effect_glacier_ice_wipe: Gletsjerijsveeg
+  lang_key_effect_toxic_radiation_wipe: Giftige stralingsveeg
+  lang_key_effect_cylon_scanner: Cylon (scanner)
+  lang_key_effect_matrix_tracer_hyper: Matrix-spoor hyper
+  lang_key_effect_twinkle: Fonkelen
+  lang_key_effect_slow_fireflies: Langzame vuurvliegjes
+  lang_key_effect_random_twinkle: Willekeurig fonkelen
+  lang_key_effect_cosmic_stardust_chaotic: Chaotisch sterrenstof
+  lang_key_effect_fireworks: Vuurwerk
+  lang_key_effect_supernova_explosion: Supernova-explosie
+
+  # --- music effects, after "Music: " (effects/music.yaml) -----------------------
+  lang_key_music_beat_wave: Beatgolf
+  lang_key_music_vu_meter: VU-meter
+  lang_key_music_center_pulse: Puls vanuit het midden
+  lang_key_music_beat_wave_sine: Beatgolf sinus
+  lang_key_music_ocean_wave_center: Oceaangolf vanuit het midden
+  lang_key_music_ice_vu_meter: IJs-VU-meter
+  lang_key_music_blue_pulse_wheel: Blauw pulswiel
+  lang_key_music_tidal_sine_ripple: Getijdengolven
+  lang_key_music_bioluminescent_sparks: Zeevonk
+  lang_key_music_cyberpunk_tracer: Cyberpunk-spoor
+
+  # --- effects that drift by chance (effects/living.yaml) ---------------------
+  lang_key_effect_aurora: Noorderlicht
+  lang_key_effect_lava_lamp: Lavalamp
+  lang_key_effect_meteor_shower: Meteorenregen
+  lang_key_effect_plasma: Plasma
+  lang_key_effect_campfire: Kampvuur
+
+  # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
+  lang_key_firmware: Firmware
+  lang_key_language_name: Nederlands
+  lang_key_firmware_language: Firmwaretaal
+  lang_key_firmware_change_device: Ander apparaat
+
+  # --- universal firmware (universal/universal.yaml) --------------------------
+  lang_key_universal_summary: Tuya-configuratie
+  lang_key_universal_light: Lamp
+  lang_key_white_channel: Wit
+  lang_key_light_base: Voet
+  lang_key_light_head: Kop
+  lang_key_light_projection: Projectie
+  lang_key_light_all: Alle lichten
+  lang_key_universal_log: Tuya-configuratie loggen
+  lang_key_universal_log_wifi: Wifi-gegevens loggen
+
+  # --- Action Smart-Home Custom Firmware (custom_firmware/custom_firmware.yaml) --------------------------------
+  # {device}, {devices} and {seconds} are filled in by the firmware.
+  lang_key_detect_status: Apparaatherkenning
+  lang_key_detect_device: Apparaat
+  lang_key_detect_no_device: "- niet gekozen -"
+  lang_key_detect_kind: Soort apparaat
+  lang_key_detect_kind_light: Lamp
+  lang_key_detect_kind_socket: Stopcontact of stekkerdoos
+  lang_key_detect_kind_siren: Sirene
+  lang_key_detect_kind_other: Iets anders
+  lang_key_detect_answer: Wat zie je?
+  lang_key_detect_install: Firmware installeren
+  lang_key_detect_skip: Vraag overslaan
+  lang_key_detect_restart: Opnieuw herkennen
+  lang_key_detect_auto_install: Automatisch installeren
+  lang_key_detect_answer_none: "-"
+  lang_key_detect_answer_red: Rood
+  lang_key_detect_answer_green: Groen
+  lang_key_detect_answer_blue: Blauw
+  lang_key_detect_answer_cold_white: Koud wit
+  lang_key_detect_answer_warm_white: Warm wit
+  lang_key_detect_answer_white: Wit (niet te zeggen)
+  lang_key_detect_answer_nothing: Niets veranderd
+  lang_key_detect_reading: Lezen wat de originele firmware in het flashgeheugen heeft achtergelaten...
+  lang_key_detect_asking_mcu: Zoeken naar een Tuya-MCU...
+  lang_key_detect_listening: Luisteren op de pinnen...
+  lang_key_detect_which_kind: "Wat voor apparaat is dit? Kies het onder \"Soort apparaat\"."
+  lang_key_detect_press_button: Druk één keer op de knop van het apparaat.
+  lang_key_detect_press_remote: Richt de afstandsbediening op het apparaat en druk op een willekeurige toets.
+  lang_key_detect_which_colour: "De lamp toont nu één kleur. Kies die onder \"Wat zie je?\"."
+  lang_key_detect_certain: "Dit is {device}. De firmware wordt over {seconds} s geïnstalleerd, zet \"Automatisch installeren\" uit om te stoppen."
+  lang_key_detect_likely: "Dit is waarschijnlijk {device}. Druk op \"Firmware installeren\" of kies een ander onder \"Apparaat\"."
+  lang_key_detect_several: "Meerdere apparaten passen: {devices}. Kies het jouwe onder \"Apparaat\" aan de hand van het nummer op het etiket."
+  lang_key_detect_none: "Geen van de bekende apparaten past. Kies het jouwe onder \"Apparaat\", of vertel ons erover op GitHub."
+  lang_key_detect_selected: "{device} gekozen. Druk op \"Firmware installeren\"."
+  lang_key_detect_installing: "{device} wordt geïnstalleerd... het apparaat herstart als het klaar is."
+  lang_key_detect_install_failed: "{device} kon niet worden geïnstalleerd: is het apparaat online? Druk op \"Firmware installeren\" om het opnieuw te proberen."
+  lang_key_detect_universal: "Klaar, met de pinnen van de originele firmware: {summary}. Een firmware voor jouw apparaat kan meer (namen, effecten): kies het onder \"Apparaat\" en druk op \"Firmware installeren\"."
+  lang_key_detect_universal_match: "Klaar, met de pinnen van de originele firmware: {summary}. Dit is {device}: \"Firmware installeren\" installeert de firmware die ervoor gemaakt is, met meer functies."

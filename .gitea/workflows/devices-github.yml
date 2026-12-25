@@ -1,0 +1,199 @@
+name: Devices (GitHub)
+
+# The same as devices.yml, for the Collection on GitHub: the base firmware of every
+# device and its updates, one release (tag) per device, <article>-<product name>,
+# and manifest.json with the version, file and MD5 of every device. It runs on the
+# Gitea runner, only the publishing goes to GitHub (scripts/publish_collection.py
+# talks to either one, see scripts/forge.py).
+#
+# The firmware is built again for GitHub, not copied from the Gitea Collection:
+# the "Firmware" update entity of a device follows the manifest.json of the
+# Collection it was published in (prebuilt_manifests), so a device from here
+# updates from GitHub, and one from the Gitea Collection from Gitea.
+#
+# What is built, how the files are named and what a release holds: see devices.yml.
+#   by hand        "missing" (the default), "all", or build names separated by commas
+#   push           the devices whose file changed in the push (nothing else)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Action LSC Smart Connect Firmware/devices/**"
+
+  workflow_dispatch:
+    inputs:
+      devices:
+        description: "missing, all, or build names separated by commas, e.g. 3207958,2578685-wb2s"
+        required: true
+        default: "missing"
+      limit:
+        description: "At most this many devices per run, 0 for all of them (the runner has other things to do)"
+        required: true
+        default: "10"
+
+permissions:
+  contents: write
+
+env:
+  FIRMWARE: Action LSC Smart Connect Firmware
+
+  # The public repository the firmware of the devices lives in. Only the
+  # firmware files and manifest.json go there, never the source. The Gitea secret
+  # _GITHUB_COLLECTION_TOKEN is a GitHub access token with write access to it
+  # (classic: scope repo; fine-grained: Contents read and write).
+  COLLECTION: seb5594/Action_Battleton_Eurodomest_LSC-Smart-Custom-Firmware-Collection
+  API: https://api.github.com/repos/seb5594/Action_Battleton_Eurodomest_LSC-Smart-Custom-Firmware-Collection
+
+  # The address the devices use.
+  PUBLIC: https://github.com
+  MANIFESTS: https://raw.githubusercontent.com/seb5594/Action_Battleton_Eurodomest_LSC-Smart-Custom-Firmware-Collection/main
+
+jobs:
+  builds:
+    name: list the builds
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - name: Check the access to the public repository
+        env:
+          TOKEN: ${{ secrets._GITHUB_COLLECTION_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "The secret _GITHUB_COLLECTION_TOKEN is missing: an access token with write access to $COLLECTION"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: scripts
+          pip: pyyaml
+
+      - id: list
+        env:
+          DEVICES: ${{ inputs.devices }}
+          LIMIT: ${{ inputs.limit }}
+          BEFORE: ${{ github.event.before }}
+          TOKEN: ${{ secrets._GITHUB_COLLECTION_TOKEN }}
+        run: |
+          # The devices manifest.json already holds. A repository without one has none yet; any other answer
+          # (a token GitHub doesn't accept, say) stops here instead of building everything again.
+          status="$(curl -sS -o manifest-now.json -w '%{http_code}' \
+            -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github.raw+json" "$API/contents/manifest.json")"
+          case "$status" in
+            200) jq -r '.devices | keys[]' manifest-now.json > existing.txt ;;
+            404) : > existing.txt ;;
+            *) echo "GitHub answered $status for manifest.json of $COLLECTION: is the token valid and allowed to read it?"; exit 1 ;;
+          esac
+          echo "already published: $(wc -l < existing.txt) devices"
+          if [ -n "$DEVICES" ]; then
+            matrix="$(python scripts/devices.py matrix --devices "$DEVICES" --existing existing.txt --limit "${LIMIT:-0}")"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            matrix="$(python scripts/devices.py matrix --changed "$BEFORE")"
+          else
+            matrix="$(python scripts/devices.py matrix --changed HEAD~1)"
+          fi
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix" | python -c 'import json,sys; print(len(json.load(sys.stdin)), "builds")'
+
+  firmware:
+    name: ${{ matrix.build.name }}
+    needs: builds
+    if: needs.builds.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        build: ${{ fromJSON(needs.builds.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+        with:
+          venv: esphome
+          pip: esphome
+
+      # Hostnames can't hold dots or underscores: 3202086.3 becomes lsc-3202086-3.
+      - name: Write the build file
+        env:
+          DEVICE: ${{ matrix.build.device }}
+          VARIANT: ${{ matrix.build.variant }}
+          NAME: ${{ matrix.build.name }}
+        run: |
+          host="lsc-${NAME//./-}"
+          {
+            echo "packages:"
+            echo "  device: !include \"$DEVICE\""
+            echo "  prebuilt: !include $FIRMWARE/lib/features/prebuilt_firmware.yaml"
+            echo "substitutions:"
+            echo "  device_hostname: ${host//_/-}"
+            echo "  prebuilt_build: \"$NAME\""
+            echo "  prebuilt_manifests: $MANIFESTS"
+            echo "  firmware_components_source: $FIRMWARE/components"
+            if [ -n "$VARIANT" ]; then echo "  device_variant: \"$VARIANT\""; fi
+          } > release.yaml
+          cat release.yaml
+
+      - name: Compile
+        run: bash .gitea/actions/setup/compile.sh release.yaml
+
+      - name: Collect the firmware
+        env:
+          NAME: ${{ matrix.build.name }}
+          FILE: ${{ matrix.build.file }}
+          MANIFEST: ${{ matrix.build.manifest }}
+          TAG: ${{ matrix.build.tag }}
+          VERSION: ${{ matrix.build.version }}
+          CHIP: ${{ matrix.build.chip }}
+          TITLE: ${{ matrix.build.title }}
+        run: |
+          host="lsc-${NAME//./-}"
+          python3 scripts/collect_firmware.py --build-dir ".esphome/build/${host//_/-}" --out out \
+            --file "$FILE" --manifest "$MANIFEST" --tag "$TAG" --chip "$CHIP" --version "$VERSION" --title "$TITLE" \
+            --download-url "$PUBLIC/$COLLECTION/releases/download/$TAG" --release-url "$PUBLIC/$COLLECTION/releases/tag/$TAG"
+          ls -l out/files out/entries
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: files-${{ matrix.build.name }}
+          path: out/files/*
+
+      - uses: actions/upload-artifact@v3
+        with:
+          name: entries-${{ matrix.build.name }}
+          path: out/entries/*
+
+  publish:
+    name: publish in the Collection
+    needs: firmware
+    # Also when a device failed or was cancelled: the others are published.
+    if: ${{ always() && needs.firmware.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.gitea/actions/setup
+
+      - uses: actions/download-artifact@v3
+        with:
+          path: artifacts
+
+      - name: Publish
+        env:
+          TOKEN: ${{ secrets._GITHUB_COLLECTION_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "The secret _GITHUB_COLLECTION_TOKEN is missing: an access token with write access to $COLLECTION"
+            exit 1
+          fi
+          mkdir -p files entries
+          cp artifacts/files-*/* files/
+          cp artifacts/entries-*/* entries/
+          python3 scripts/publish_collection.py --api "$API" --token "$TOKEN" \
+            --public "$PUBLIC/$COLLECTION" --files files --entries entries

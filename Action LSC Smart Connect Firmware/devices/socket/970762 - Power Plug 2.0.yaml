@@ -7,13 +7,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231t.yaml
-  socket: !include ../../lib/socket/power_socket.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231t
+  device_type: socket/power_socket
+
   device_product_name: Power Plug 2.0
   device_product_names: { de: Zwischenstecker 2.0 }
   device_product_id: 970762
+  device_firmware_build:  2
   device_researched_by: elektroda.com (OpenBeken device list)
   device_reference:     https://www.elektroda.com/rtvforum/viewtopic.php?p=20399901#20399901
 

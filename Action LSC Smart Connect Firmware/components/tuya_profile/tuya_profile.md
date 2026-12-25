@@ -19,7 +19,8 @@ ltchiptool leaves it in place. `tuya_config.cpp` takes these out of it:
 | `gw_wsm` | The WiFi network (SSID and password, base64 when `wfb64` is 1). Handed to ESPHome by the universal firmware, see below. | After the device was set up in the Tuya app |
 
 The keys and IDs in the same storage are never read into memory beyond the moment of decryption, and none
-of it is logged, the WiFi network neither: the log only says whether there is one.
+of it is logged, the WiFi network neither: the log only says whether there is one. The one exception is the button
+"Log WiFi Credentials" of the dump firmware (for tests): SSID and password go into the log in plain text, on that press only.
 
 ## In the log
 
@@ -30,7 +31,17 @@ time. With `debug: true` the serial console shows it as well. Example (a plug, p
 Tuya storage at 0x1EE000
 Product key: keyabcdefgh1234
 Original firmware: 1.1.8
-user_param_key: {Jsonver:1.1.8,module:CB2S,rl1_pin:8,rl1_lv:1,led1_pin:6,bt1_pin:7,bt1_lv:0,...}
+user_param_key:
+  {
+    Jsonver:1.1.8,
+    module:CB2S,
+    rl1_pin:8,
+    rl1_lv:1,
+    led1_pin:6,
+    bt1_pin:7,
+    bt1_lv:0,
+    ...
+  }
   P8  relay 1, active high  (rl1_pin)
   P7  button 1, active low  (bt1_pin)
   ...
@@ -43,6 +54,13 @@ Universal firmware: 1 relay, energy meter, 1 button
 ```
 
 `tools/tuya_profile.py` reads the same from a flash dump on the computer and writes a device file to start from.
+With `--schema` it gets the datapoints of a device that was never paired from the schema service of the LibreTiny
+project (`schema.upk.libretiny.eu`, the service behind "Download schema" of upk2esphome in ltchiptool): by the
+schema ID when the dump has one, otherwise by product key, firmware key, factory pin and versions. Code, type, range
+and unit of every datapoint go into the output and into `--esphome`. `--with-license` also sends UUID and auth key,
+the login of the device to the Tuya cloud, for products the service doesn't know by their keys; they are never
+printed or saved, nor is the activation (device ID, local key) that comes back. The firmware on the device doesn't
+ask the service: the datapoints of a Tuya MCU come from the MCU itself (components/device_detect).
 
 ## The universal firmware
 
@@ -67,7 +85,7 @@ channels: red + green + blue + cold + warm is RGBCW, with one white channel RGBW
 
 Not covered, noted in the log: a Tuya MCU (the module only talks to it), LED drivers on I2C (SM2135, BP5758D),
 IR receivers, microphones and the music key, `cwtype 1` lights (brightness + colour temperature channels,
-driven as cold + warm). For those the starter recognises the device and installs the firmware made for it.
+driven as cold + warm). For those the Action Smart-Home Custom Firmware recognises the device and installs the firmware made for it.
 
 ### WiFi
 
@@ -75,7 +93,7 @@ The universal firmware takes over the network the original firmware was set up f
 starts, it stores it where ESPHome keeps the network of its captive portal. ESPHome connects to it right away,
 and when that fails it opens its hotspot with the captive portal after the usual timeout, so the captive
 portal stays the fallback. A network ESPHome has already (entered in the captive portal, or configured in the
-YAML) always wins and is never replaced. The firmware the starter installs later finds the network in the same
+YAML) always wins and is never replaced. The firmware the Action Smart-Home Custom Firmware installs later finds the network in the same
 place and stays connected. Only in the universal firmware: in the detection branch the device asks as before.
 `take_over_wifi: false` turns it off.
 
@@ -121,3 +139,15 @@ tuya_profile:
 slot plans of plugs, power strips, every light type and addressable strips (the configuration of two
 Battletron strips), and that none of the made-up secrets of the image ever shows. On the host platform the
 component reads the flash image named by `TUYA_PROFILE_FLASH`.
+
+## What `tools/tuya_profile.py` does, on the device
+
+`tuya_export.cpp` writes what the tool writes: `device_file()` (a device file to start from), `esphome_config()` (a plain
+ESPHome configuration of the hardware, like upk2esphome) and `config_json()` (the original configuration without
+secrets). The dump firmware has the buttons "Log Device File", "Log ESPHome Configuration" and "Log Configuration JSON".
+`tests/test_tuya_export.py` builds the C++ and compares its text with the tool's.
+
+The schema service is not needed on the device: `docs/products/schemas/<schema id>.json` holds the schemas the service
+answered once (the tool writes them there when it fetches one, and reads them first), `__init__.py` builds them into the
+firmware (`register_schema`), and `read_tuya_config()` takes the datapoints from there when the flash has none (a device
+that was never paired). A product nobody resolved yet still needs the tool once (`--schema`, or `--with-license`).

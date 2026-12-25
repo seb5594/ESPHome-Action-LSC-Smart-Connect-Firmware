@@ -1,0 +1,193 @@
+# Pin test firmware for a BK7238 device nobody has a device file for yet: finds out which pin does what.
+# Flash it over the web page of the device (Firmware Update), the hotspot "<hostname>-<mac>-fallback"
+# (password in ../core/network.yaml) comes up while no network is set.
+#
+# On the web page of the device:
+#   - Pin Test 3: NO PWM, nothing changes on the LEDs while it runs (a change of the light disturbs the ADC and
+#     looks like a key). Press and hold every key, one after the other, with the lamp left alone.
+#   - "Strip P16": the data pin of an addressable LED strip (32 pixels, RGB). Lit pixels mean a strip on P16.
+#   - "Supply P22": a switch on P22; many lights switch the power of the LEDs there (it can be what makes the
+#     other channels light up). It is ON from the start now: it may power the key chip too, so the keys only
+#     answer while it is on (they stayed silent with it off).
+#   - "Input P0 ... P23" (P6 to P9 too): the state of pins as inputs with pull-up, in the log (INFO) and on the page. Press
+#     every key of the device and watch which one changes: that is the key, or the charging state, on that pin.
+#   - "ADC P20, P24, P26, P28": the voltage of these pins, every 20 ms, in the log when it moves by 0.2 V. A key behind a resistor
+#     ladder, a touch IC or a battery divider shows here, not as high / low. P1 and P10 are floating (noise) and
+#     read as digital inputs only.
+#   - P11 listens as a UART with 9600 baud (hex bytes in the log). A chip behind the keys that sends a frame
+#     when one is pressed shows up there.
+#
+# What it does NOT do: no device detection, no update, no Tuya MCU (UART1 stays closed), nothing else is
+# driven. All pins listed are the ones the BK7238 has on its T1 module (lib/boards/bk7238.yaml); the UART2 pins
+# P0/P1 stay free.
+#
+# Built by hand (experiments, not part of the releases):
+#
+#   packages:
+#     pin_test: !include Action LSC Smart Connect Firmware/lib/dump/pin_test.yaml
+#   substitutions:
+#     firmware_components_source: Action LSC Smart Connect Firmware/components
+
+packages:
+  board: !include ../boards/bk7238.yaml
+
+substitutions:
+  device_hostname: pin-test
+  device_product_name: Pin Test
+  device_product_names: { de: Pin-Test }
+  device_product_id: pin-test
+
+esphome:
+  # Several devices in one network keep apart.
+  name_add_mac_suffix: true
+
+logger:
+  level: INFO
+  baud_rate: 0  # no serial log, P0 / P1 stay free as inputs (the web page and the API still log)
+
+ota:
+  - platform: web_server
+
+# The data pin of an addressable strip, only P16 works with the Beken SPI driver.
+light:
+  - platform: beken_spi_led_strip
+    id: pin_test_strip
+    name: Strip P16
+    pin: P16
+    num_leds: 32
+    chipset: ws2812
+    channel_colors: GRB
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+
+switch:
+  # Many lights switch the power of their LEDs on a pin of its own.
+  - platform: gpio
+    name: Supply P22
+    id: pin_test_supply_p22
+    pin: P22
+    restore_mode: ALWAYS_ON  # the supply also feeds the chip behind the keys, perhaps: on from the start
+
+binary_sensor:
+  - platform: gpio
+    name: Input P14
+    pin: { number: P14, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P14: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P21
+    pin: { number: P21, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P21: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P23
+    pin: { number: P23, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P23: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P0
+    pin: { number: P0, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P0: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P15
+    pin: { number: P15, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P15: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P17
+    pin: { number: P17, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P17: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P1
+    pin: { number: P1, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 50ms }]
+    on_state:
+      - logger.log: { format: "P1: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P10
+    pin: { number: P10, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 50ms }]
+    on_state:
+      - logger.log: { format: "P10: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P6
+    pin: { number: P6, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P6: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P7
+    pin: { number: P7, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P7: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P8
+    pin: { number: P8, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P8: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+  - platform: gpio
+    name: Input P9
+    pin: { number: P9, mode: { input: true, pullup: true } }
+    filters: [{ delayed_on_off: 20ms }]
+    on_state:
+      - logger.log: { format: "P9: %s", args: ["x ? \"high\" : \"low\""], level: INFO }
+
+sensor:
+  - platform: adc
+    name: ADC P20
+    pin: P20
+    update_interval: 20ms
+    accuracy_decimals: 2
+    filters: [{ delta: 0.2 }]
+    on_value:
+      - logger.log: { format: "P20: %.2f V", args: ["x"], level: INFO }
+  - platform: adc
+    name: ADC P28
+    pin: P28
+    update_interval: 20ms
+    accuracy_decimals: 2
+    filters: [{ delta: 0.2 }]
+    on_value:
+      - logger.log: { format: "P28: %.2f V", args: ["x"], level: INFO }
+  - platform: adc
+    name: ADC P24
+    pin: P24
+    update_interval: 20ms
+    accuracy_decimals: 2
+    filters: [{ delta: 0.2 }]
+    on_value:
+      - logger.log: { format: "P24: %.2f V", args: ["x"], level: INFO }
+  - platform: adc
+    name: ADC P26
+    pin: P26
+    update_interval: 20ms
+    accuracy_decimals: 2
+    filters: [{ delta: 0.2 }]
+    on_value:
+      - logger.log: { format: "P26: %.2f V", args: ["x"], level: INFO }
+
+# Listens on P11 (the Tuya MCU line of UART1): a chip behind the keys that sends a frame when one is pressed
+# shows up here as hex bytes. 9600 baud, the Tuya default.
+uart:
+  - id: pin_test_uart
+    rx_pin: P11
+    baud_rate: 9600
+    debug:
+      direction: RX
+      dummy_receiver: false
+      after: { timeout: 50ms }
+      sequence:
+        - lambda: UARTDebug::log_hex(direction, bytes, ' ');
+
+web_server:
+  include_internal: false

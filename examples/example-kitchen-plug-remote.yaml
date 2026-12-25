@@ -6,7 +6,7 @@
 
 packages:
   device:
-    url: https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware
+    url: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware
     ref: v2.0.0
     files:
       - path: Action LSC Smart Connect Firmware/device.yaml

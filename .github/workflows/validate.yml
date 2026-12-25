@@ -55,13 +55,12 @@ jobs:
           echo "all=$(find "$FIRMWARE/devices" -name '*.yaml' -printf '%P\n' | sort | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
 
   config:
-    name: ${{ matrix.device }} (${{ matrix.language }})
+    name: ${{ matrix.device }}
     needs: devices
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        language: [en, de]
         device: ${{ fromJSON(needs.devices.outputs.all) }}
     steps:
       - uses: actions/checkout@v4
@@ -80,7 +79,6 @@ jobs:
             device: !include "$FIRMWARE/devices/${{ matrix.device }}"
           substitutions:
             device_hostname: ci-test
-            language: ${{ matrix.language }}
             firmware_components_source: $FIRMWARE/components
           wifi:
             ssid: ci-network
@@ -91,14 +89,13 @@ jobs:
         run: esphome config ci-test.yaml
 
   starter:
-    # The starter firmware of every chip, in both languages.
-    name: starter ${{ matrix.chip }} (${{ matrix.language }})
+    # The Action Smart-Home Custom Firmware of every chip.
+    name: starter ${{ matrix.chip }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         chip: [bk7231n, bk7231t, bk7238, rtl8710bn]
-        language: [en, de]
     steps:
       - uses: actions/checkout@v4
 
@@ -113,10 +110,9 @@ jobs:
         run: |
           cat > ci-starter.yaml <<EOF
           packages:
-            starter: !include $FIRMWARE/lib/starter/starter.yaml
+            starter: !include $FIRMWARE/lib/custom_firmware/custom_firmware.yaml
           substitutions:
             starter_chip: ${{ matrix.chip }}
-            language: ${{ matrix.language }}
             firmware_components_source: $FIRMWARE/components
           EOF
           esphome config ci-starter.yaml
@@ -172,7 +168,7 @@ jobs:
           - "socket/3211131 - Power Strip (3 Sockets + 2 USB).yaml"      # power strip with energy monitoring
           - "socket/2578685 - Smart Plug.yaml"                            # plug, BK7231T
           - "siren/970772 - Siren.yaml"                                   # siren, RTL8710BN
-          - "starter bk7238"                                              # starter firmware, device detection
+          - "starter bk7238"                                              # Action Smart-Home Custom Firmware, device detection
     steps:
       - uses: actions/checkout@v4
 
@@ -193,7 +189,7 @@ jobs:
           DEVICE: ${{ matrix.device }}
         run: |
           if [ "${DEVICE%% *}" = starter ]; then
-            printf 'packages:\n  starter: !include %s/lib/starter/starter.yaml\nsubstitutions:\n  starter_chip: %s\n  firmware_components_source: %s/components\n' \
+            printf 'packages:\n  starter: !include %s/lib/custom_firmware/custom_firmware.yaml\nsubstitutions:\n  starter_chip: %s\n  firmware_components_source: %s/components\n' \
               "$FIRMWARE" "${DEVICE#starter }" "$FIRMWARE" > ci-test.yaml
           else
             cat > ci-test.yaml <<EOF

@@ -1,0 +1,303 @@
+# Romanian strings (Română).
+
+substitutions:
+  # --- diagnostics ----------------------------------------------------------
+  lang_key_status: Stare
+  lang_key_wifi_signal: Semnal Wi-Fi
+  lang_key_uptime: Timp de funcționare
+  lang_key_days: zile
+  lang_key_hours: ore
+  lang_key_minutes: minute
+  lang_key_ip_address: Adresă IP
+  lang_key_mac_address: Adresă MAC
+  lang_key_ssid: SSID
+  lang_key_esphome_version: Versiune ESPHome
+  lang_key_libretiny_version: Versiune LibreTiny
+  lang_key_reset_reason: Motivul repornirii
+  lang_key_reboot: Repornire
+  lang_key_safe_mode: Mod sigur
+  lang_key_factory_reset: Resetare la setările din fabrică
+
+  # --- generic words / select options ----------------------------------------
+  lang_key_none: Niciunul
+  lang_key_default: Implicit
+  lang_key_invert: Inversare
+  lang_key_off: Oprit
+  lang_key_on: Pornit
+  lang_key_last_state: Ultima stare
+  lang_key_stream: Flux
+
+  # --- lights ----------------------------------------------------------------
+  lang_key_sync_protocol: Protocol de sincronizare
+  lang_key_auto_off_timer: Temporizator de oprire
+  lang_key_music_mode: Mod muzică
+  lang_key_music_effect: Muzică
+  lang_key_music_sensitivity: Sensibilitate la muzică
+  lang_key_microphone_level: Nivelul microfonului
+  lang_key_led_power_limit: Limită de putere LED
+  lang_key_light_group: Grup de lumini
+  lang_key_light_group_members: Membrii grupului de lumini
+
+  # Tuya scenes of the LSC lights (names as known from the Tuya / LSC app)
+  lang_key_light_scene_night: Noapte
+  lang_key_light_scene_read: Citit
+  lang_key_light_scene_working: Lucru
+  lang_key_light_scene_freetime: Timp liber
+  lang_key_light_scene_soft: Curcubeu (blând)
+  lang_key_light_scene_colorful: Colorat
+  lang_key_light_scene_dazzling: Orbitor
+  lang_key_light_scene_gorgeous: Superb
+  lang_key_light_scene_music: Muzică
+  lang_key_light_scene_candlelight: Lumină de lumânare
+  lang_key_light_scene_rainbow_fade: Tranziție curcubeu
+  lang_key_light_scene_pulse: Puls
+
+  # ESPHome built-in effects (whole phrases, word order differs per language)
+  lang_key_effect_random: Efect aleatoriu
+  lang_key_effect_random_slow: Efect aleatoriu lent
+  lang_key_effect_random_fast: Efect aleatoriu rapid
+  lang_key_effect_pulse_default: Puls (implicit)
+  lang_key_effect_pulse_fast: Puls rapid
+  lang_key_effect_pulse_slow: Puls lent
+  lang_key_effect_pulse_asymmetric: Puls asimetric
+  lang_key_effect_strobe: Stroboscop
+  lang_key_effect_strobe_custom: Stroboscop (valori proprii)
+
+  # --- sockets / power strips -------------------------------------------------
+  lang_key_socket: Priză
+  lang_key_power_strip: Prelungitor
+  lang_key_child_lock: Blocare pentru copii
+  lang_key_overload_protection: Protecție la suprasarcină
+  lang_key_current: Curent
+  lang_key_voltage: Tensiune
+  lang_key_power: Putere
+  lang_key_energy: Energie
+  lang_key_status_led_mode: Modul LED-ului de stare
+  lang_key_power_on_behaviour: Comportament la pornire
+
+  # --- siren -------------------------------------------------------------------
+  lang_key_siren: Sirenă
+  lang_key_siren_light: Lumina sirenei
+  lang_key_siren_sound: Sunetul sirenei
+  lang_key_siren_steady: Continuu
+  lang_key_siren_pulse: Intermitent
+  lang_key_siren_two_tone: Două tonuri
+  lang_key_siren_wail: Urlet
+  lang_key_siren_yelp: Urlet rapid
+  lang_key_siren_fire_alarm: Alarmă de incendiu
+  lang_key_siren_co_alarm: Alarmă CO
+  lang_key_siren_sos: SOS
+  lang_key_siren_duration: Durata alarmei
+  lang_key_siren_light_mode: Modul luminii sirenei
+  lang_key_siren_light_flash: Clipire
+  lang_key_siren_light_steady: Continuă
+  lang_key_siren_doorbell: Sonerie
+  lang_key_siren_arm_chirp: Bip la armare
+  lang_key_siren_disarm_chirp: Bip la dezarmare
+  lang_key_siren_volume: Volumul sirenei
+  lang_key_volume_low: Scăzut
+  lang_key_volume_medium: Mediu
+  lang_key_volume_high: Ridicat
+  lang_key_siren_test_chime: Semnal de test
+  lang_key_pair_button: Buton de asociere
+
+  # --- heaters ---------------------------------------------------------------------
+  lang_key_heater: Radiator
+  lang_key_heater_mode: Mod de încălzire
+  lang_key_heater_mode_day: Zi
+  lang_key_heater_mode_eco: Eco
+  lang_key_heater_mode_frost: Fr
+  lang_key_heater_eco: Mod eco
+  lang_key_heater_child_lock: Blocare pentru copii
+  lang_key_heater_display_dimming: Estomparea ecranului
+  lang_key_heater_timer: Temporizator
+  lang_key_heater_timer_shown: Temporizator afișat
+  lang_key_heater_timer_hours: Temporizator de încălzire (ore)
+  lang_key_heater_error: Raport de erori
+
+  # --- Tuya MCU devices ---------------------------------------------------------
+  lang_key_tuya_work_mode: Mod de funcționare
+  lang_key_tuya_mode_white: Alb
+  lang_key_tuya_mode_colour: Culoare
+  lang_key_tuya_mode_scene: Scenă
+  lang_key_tuya_mode_music: Muzică
+  lang_key_tuya_mode_sky: Cer
+  lang_key_tuya_mode_diy: Personalizat
+
+  # Scenes of the MCU lights, names as in the LSC Smart Connect app
+  lang_key_scene_rainbow: Curcubeu
+  lang_key_scene_party: Petrecere
+  lang_key_scene_color_fade: Tranziție de culori
+
+  # The four sky scenes of the Skyscape light, named after the pictures on its
+  # box, shown as "Skyscape: <name>"
+  lang_key_skyscape: Skyscape
+  lang_key_sky_blue_clouds: Cer albastru cu nori
+  lang_key_sky_golden_sun: Soare auriu deasupra mării
+  lang_key_sky_sunset: Apus portocaliu
+  lang_key_sky_dusk: Amurg roz și mov
+
+  # Guessed scenes and the scene explorer (tuya_mcu/effects/scene_explorer.yaml)
+  lang_key_scene: Scenă
+  lang_key_untested: netestată
+  lang_key_scene_test: Test de scenă
+  lang_key_scene_test_value: Valoare test de scenă
+  lang_key_scene_test_mode: Mod test de scenă
+  lang_key_datapoint: Punct de date
+
+  # --- TV: HDMI Sync Box layout and wall washer sync ---------------------
+  lang_key_tv_size: Dimensiunea televizorului
+  lang_key_custom: Personalizat
+  lang_key_tv_mounting: Montarea televizorului
+  lang_key_tv_mounting_stand: Pe suport (stânga, sus, dreapta)
+  lang_key_tv_mounting_wall: Pe perete (de jur împrejur)
+  lang_key_strip_start: Începutul benzii
+  lang_key_strip_start_left: Jos în stânga
+  lang_key_strip_start_right: Jos în dreapta
+  lang_key_segments_left: Segmente în stânga
+  lang_key_segments_top: Segmente sus
+  lang_key_segments_right: Segmente în dreapta
+  lang_key_segments_bottom: Segmente jos
+  lang_key_led_layout: Dispunerea LED-urilor
+  lang_key_show_led_layout: Arată dispunerea LED-urilor
+  lang_key_side_left: stânga
+  lang_key_side_top: sus
+  lang_key_side_right: dreapta
+  lang_key_side_bottom: jos
+  lang_key_of: din
+  lang_key_too_many: prea multe
+  lang_key_wall_washer_sync: Sincronizare Wall Washer
+  lang_key_hdmi_sync_box: HDMI Sync Box
+  lang_key_hdmi_sync_box_name: Numele HDMI Sync Box
+  lang_key_hdmi_sync_box_searching: Se caută…
+  lang_key_tv_position: Poziția lângă televizor
+  lang_key_tv_position_left: Stânga
+  lang_key_tv_position_centre: Centru
+  lang_key_tv_position_right: Dreapta
+  lang_key_flip_zones: Inversează zonele
+  lang_key_hdmi_picture: Imagine HDMI
+  lang_key_hdmi_input: Intrare HDMI
+  lang_key_picture_row_top: Rândul de imagine de sus
+  lang_key_picture_row_bottom: Rândul de imagine de jos
+  lang_key_picture_column_left: Coloana de imagine din stânga
+  lang_key_picture_column_right: Coloana de imagine din dreapta
+  lang_key_picture_level: Nivelul de sincronizare a imaginii
+  lang_key_level_strong: Puternic
+  lang_key_level_medium: Mediu
+  lang_key_level_weak: Slab
+  lang_key_mirror_picture: Imagine în oglindă
+
+  # --- scenes of the LSC app on addressable strips (effects/app_scenes/addressable.yaml) ----
+  lang_key_app_scene_iceland_blue: Albastru islandez
+  lang_key_app_scene_glacier_express: Expresul ghețarului
+  lang_key_app_scene_sea_of_clouds: Mare de nori
+  lang_key_app_scene_fireworks_at_sea: Artificii pe mare
+  lang_key_app_scene_dream_sea: Mare de vis
+  lang_key_app_scene_dream_of_the_sea: Visul mării
+  lang_key_app_scene_spring_fishing: Pescuit de primăvară
+  lang_key_app_scene_neon_world: Lume de neon
+  lang_key_app_scene_planet_journey: Călătorie printre planete
+  lang_key_app_scene_forest_day: Zi în pădure
+  lang_key_app_scene_hut_in_the_snow: Cabană în zăpadă
+  lang_key_app_scene_firefly_night: Noaptea licuricilor
+  lang_key_app_scene_city_lights: Luminile orașului
+  lang_key_app_scene_wind_chime: Clopoței de vânt
+  lang_key_app_scene_meditation: Meditație
+  lang_key_app_scene_early_spring: Început de primăvară
+  lang_key_app_scene_christmas: Crăciun
+  lang_key_app_scene_halloween: Halloween
+  lang_key_app_scene_valentines_day: Ziua Îndrăgostiților
+  lang_key_app_scene_party_game: Petrecere / joc
+  lang_key_app_scene_party_strobe_mix: Mix stroboscopic de petrecere
+
+  # --- addressable effects (effects/native/addressable.yaml) ---------------------
+  lang_key_effect_rainbow: Curcubeu
+  lang_key_effect_neon_cyberpunk_fast: Neon cyberpunk rapid
+  lang_key_effect_slow_zen_wave: Val zen lent
+  lang_key_effect_color_wipe: Baleiaj de culoare
+  lang_key_effect_glacier_ice_wipe: Baleiaj de gheață
+  lang_key_effect_toxic_radiation_wipe: Baleiaj de radiație toxică
+  lang_key_effect_cylon_scanner: Cylon (scanner)
+  lang_key_effect_matrix_tracer_hyper: Urmă Matrix hiper
+  lang_key_effect_twinkle: Sclipire
+  lang_key_effect_slow_fireflies: Licurici lenți
+  lang_key_effect_random_twinkle: Sclipire aleatorie
+  lang_key_effect_cosmic_stardust_chaotic: Praf de stele haotic
+  lang_key_effect_fireworks: Artificii
+  lang_key_effect_supernova_explosion: Explozie de supernovă
+
+  # --- music effects, after "Music: " (effects/music.yaml) -----------------------
+  lang_key_music_beat_wave: Val de ritm
+  lang_key_music_vu_meter: Vumetru
+  lang_key_music_center_pulse: Puls din centru
+  lang_key_music_beat_wave_sine: Val de ritm sinusoidal
+  lang_key_music_ocean_wave_center: Val oceanic din centru
+  lang_key_music_ice_vu_meter: Vumetru de gheață
+  lang_key_music_blue_pulse_wheel: Roată albastră pulsantă
+  lang_key_music_tidal_sine_ripple: Valuri de maree
+  lang_key_music_bioluminescent_sparks: Scântei bioluminescente
+  lang_key_music_cyberpunk_tracer: Urmă cyberpunk
+
+  # --- effects that drift by chance (effects/living.yaml) ---------------------
+  lang_key_effect_aurora: Auroră boreală
+  lang_key_effect_lava_lamp: Lampă cu lavă
+  lang_key_effect_meteor_shower: Ploaie de meteori
+  lang_key_effect_plasma: Plasmă
+  lang_key_effect_campfire: Foc de tabără
+
+  # --- release firmware (features/prebuilt_firmware.yaml) ---------------------
+  lang_key_firmware: Firmware
+  lang_key_language_name: Română
+  lang_key_firmware_language: Limba firmware-ului
+  lang_key_firmware_change_device: Schimbă dispozitivul
+
+  # --- universal firmware (universal/universal.yaml) --------------------------
+  lang_key_universal_summary: Configurație Tuya
+  lang_key_universal_light: Lumină
+  lang_key_white_channel: Alb
+  lang_key_light_base: Bază
+  lang_key_light_head: Cap
+  lang_key_light_projection: Proiecție
+  lang_key_light_all: Toate luminile
+  lang_key_universal_log: Scrie configurația Tuya în jurnal
+  lang_key_universal_log_wifi: Scrie datele Wi-Fi în jurnal
+
+  # --- Action Smart-Home Custom Firmware (custom_firmware/custom_firmware.yaml) --------------------------------
+  # {device}, {devices} and {seconds} are filled in by the firmware.
+  lang_key_detect_status: Recunoașterea dispozitivului
+  lang_key_detect_device: Dispozitiv
+  lang_key_detect_no_device: "- neales -"
+  lang_key_detect_kind: Tipul dispozitivului
+  lang_key_detect_kind_light: Lumină
+  lang_key_detect_kind_socket: Priză sau prelungitor
+  lang_key_detect_kind_siren: Sirenă
+  lang_key_detect_kind_other: Altceva
+  lang_key_detect_answer: Ce vezi?
+  lang_key_detect_install: Instalează firmware-ul
+  lang_key_detect_skip: Sari peste întrebare
+  lang_key_detect_restart: Recunoaște din nou
+  lang_key_detect_auto_install: Instalare automată
+  lang_key_detect_answer_none: "-"
+  lang_key_detect_answer_red: Roșu
+  lang_key_detect_answer_green: Verde
+  lang_key_detect_answer_blue: Albastru
+  lang_key_detect_answer_cold_white: Alb rece
+  lang_key_detect_answer_warm_white: Alb cald
+  lang_key_detect_answer_white: Alb (nu se poate spune)
+  lang_key_detect_answer_nothing: Nu s-a schimbat nimic
+  lang_key_detect_reading: Citesc ce a lăsat firmware-ul original în memoria flash...
+  lang_key_detect_asking_mcu: Caut un MCU Tuya...
+  lang_key_detect_listening: Ascult pe pini...
+  lang_key_detect_which_kind: "Ce fel de dispozitiv este? Alege-l la \"Tipul dispozitivului\"."
+  lang_key_detect_press_button: Apasă o dată butonul dispozitivului.
+  lang_key_detect_press_remote: Îndreaptă telecomanda spre dispozitiv și apasă orice tastă.
+  lang_key_detect_which_colour: "Lumina arată acum o singură culoare. Alege-o la \"Ce vezi?\"."
+  lang_key_detect_certain: "Acesta este {device}. Firmware-ul se instalează în {seconds} s, oprește \"Instalare automată\" pentru a anula."
+  lang_key_detect_likely: "Probabil este {device}. Apasă \"Instalează firmware-ul\" sau alege altul la \"Dispozitiv\"."
+  lang_key_detect_several: "Se potrivesc mai multe dispozitive: {devices}. Alege-l pe al tău la \"Dispozitiv\" după numărul de pe etichetă."
+  lang_key_detect_none: "Niciun dispozitiv cunoscut nu se potrivește. Alege-l pe al tău la \"Dispozitiv\" sau spune-ne despre el pe GitHub."
+  lang_key_detect_selected: "{device} ales. Apasă \"Instalează firmware-ul\"."
+  lang_key_detect_installing: Se instalează {device}... dispozitivul repornește la final.
+  lang_key_detect_install_failed: "{device} nu a putut fi instalat: este dispozitivul online? Apasă \"Instalează firmware-ul\" pentru a încerca din nou."
+  lang_key_detect_universal: "Gata, cu pinii firmware-ului original: {summary}. Un firmware făcut pentru dispozitivul tău poate mai mult (nume, efecte): alege-l la \"Dispozitiv\" și apasă \"Instalează firmware-ul\"."
+  lang_key_detect_universal_match: "Gata, cu pinii firmware-ului original: {summary}. Acesta este {device}: \"Instalează firmware-ul\" instalează firmware-ul făcut pentru el, cu mai multe funcții."

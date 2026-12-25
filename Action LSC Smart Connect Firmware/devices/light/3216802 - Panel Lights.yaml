@@ -10,31 +10,39 @@
 #   key_pin: 28    button, active low (key_lv: 0)
 #   irfunset       Tuya has IR codes mapped, most likely NEC
 #
-# Not wired up yet: the separate cold white channel on P24. The LEDs are
-# configured as RGBW for now. Adding the white channel would look like this:
+# Corrected against the confirmed backup of the Tuya storage (docs/products/dumps.yaml):
+#   - the LEDs are plain RGB ICs (colororder 0 = RGB), three bytes per pixel. The file said RGBW before, which sends
+#     four bytes per pixel: with 12 LEDs the data was 48 bytes instead of 36, so the colours were shifted
+#     along the chain.
+#   - the cold white is NOT a fourth channel of the pixels but a PWM channel of its own on P24 (c_pin, active high,
+#     c_lv 1, 1000 Hz = pwmhz), a second light "White" next to the pixel light.
 #
-#   output:
-#     - platform: libretiny_pwm
-#       id: output_cold_white
-#       pin: P24
-#   light:
-#     - platform: monochromatic
-#       id: panel_white
-#       name: White
-#       output: output_cold_white
+# Product key keyj3w8cmutjmwk5 and firmware 1.3.1 are the same as on the Battletron Mousepad XXL; what tells the two
+# apart is c_pin, irpin and the category (0504 here, 0503 there).
+#
+# Not implemented, from the same backup: the IR remote (customcode 00ef, 21 keys in irfunset, probably NEC, the
+# key table is not decoded yet), the colour-to-white blending of the Tuya firmware (rgbtoch 220, rgbtocs 0, rgbtowh 35,
+# rgbtows 700: a colour near white is shown on the white channel, the 4th number is probably 70 %), and the
+# key functions (sfunc 5, k1dfunc 3, ktime 5).
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
+  white: !include ../../lib/light/addressable/white_channel.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
   device_product_name: Panel Lights
   device_product_names: { de: Lichtpaneele }
   device_product_id: 3216802 [08/25]
-  device_firmware_build: 2
+  device_firmware_build: 3
   device_researched_by: seb5594
 
   device_led_count: 12
-  device_led_channel_colors: RGBW
+  device_led_channel_colors: RGB
   device_pin_ir_receiver: P26
   device_pin_power_button: P28
+
+  # Cold white: PWM on P24, 1000 Hz (pwmhz), active high (c_lv).
+  device_pin_cold_white: P24

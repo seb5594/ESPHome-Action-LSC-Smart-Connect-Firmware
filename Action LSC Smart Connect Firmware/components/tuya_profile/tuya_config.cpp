@@ -127,10 +127,9 @@ std::vector<TuyaPin> parse_pins(const std::map<std::string, std::string> &values
   return pins;
 }
 
-std::vector<TuyaDatapoint> parse_schema(const std::string &json) {
+static std::vector<TuyaDatapoint> parse_schema_value(const JsonValue &schema) {
   std::vector<TuyaDatapoint> datapoints;
-  JsonValue schema;
-  if (!parse_json(json, schema) || schema.type != JsonValue::Type::ARRAY)
+  if (schema.type != JsonValue::Type::ARRAY)
     return datapoints;
   for (const JsonValue &entry : schema.items) {
     if (entry.get("id") == nullptr)
@@ -138,8 +137,12 @@ std::vector<TuyaDatapoint> parse_schema(const std::string &json) {
     TuyaDatapoint datapoint;
     datapoint.id = static_cast<uint8_t>(entry.value("id"));
     datapoint.mode = entry.text("mode");
+    datapoint.code = entry.text("code");
+    datapoint.name = entry.text("name");
     const JsonValue *property = entry.get("property");
-    datapoint.type = property != nullptr ? property->text("type") : entry.text("type");
+    datapoint.type = property != nullptr ? property->text("type") : "";
+    if (datapoint.type.empty())
+      datapoint.type = entry.text("type");
     if (property != nullptr) {
       datapoint.min = property->value("min");
       datapoint.max = property->value("max");
@@ -156,6 +159,43 @@ std::vector<TuyaDatapoint> parse_schema(const std::string &json) {
   std::sort(datapoints.begin(), datapoints.end(),
             [](const TuyaDatapoint &a, const TuyaDatapoint &b) { return a.id < b.id; });
   return datapoints;
+}
+
+std::vector<TuyaDatapoint> parse_schema(const std::string &json) {
+  JsonValue schema;
+  if (!parse_json(json, schema))
+    return {};
+  return parse_schema_value(schema);
+}
+
+// --- the schemas built into the firmware ---------------------------------------------------
+
+static std::map<std::string, std::string> &schema_cache() {
+  static std::map<std::string, std::string> cache;
+  return cache;
+}
+
+void register_schema(const std::string &schema_id, const std::string &json) { schema_cache()[schema_id] = json; }
+
+bool apply_cached_schema(TuyaConfig &config) {
+  if (!config.datapoints.empty() || config.schema_id.empty())
+    return false;
+  auto found = schema_cache().find(config.schema_id);
+  if (found == schema_cache().end())
+    return false;
+  JsonValue entry;
+  const JsonValue *list = nullptr;
+  if (!parse_json(found->second, entry) || (list = entry.get("datapoints")) == nullptr)
+    return false;
+
+  config.datapoints = parse_schema_value(*list);
+  if (config.datapoints.empty())
+    return false;
+  config.schema_source = "cache";
+  config.category = entry.text("category");
+  config.category_name = entry.text("category_name");
+  config.product_name = entry.text("name");
+  return true;
 }
 
 // --- the WiFi network ----------------------------------------------------------------
@@ -237,6 +277,7 @@ TuyaConfig read_tuya_config(const FlashReader &read, uint32_t flash_size, TuyaWi
   config = parse_user_param_key(TuyaStorage::parse_tuya_json(user_param_key));
   config.found = true;
   config.address = storage.address();
+  config.storage_areas = storage.areas();
   config.user_param_key = user_param_key;
 
   // Firmware with the pins built in keeps the baud rate of its Tuya MCU in
@@ -254,6 +295,7 @@ TuyaConfig read_tuya_config(const FlashReader &read, uint32_t flash_size, TuyaWi
     TuyaWifi network;
     read_wifi(settings, network);
     config.has_wifi = network.valid();
+    config.region = settings.text("region");
     if (wifi != nullptr)
       *wifi = std::move(network);
     network.wipe();
@@ -264,11 +306,57 @@ TuyaConfig read_tuya_config(const FlashReader &read, uint32_t flash_size, TuyaWi
   JsonValue info;
   if (parse_json(storage.read_value("gw_di"), info)) {
     config.product_key = info.text("pk");
+    config.firmware_key = info.text("firmk");
     config.firmware_version = info.text("swv");
     config.schema_id = info.text("s_id");
+    config.base_version = info.text("bv");
+    config.protocol_version = info.text("pv");
+    config.lan_version = info.text("lpv");
+    config.cad_version = info.text("cadv");
+    config.cd_version = info.text("cdv");
+    for (int index = 0; index < 10; index++) {  // versions of the MCUs behind the module
+      const auto type = static_cast<uint32_t>(info.value("mst_tp_" + std::to_string(index)));
+      const std::string version = info.text("mst_ver_" + std::to_string(index));
+      if (type != 0 || !version.empty())
+        config.mcu_versions.emplace_back(type, version);
+    }
+  }
+
+  // The factory data: the product of the production line (fac_pin) and the name of the hotspot. Nothing else of it.
+  JsonValue factory;
+  if (parse_json(storage.read_value("gw_bi"), factory)) {
+    config.factory_product = factory.text("fac_pin");
+    const std::string ap = factory.text("ap_ssid");
+    config.original_ap = ap.substr(0, ap.find('-'));
+  }
+
+  config.storage_names = storage.names();
+  config.chip_env = storage.read_value("em_sys_env");
+  config.factory_country = storage.read_value("kv.ccode.mf");
+  config.active_country = storage.read_value("kv.ccode.avtive");
+  config.wf_start_mode = storage.read_value("wf_start_md");
+  JsonValue mode;
+  if (parse_json(storage.read_value("key_sm_mode"), mode))
+    config.sm_mode = static_cast<int32_t>(mode.value("sm_mode", -1));
+
+  // The schema is stored under its ID. A device without gw_di (Skyscape) has no ID in the info: a name of
+  // 6 to 10 characters whose value is a list of datapoints is the schema.
+  if (config.schema_id.empty()) {
+    for (const std::string &name : config.storage_names) {
+      if (name.size() < 6 || name.size() > 10 || name.find_first_of("._-") != std::string::npos)
+        continue;
+      if (!parse_schema(storage.read_value(name)).empty()) {
+        config.schema_id = name;
+        break;
+      }
+    }
   }
   if (!config.schema_id.empty())
     config.datapoints = parse_schema(storage.read_value(config.schema_id));
+  if (!config.datapoints.empty())
+    config.schema_source = "storage";
+  else
+    apply_cached_schema(config);
   return config;
 }
 
@@ -295,6 +383,8 @@ static std::string describe_pin(const TuyaPin &pin) {
 
 static std::string describe_datapoint(const TuyaDatapoint &datapoint) {
   std::string text = format("DP %3u  %-6s %-2s", datapoint.id, datapoint.type.c_str(), datapoint.mode.c_str());
+  if (!datapoint.code.empty())
+    text += "  " + datapoint.code;
   if (datapoint.type == "value")
     text += format("  %d..%d step %d scale %d", static_cast<int>(datapoint.min), static_cast<int>(datapoint.max),
                    static_cast<int>(datapoint.step), static_cast<int>(datapoint.scale));
@@ -309,6 +399,48 @@ static std::string describe_datapoint(const TuyaDatapoint &datapoint) {
   return text;
 }
 
+// The JSON of the Tuya storage (quoted or not) one entry per line, indented by nesting depth, so it can be read in the log.
+static std::vector<std::string> beautify_json(const std::string &json) {
+  std::vector<std::string> lines;
+  std::string line;
+  int depth = 0;
+  bool quoted = false;
+  auto flush = [&]() {
+    if (!line.empty())
+      lines.push_back(std::string(static_cast<size_t>(depth) * 2, ' ') + line);
+    line.clear();
+  };
+  for (size_t i = 0; i < json.size(); i++) {
+    const char c = json[i];
+    if (quoted) {
+      line += c;
+      if (c == '\\' && i + 1 < json.size())
+        line += json[++i];
+      else if (c == '"')
+        quoted = false;
+    } else if (c == '"') {
+      quoted = true;
+      line += c;
+    } else if (c == '{' || c == '[') {
+      line += c;
+      flush();
+      depth++;
+    } else if (c == '}' || c == ']') {
+      flush();
+      if (depth > 0)
+        depth--;
+      line += c;
+    } else if (c == ',') {
+      line += c;
+      flush();
+    } else if (c != ' ' || !line.empty()) {
+      line += c;
+    }
+  }
+  flush();
+  return lines;
+}
+
 std::vector<std::string> describe(const TuyaConfig &config) {
   std::vector<std::string> lines;
   if (!config.found) {
@@ -317,13 +449,39 @@ std::vector<std::string> describe(const TuyaConfig &config) {
   }
   lines.push_back(format("Tuya storage at 0x%06X", static_cast<unsigned>(config.address)));
   if (!config.product_key.empty())
-    lines.push_back("Product key: " + config.product_key);
+    lines.push_back("Product key: " + config.product_key + (config.firmware_key.empty() || config.firmware_key == config.product_key ? "" : ", firmware key: " + config.firmware_key));
+  if (!config.factory_product.empty())
+    lines.push_back("Factory product (fac_pin): " + config.factory_product);
+  if (!config.schema_id.empty())
+    lines.push_back("Schema: " + config.schema_id);
   if (!config.firmware_version.empty())
     lines.push_back("Original firmware: " + config.firmware_version);
+  if (!config.base_version.empty() || !config.protocol_version.empty() || !config.lan_version.empty())
+    lines.push_back("Tuya base " + config.base_version + ", protocol " + config.protocol_version + ", LAN protocol " +
+                    config.lan_version + ", CAD " + config.cad_version + ", CD " + config.cd_version);
+  for (const auto &mcu : config.mcu_versions)
+    lines.push_back(format("MCU behind the module: type %u, version %s", static_cast<unsigned>(mcu.first), mcu.second.c_str()));
+  if (!config.chip_env.empty())
+    lines.push_back("Built for the chip: " + config.chip_env);
+  if (!config.factory_country.empty() || !config.active_country.empty() || !config.region.empty())
+    lines.push_back("Country: factory " + config.factory_country + ", active " + config.active_country + ", region " +
+                    config.region);
+  if (!config.original_ap.empty())
+    lines.push_back("Hotspot of the original firmware: " + config.original_ap + "-xxxx");
+  if (config.sm_mode >= 0 || !config.wf_start_mode.empty())
+    lines.push_back(format("Pairing: sm_mode %d, wf_start_md %s", static_cast<int>(config.sm_mode), config.wf_start_mode.c_str()));
+  if (!config.storage_names.empty()) {
+    std::string names;
+    for (const std::string &name : config.storage_names)
+      names += (names.empty() ? "" : ", ") + name;
+    lines.push_back("Storage keys: " + names);
+  }
   if (config.user_param_key.empty()) {
     lines.push_back("No user_param_key: the pins are built into the original firmware itself.");
   } else {
-    lines.push_back("user_param_key: " + config.user_param_key);
+    lines.push_back("user_param_key:");
+    for (const std::string &line : beautify_json(config.user_param_key))
+      lines.push_back("  " + line);
     for (const TuyaPin &pin : config.pins)
       lines.push_back("  " + describe_pin(pin));
   }
@@ -337,8 +495,13 @@ std::vector<std::string> describe(const TuyaConfig &config) {
     lines.push_back(config.has_wifi ? "No datapoint schema stored."
                                     : "No datapoint schema: the device was never paired with the Tuya cloud.");
   } else {
-    lines.push_back(format("Datapoints (schema %s): %u", config.schema_id.c_str(),
+    lines.push_back(format("Datapoints (schema %s%s): %u", config.schema_id.c_str(),
+                           config.schema_source == "cache" ? " from the cache built into the firmware" : "",
                            static_cast<unsigned>(config.datapoints.size())));
+    if (!config.category.empty() || !config.product_name.empty())
+      lines.push_back(format("  %s, category %s (%s)", config.product_name.empty() ? "Device" : config.product_name.c_str(),
+                             config.category_name.empty() ? "?" : config.category_name.c_str(),
+                             config.category.empty() ? "?" : config.category.c_str()));
     for (const TuyaDatapoint &datapoint : config.datapoints)
       lines.push_back("  " + describe_datapoint(datapoint));
   }

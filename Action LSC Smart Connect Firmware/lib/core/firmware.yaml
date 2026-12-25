@@ -10,7 +10,7 @@ packages:
 
 substitutions:
   firmware_project: esphome-action-lsc-smart-connect-firmware
-  firmware_version_base: 2.0.0
+  firmware_version_base: 2.0.3
   firmware_version: ${firmware_version_base}.${device_firmware_build}
 
   # Where ESPHome gets the project's own components (components/).
@@ -27,5 +27,5 @@ substitutions:
   firmware_from: local
   firmware_components_source: >-
     ${ 'Action LSC Smart Connect Firmware/components' if firmware_from == 'local'
-       else {'type': 'git', 'url': 'https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware',
+       else {'type': 'git', 'url': 'https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware',
              'ref': firmware_from, 'path': 'Action LSC Smart Connect Firmware/components'} }

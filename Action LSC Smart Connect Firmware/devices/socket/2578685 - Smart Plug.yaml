@@ -15,13 +15,16 @@
 # how it goes.
 
 packages:
-  board: !include ../../lib/boards/${ device_variants[device_variant].chip }.yaml
-  socket: !include ../../lib/socket/power_socket.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: "${ device_variants[device_variant].chip }"
+  device_type: socket/power_socket
+
   device_product_name: Smart Plug
   device_product_names: { de: Smarte Steckdose }
   device_product_id: 2578685
+  device_firmware_build:  2
   device_researched_by: marcelolcosta, elektroda.com community
   device_reference:     https://devices.esphome.io/devices/LSC-Plug-2578685/
 

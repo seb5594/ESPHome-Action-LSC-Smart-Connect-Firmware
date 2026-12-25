@@ -101,6 +101,15 @@ class TuyaProfile : public Component {
   // The whole configuration into the log, line by line.
   void log_config();
 
+  // The WiFi network of the original firmware, SSID and password in plain text, into the log. For tests only.
+  void log_wifi();
+
+  // What tools/tuya_profile.py writes, into the log line by line: a device file to start from, a plain ESPHome
+  // configuration of the hardware, the original configuration as JSON (tuya_export.h). No secrets in any of them.
+  void log_device_file();
+  void log_esphome_config();
+  void log_config_json();
+
  protected:
   template <typename T>
   struct Slot {

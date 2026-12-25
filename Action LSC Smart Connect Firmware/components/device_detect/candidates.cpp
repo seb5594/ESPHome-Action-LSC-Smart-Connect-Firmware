@@ -6,6 +6,18 @@
 
 namespace esphome::device_detect {
 
+const char *kind_name(Kind kind) {
+  static const char *const NAMES[] = {"light", "socket", "siren", "other"};
+  const size_t index = static_cast<size_t>(kind);
+  return index < sizeof(NAMES) / sizeof(NAMES[0]) ? NAMES[index] : "?";
+}
+
+const char *colour_name(Colour colour) {
+  static const char *const NAMES[] = {"red", "green", "blue", "cold white", "warm white", "white", "nothing"};
+  const size_t index = static_cast<size_t>(colour);
+  return index < sizeof(NAMES) / sizeof(NAMES[0]) ? NAMES[index] : "?";
+}
+
 const Pin *Candidate::pin(uint8_t number) const {
   for (const Pin &pin : this->pins)
     if (pin.number == number)
@@ -74,6 +86,12 @@ static Colour colour_of(const Candidate &candidate, uint8_t pin) {
   }
 }
 
+// "P8 (relay)", "P8 (nothing)": what a device has on a pin, for the reasons.
+static std::string pin_text(const Candidate &candidate, uint8_t number) {
+  const Pin *found = candidate.pin(number);
+  return "P" + std::to_string(number) + " (" + (found != nullptr ? role_name(found->role) : "nothing") + ")";
+}
+
 // Can the user's answer be what this pin shows? Cold and warm white both
 // count as "white", for those who can't tell them apart.
 static bool colour_fits(Colour shown, Colour answer) {
@@ -111,9 +129,15 @@ size_t Candidates::alive_groups() const {
   return groups.size();
 }
 
-void Candidates::keep_(const std::vector<bool> &keep) {
-  for (size_t i = 0; i < this->all_.size(); i++)
-    this->all_[i].alive = this->all_[i].alive && keep[i];
+void Candidates::keep_(const std::vector<bool> &keep, const Reason &why) {
+  for (size_t i = 0; i < this->all_.size(); i++) {
+    Candidate &candidate = this->all_[i];
+    if (!candidate.alive || keep[i])
+      continue;
+    candidate.alive = false;
+    if (this->trace_)
+      this->trace_(candidate, why(i));
+  }
 }
 
 bool Candidates::may_drive(uint8_t pin) const {
@@ -139,6 +163,22 @@ bool Candidates::may_pull_up(uint8_t pin) const {
 
 // --- findings ----------------------------------------------------------------------
 
+// The first thing on the device that contradicts the Tuya configuration.
+static std::string tuya_conflict(const Candidate &candidate, const std::vector<Pin> &tuya, bool tuya_mcu) {
+  if (candidate.has_tuya_mcu() != tuya_mcu)
+    return tuya_mcu ? "the configuration names a Tuya MCU, the device has none"
+                    : "the device has a Tuya MCU, the configuration names none";
+  for (const Pin &pin : tuya) {
+    const Pin *ours = candidate.pin(pin.number);
+    if (ours == nullptr && is_core(pin.role))
+      return "Tuya has P" + std::to_string(pin.number) + " as " + role_name(pin.role) + ", the device nothing there";
+    if (ours != nullptr && !compatible(pin.role, ours->role))
+      return "Tuya has P" + std::to_string(pin.number) + " as " + role_name(pin.role) + ", the device as " +
+             role_name(ours->role);
+  }
+  return "contradicts the Tuya configuration";
+}
+
 bool Candidates::apply_tuya_config(const tuya_profile::TuyaConfig &config) {
   std::vector<Pin> tuya;
   for (const tuya_profile::TuyaPin &pin : config.pins)
@@ -151,7 +191,7 @@ bool Candidates::apply_tuya_config(const tuya_profile::TuyaConfig &config) {
     if (tuya_mcu) {
       for (size_t i = 0; i < this->all_.size(); i++)
         keep[i] = this->all_[i].has_tuya_mcu();
-      this->keep_(keep);
+      this->keep_(keep, [](size_t) { return std::string("the configuration names a Tuya MCU, the device has none"); });
     }
     return false;
   }
@@ -211,7 +251,7 @@ bool Candidates::apply_tuya_config(const tuya_profile::TuyaConfig &config) {
     keep[i] = !conflict;
     complete[i] = !conflict && !missing && same_order && core_matches > 0 && (same_leds || !leds_known);
   }
-  this->keep_(keep);
+  this->keep_(keep, [this, &tuya, tuya_mcu](size_t i) { return tuya_conflict(this->all_[i], tuya, tuya_mcu); });
 
   // Certain: the complete matches share one firmware, or one of them names
   // more roles exactly than all others.
@@ -235,7 +275,7 @@ bool Candidates::apply_tuya_config(const tuya_profile::TuyaConfig &config) {
     return false;
   for (size_t i = 0; i < this->all_.size(); i++)
     keep[i] = winner->same_hardware(this->all_[i]);
-  this->keep_(keep);
+  this->keep_(keep, [winner](size_t) { return "the Tuya configuration matches " + winner->build + " completely"; });
   return true;
 }
 
@@ -249,7 +289,15 @@ bool Candidates::apply_tuya_mcu(bool answered, const std::vector<uint8_t> &datap
       for (uint8_t datapoint : candidate.datapoints)
         keep[i] = keep[i] && reported.count(datapoint) != 0;
   }
-  this->keep_(keep);
+  this->keep_(keep, [this, answered, &reported](size_t i) {
+    const Candidate &candidate = this->all_[i];
+    if (candidate.has_tuya_mcu() != answered)
+      return std::string(answered ? "a Tuya MCU answered, the device has none" : "no Tuya MCU answered");
+    for (uint8_t datapoint : candidate.datapoints)
+      if (reported.count(datapoint) == 0)
+        return "the MCU did not report datapoint " + std::to_string(datapoint);
+    return std::string("contradicts the Tuya MCU");
+  });
   if (!answered || reported.empty() || this->alive_groups() != 1)
     return false;
 
@@ -268,6 +316,12 @@ void Candidates::apply_pulses(const std::vector<int> &phase_sel, const std::vect
   };
 
   std::vector<bool> keep(this->all_.size(), true);
+  std::vector<std::string> why(this->trace_ ? this->all_.size() : 0);
+  auto drop = [&keep, &why](size_t i, const std::function<std::string()> &reason) {
+    if (keep[i] && !why.empty())
+      why[i] = reason();
+    keep[i] = false;
+  };
   for (const PulseObservation &observation : observations) {
     if (!observation.reliable)
       continue;
@@ -285,9 +339,11 @@ void Candidates::apply_pulses(const std::vector<int> &phase_sel, const std::vect
       // and where some device has its meter, a device without one is wrong.
       if (pulsing && pin != nullptr && !has_meter_at(candidate, observation.pin) && pin->role != Role::IR &&
           pin->role != Role::MIC)
-        keep[i] = false;
+        drop(i, [&]() { return pin_text(candidate, observation.pin) + " pulses, something drives it"; });
       if (pulsing && meter_expected && !has_meter_at(candidate, observation.pin))
-        keep[i] = false;
+        drop(i, [&]() {
+          return pin_text(candidate, observation.pin) + " pulses like an energy meter, the device has none there";
+        });
 
       // CF1 pulses while its SEL is high. Its SEL had a phase, CF1 stayed
       // quiet in it: not this device.
@@ -296,18 +352,23 @@ void Candidates::apply_pulses(const std::vector<int> &phase_sel, const std::vect
       for (const Pin &sel : candidate.pins) {
         const auto phase = std::find(phase_sel.begin(), phase_sel.end(), int(sel.number));
         if (sel.role == Role::SEL && phase != phase_sel.end() && !observation.pulsing[phase - phase_sel.begin()])
-          keep[i] = false;
+          drop(i, [&]() {
+            return "CF1 on P" + std::to_string(observation.pin) + " stayed quiet while its SEL P" +
+                   std::to_string(sel.number) + " was high";
+          });
       }
     }
   }
-  this->keep_(keep);
+  this->keep_(keep, [&why](size_t i) { return why[i]; });
 }
 
 void Candidates::apply_kind(Kind kind) {
   std::vector<bool> keep(this->all_.size());
   for (size_t i = 0; i < this->all_.size(); i++)
     keep[i] = this->all_[i].kind == kind;
-  this->keep_(keep);
+  this->keep_(keep, [this, kind](size_t i) {
+    return std::string("a ") + kind_name(this->all_[i].kind) + ", the answer was " + kind_name(kind);
+  });
 }
 
 void Candidates::apply_button(uint8_t pin) {
@@ -316,7 +377,7 @@ void Candidates::apply_button(uint8_t pin) {
     const Pin *found = this->all_[i].pin(pin);
     keep[i] = found != nullptr && found->role == Role::BUTTON;
   }
-  this->keep_(keep);
+  this->keep_(keep, [this, pin](size_t i) { return "a button was pressed on " + pin_text(this->all_[i], pin); });
 }
 
 void Candidates::apply_ir(uint8_t pin) {
@@ -325,14 +386,17 @@ void Candidates::apply_ir(uint8_t pin) {
     const Pin *found = this->all_[i].pin(pin);
     keep[i] = found != nullptr && found->role == Role::IR;
   }
-  this->keep_(keep);
+  this->keep_(keep, [this, pin](size_t i) { return "the remote was seen on " + pin_text(this->all_[i], pin); });
 }
 
 void Candidates::apply_colour(uint8_t pin, Colour colour) {
   std::vector<bool> keep(this->all_.size());
   for (size_t i = 0; i < this->all_.size(); i++)
     keep[i] = colour_fits(colour_of(this->all_[i], pin), colour);
-  this->keep_(keep);
+  this->keep_(keep, [this, pin, colour](size_t i) {
+    return "P" + std::to_string(pin) + " shows " + colour_name(colour_of(this->all_[i], pin)) +
+           " here, the answer was " + colour_name(colour);
+  });
 }
 
 // --- what to ask next ------------------------------------------------------------------

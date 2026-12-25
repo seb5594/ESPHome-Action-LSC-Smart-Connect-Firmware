@@ -1,6 +1,6 @@
 # device_detect
 
-The device detection of the starter firmware (`lib/starter/starter.yaml`): one firmware per chip that finds out
+The device detection of the Action Smart-Home Custom Firmware (`lib/custom_firmware/custom_firmware.yaml`): one firmware per chip that finds out
 which device it runs on and installs the firmware of that device through `release_update`.
 
 When the Tuya configuration names the pins, the device runs at once with the universal firmware
@@ -33,15 +33,31 @@ question, the UART of a Tuya MCU) when none of the devices still possible has a 
 a button, a sensor or a data line on it. Pull-ups only go where no possible device switches power. The tests
 check this for every pin of every chip (`tests/test_device_detect.py`).
 
+## The debug log
+
+With `debug: true` (log level VERY_VERBOSE) the Action Smart-Home Custom Firmware writes down everything it decides, on the serial port
+(115200 baud) and in the web log. Without it these lines are not compiled in, the firmware spends nothing on them.
+
+| Level | What |
+| --- | --- |
+| INFO | every finding with the devices and firmwares left: `Tuya configuration: 3 devices left, 1 firmwares, certain` |
+| DEBUG | every phase change with its duration, every status text, why a step was skipped (`No kind question: the devices left are all of one kind`), which pins are listened to (with or without pull-up), which are driven, the Tuya MCU probe step by step with its timeouts, the Tuya storage scan (where, how many blocks, how long; key names, never their values), the slot plan and every pin bound, why the WiFi of the original firmware was or was not taken over |
+| DEBUG | every device a finding rules out, with the reason: `out: 3202887 (Power Strip): Tuya has P6 as relay, the device as button`, `out: 3224757 (Skyscape): the MCU did not report datapoint 54` |
+| VERBOSE | the devices left after each finding, every frame to and from the Tuya MCU in hex (`MCU <- 55 aa 00 00 00 00 ff`), buttons going low, pins listened to and released |
+| VERY_VERBOSE | every device as the detection sees it (pins, datapoints, LEDs), noise bytes on the UART |
+
+The reasons come from `Candidates::set_trace()`; the host tests check that every device a step rules out has
+one (`MATCH_TRACE=1 ./match ...` prints them).
+
 ## The devices
 
-`lib/starter/candidates.yaml`, written by `scripts/devices.py docs` from the device files: build name, chip,
+`lib/custom_firmware/candidates.yaml`, written by `scripts/devices.py docs` from the device files: build name, chip,
 kind, pins by role, datapoints of a Tuya MCU. Only the devices of the chip set under `chip` are compiled in. A
-new device file is part of the next starter without further work.
+new device file is part of the next build of the custom firmware without further work.
 
 ## Configuration
 
-`lib/starter/detection.yaml` holds the full block with all texts from the translations. In short:
+`lib/custom_firmware/detection.yaml` holds the full block with all texts from the translations. In short:
 
 ```yaml
 device_detect:
@@ -49,8 +65,7 @@ device_detect:
   candidates: !include candidates.yaml
   update_id: firmware_update          # an `update: release_update` that installs the result
   tuya_profile_id: universal_profile  # reads the Tuya configuration, runs the universal firmware
-  manifest: https://.../lsc-{build}-{language}.json
-  language: de                        # of the firmware to install
+  manifest: https://.../manifest.json#{build}
   mcu_tx_pin: P11                     # optional: the UART of a Tuya MCU
   mcu_rx_pin: P10
   auto_install_delay: 30s

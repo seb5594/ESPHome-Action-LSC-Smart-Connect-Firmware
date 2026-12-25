@@ -3,11 +3,15 @@
 See tuya_profile.md in this folder.
 """
 
+import json
+from pathlib import Path
+
 from esphome import pins
 import esphome.codegen as cg
 from esphome.components import binary_sensor, light, output, sensor, switch, text_sensor
 import esphome.config_validation as cv
 from esphome.const import CONF_ID, CONF_PIN
+from esphome.helpers import cpp_string_escape
 
 CODEOWNERS = ["@seb5594"]
 
@@ -123,9 +127,24 @@ CONFIG_SCHEMA = cv.Schema(
 ).extend(cv.COMPONENT_SCHEMA)
 
 
+# The schemas of the products the schema service answered (docs/products/schemas/<schema id>.json, written by
+# tools/tuya_profile.py), built into the firmware: a device that was never paired with the Tuya cloud has no schema in
+# its flash, the firmware finds it by the schema ID instead of asking a server.
+SCHEMAS = Path(__file__).resolve().parents[3] / "docs" / "products" / "schemas"
+
+
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
+    if SCHEMAS.is_dir():
+        for path in sorted(SCHEMAS.glob("*.json")):
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            text = json.dumps(entry, separators=(",", ":"), ensure_ascii=True)
+            cg.add(
+                cg.RawExpression(
+                    f"esphome::tuya_profile::register_schema({cpp_string_escape(path.stem)}, {cpp_string_escape(text)})"
+                )
+            )
     cg.add(var.set_universal(config[CONF_UNIVERSAL]))
     cg.add(var.set_take_over_wifi(config[CONF_TAKE_OVER_WIFI]))
 

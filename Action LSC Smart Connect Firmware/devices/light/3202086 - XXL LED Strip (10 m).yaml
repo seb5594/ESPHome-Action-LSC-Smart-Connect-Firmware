@@ -11,13 +11,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
   device_product_name: XXL LED Strip (10 m)
   device_product_names: { de: XXL-LED-Streifen (10 m) }
   device_product_id: 3202086
+  device_firmware_build:  2
   device_researched_by: etzisim
   device_reference:     https://devices.esphome.io/devices/LSC-Smart-Connect-XXL-LED-Stripe-10Meter/
 

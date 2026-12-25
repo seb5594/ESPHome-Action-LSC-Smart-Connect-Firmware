@@ -1,74 +1,50 @@
 # Language selection
 #
-# Entity names, select options and effect names are baked into the firmware at
-# compile time, so the language has to be known while ESPHome reads the YAML.
-# It is taken from the machine that builds the firmware, in this order:
+# One firmware holds every language. Entity IDs, select options and effect
+# names are fixed at compile time and English: the YAML is read with the
+# English texts (translations/en.yaml), so `light.living_room_firmware_language`
+# looks the same on every device.
 #
-#   1. `language` substitution, e.g. `language: de` in your device file or
-#      `esphome -s language de run ...`                       (explicit choice)
-#   2. time zone of the ESPHome server: TZ                     (Europe/Berlin -> de)
-#      The Home Assistant ESPHome app always gets the HA time zone as TZ, so
-#      the language follows the time zone set in Home Assistant.
-#   3. locale of the build host: LC_ALL, LC_MESSAGES, LANG     (de_DE.UTF-8 -> de)
-#      For builds outside Home Assistant without a TZ variable.
-#   4. English
+# What follows the language is the name an entity is shown with. The
+# `localization` component (components/localization) holds the translations
+# (translations/<code>.yaml) and, while the device starts, replaces the names
+# of all entities with the ones of the language chosen in the "Firmware
+# Language" select. The choice is kept in the flash, the device restarts after
+# it. Names without a translation stay English.
 #
-# English is always loaded underneath the selected language, so a missing key
-# in a translation silently falls back to English.
+# `language` is the language until one is chosen, e.g. `language: de` in your
+# device file. It stays English by default: Home Assistant makes the entity IDs
+# from the names it sees when it adopts a device, so a device that starts in
+# English gets English IDs, and switching the language afterwards renames the
+# entities without touching their IDs.
 #
 # Adding a language: copy translations/en.yaml to translations/<code>.yaml,
-# translate it, add the code to `translation_languages` and its time zones to
-# `translation_timezones` below.
+# translate it and set lang_key_language_name. It shows up in the select by
+# itself.
 
 substitutions:
-  language: auto
-
-  translation_languages: [en, de]
-  translation_timezones:
-    Europe/Berlin: de
-    Europe/Busingen: de
-    Europe/Vaduz: de
-    Europe/Vienna: de
-    Europe/Zurich: de
-
-  # Raw values from the build environment ("unset" if the variable is missing).
-  build_env_lc_all: !env_var LC_ALL unset
-  build_env_lc_messages: !env_var LC_MESSAGES unset
-  build_env_lang: !env_var LANG unset
-  build_env_tz: !env_var TZ unset
-
-  # The folded blocks (>-) below are joined into one line by YAML, they are
-  # only split up for readability.
-
-  # "de_DE.UTF-8" -> "de", "C.UTF-8" -> "c" (not a known language, ignored)
-  translation_locale: >-
-    ${ build_env_lc_all if build_env_lc_all not in ['', 'unset']
-    else build_env_lc_messages if build_env_lc_messages not in ['', 'unset']
-    else build_env_lang }
-  translation_locale_language: >-
-    ${ (translation_locale.split('.')[0].split('@')[0].split('_')[0]) | lower }
-  translation_timezone_language: >-
-    ${ translation_timezones[build_env_tz] if build_env_tz in translation_timezones else 'unset' }
-
-  translation_language: >-
-    ${ language if language in translation_languages
-    else translation_timezone_language if translation_timezone_language in translation_languages
-    else translation_locale_language if translation_locale_language in translation_languages
-    else 'en' }
-  translation_language_source: >-
-    ${ 'substitution' if language in translation_languages
-    else 'time zone ' ~ build_env_tz if translation_timezone_language in translation_languages
-    else 'locale ' ~ translation_locale if translation_locale_language in translation_languages
-    else 'fallback' }
+  language: en
 
 packages:
-  # Declaration order matters: the later package wins, the earlier one only
-  # fills the gaps. So English goes first.
-  fallback_strings: !include ../translations/en.yaml
-  strings: !include ../translations/${translation_language}.yaml
+  strings: !include ../translations/en.yaml
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [localization]
+
+localization:
+  id: localization_hub
+  default_language: ${language}
+
+select:
+  - platform: localization
+    id: firmware_language
+    name: ${lang_key_firmware_language}
 
 esphome:
   on_boot:
     - priority: -100
       then:
-        - logger.log: "Firmware language: ${translation_language} (${translation_language_source})"
+        - logger.log:
+            format: "Firmware language: %s"
+            args: [id(localization_hub).language_name(id(localization_hub).language())]

@@ -1,0 +1,55 @@
+name: Set up the tools
+description: >-
+  Python and the tools the workflows need, and a virtual environment with the
+  given pip packages. Works on both kinds of Gitea runner: an Alpine Linux host
+  (host executor, no Python and no Docker), where the environment stays and is
+  reused by the next run, so ESPHome and PlatformIO are installed and
+  downloaded only once, and a Debian/Ubuntu job container (Docker executor,
+  e.g. docker.gitea.com/runner-images:ubuntu-latest), which starts empty.
+
+inputs:
+  pip:
+    description: pip packages for the virtual environment, separated by spaces
+    default: ""
+  venv:
+    description: name of the virtual environment, one per set of packages
+    default: default
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PIP: ${{ inputs.pip }}
+        VENV_NAME: ${{ inputs.venv }}
+      run: |
+        # Jobs run side by side on the same runner: one sets up, the others wait.
+        (
+          flock 9
+
+          if command -v apk > /dev/null; then
+
+            # gcompat and libstdc++ let the glibc toolchains of PlatformIO run on Alpine (musl).
+            apk add --no-cache python3 py3-pip zip shellcheck build-base gcompat libstdc++ musl-obstack git jq > /dev/null
+          else
+
+            # Debian/Ubuntu: apt only runs when a package is missing, the package lists take a while.
+            packages="python3 python3-venv python3-pip zip shellcheck build-essential git jq"
+            # shellcheck disable=SC2086
+            missing="$(for package in $packages; do dpkg -s "$package" > /dev/null 2>&1 || echo "$package"; done)"
+            if [ -n "$missing" ]; then
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -qq
+              # shellcheck disable=SC2086
+              apt-get install -y -qq --no-install-recommends $missing > /dev/null
+            fi
+          fi
+
+          venv="/opt/lsc-venv-$VENV_NAME"
+          [ -x "$venv/bin/python" ] || python3 -m venv "$venv"
+          if [ -n "$PIP" ]; then
+            # shellcheck disable=SC2086
+            "$venv/bin/pip" install -q --upgrade $PIP
+          fi
+        ) 9> /tmp/lsc-setup.lock
+        echo "/opt/lsc-venv-$VENV_NAME/bin" >> "$GITHUB_PATH"

@@ -4,11 +4,12 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace esphome::tuya_profile {
 
-// What a pin does. Names as in lib/starter/candidates.yaml.
+// What a pin does. Names as in lib/custom_firmware/candidates.yaml.
 enum class Role : uint8_t {
   RELAY,
   LED,
@@ -66,6 +67,10 @@ struct TuyaDatapoint {
   int32_t scale{0};
   int32_t max_length{0};
   std::vector<std::string> range;
+
+  // From a schema of the cache only (the name the Tuya cloud gives it, e.g. switch_led / "Switch").
+  std::string code;
+  std::string name;
 };
 
 // Everything the original firmware left that tells what the device is.
@@ -74,6 +79,9 @@ struct TuyaDatapoint {
 struct TuyaConfig {
   bool found{false};
   uint32_t address{0};
+
+  // Every storage in the flash: where it starts, how many data blocks it has.
+  std::vector<std::pair<uint32_t, size_t>> storage_areas;
 
   // user_param_key: the hardware setup (pins, light type, ...), as stored
   // and parsed.
@@ -93,13 +101,40 @@ struct TuyaConfig {
   // whether: the network itself is read by read_tuya_config() on request.
   bool has_wifi{false};
 
-  // From the device info (gw_di): product key, firmware versions.
+  // From the device info (gw_di): product key, firmware versions. Without gw_di there is no product key:
+  // the factory product of gw_bi (fac_pin) is another number (the Mousepad and the Panel Lights share a
+  // product key, and each has its own factory product), so it does not stand in for it.
   std::string product_key;
+  std::string firmware_key;     // firmk: the firmware family the product was built from (differs from pk on own products)
+  std::string factory_product;  // gw_bi fac_pin: the product of the production line
   std::string firmware_version;
   std::string schema_id;
+  std::string base_version;      // bv: version of the Tuya base (40.00)
+  std::string protocol_version;  // pv
+  std::string lan_version;       // lpv
+  std::string cad_version;       // cadv
+  std::string cd_version;        // cdv
+  std::vector<std::pair<uint32_t, std::string>> mcu_versions;  // mst_tp_N / mst_ver_N: type and version of a sub-MCU
 
-  // The datapoints, only there when the device was paired with the cloud.
+  // Where the device was made for and set up for.
+  std::string chip_env;         // em_sys_env: the chip the firmware was built for
+  std::string factory_country;  // kv.ccode.mf
+  std::string active_country;   // kv.ccode.avtive (sic)
+  std::string region;           // region of the WiFi settings (EU), not the network
+  std::string original_ap;      // the hotspot of the original firmware without the part of the MAC (SmartLife)
+  int32_t sm_mode{-1};          // key_sm_mode: how pairing works
+  std::string wf_start_mode;    // wf_start_md
+
+  // The names of everything in the storage (not the contents).
+  std::vector<std::string> storage_names;
+
+  // The datapoints, only there when the device was paired with the cloud, or the schema of the product is
+  // in the cache built into the firmware (schema_source "cache").
   std::vector<TuyaDatapoint> datapoints;
+  std::string schema_source;  // storage, cache
+  std::string category;       // Tuya category of the product, e.g. dd
+  std::string category_name;
+  std::string product_name;
 };
 
 // The WiFi network the original firmware was set up for (gw_wsm). Secret:
@@ -132,6 +167,14 @@ TuyaConfig parse_user_param_key(const std::map<std::string, std::string> &values
 
 // The datapoints of a schema (a JSON array).
 std::vector<TuyaDatapoint> parse_schema(const std::string &json);
+
+// The schemas of products the schema service answered, built into the firmware (docs/products/schemas of the
+// repository, the same files tools/tuya_profile.py keeps): a device that was never paired with the cloud has no
+// schema in its flash, this finds it by the schema ID. No server needed.
+void register_schema(const std::string &schema_id, const std::string &json);
+
+// Fills `datapoints` (and the category) of a config that has none from the cache. True when it did.
+bool apply_cached_schema(TuyaConfig &config);
 
 // The configuration as lines of text, for the log.
 std::vector<std::string> describe(const TuyaConfig &config);

@@ -1,0 +1,66 @@
+# Light groups without YAML and without Home Assistant (components/light_group).
+#
+# Put the same name with a number into "Light Group" on every device of a group:
+#
+#   Living Room Light Bar 1     the light bar left of the TV
+#   Living Room Light Bar 2     the one on the right
+#
+# Device 1 then shows one more light, "Living Room Light Bar": it switches both
+# (colour, white tone, brightness, on / off) by UDP broadcast in the local
+# network. Each device keeps its own light as well. A name without a number puts
+# the device into the group too, without the light of the group.
+#
+# "Light Group" left empty: the device name does the same. A device built as
+# `living-room-light-bar-2` (friendly name "Living Room Light Bar 2") is member
+# 2 of "Living Room Light Bar" without typing anything.
+
+substitutions:
+  # The UDP port of the groups, the same on every device of the network.
+  light_group_port: "18522"
+
+external_components:
+  - source: ${firmware_components_source}
+    components: [light_group]
+
+udp:
+  - id: light_group_udp
+    port: ${light_group_port}
+    on_receive:
+      - lambda: id(light_group_hub)->handle(data);
+
+light_group:
+  id: light_group_hub
+  light_id: main_light
+  udp_id: light_group_udp
+  group_text: light_group_name
+  members_sensor: light_group_members
+
+text:
+  - platform: template
+    id: light_group_name
+    name: ${lang_key_light_group}
+    icon: mdi:lightbulb-group-outline
+    entity_category: config
+    mode: text
+    max_length: 64
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+
+text_sensor:
+  # Who is in the group, on device 1: "2: Living Room Light Bar 1, Living Room Light Bar 2".
+  - platform: template
+    id: light_group_members
+    name: ${lang_key_light_group_members}
+    icon: mdi:lightbulb-group
+    entity_category: diagnostic
+    update_interval: never
+
+light:
+  # The light of the group, named after the group while the device starts. Only on member 1.
+  - platform: light_group
+    id: light_group_light
+    name: ${lang_key_light_group}
+    icon: mdi:lightbulb-group
+    restore_mode: ALWAYS_OFF
+    default_transition_length: ${light_transition_length}

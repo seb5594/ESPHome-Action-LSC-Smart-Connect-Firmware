@@ -10,13 +10,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
   device_product_name: LED Strip (20 m)
   device_product_names: { de: LED-Streifen (20 m) }
   device_product_id: 3218153
+  device_firmware_build:  2
   device_researched_by: BasvanderHelm
   device_reference:     https://github.com/BasvanderHelm/LSC-in-ESP-Home
 

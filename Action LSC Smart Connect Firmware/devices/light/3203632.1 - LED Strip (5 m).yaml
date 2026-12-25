@@ -14,13 +14,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  light: !include ../../lib/light/addressable/led_strip.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: light/addressable/led_strip
+
   device_product_name: LED Strip (5 m)
   device_product_names: { de: LED-Streifen (5 m) }
   device_product_id: 3203632.1
+  device_firmware_build:  2
   device_researched_by: twoenter, BasvanderHelm
   device_reference:     https://devices.esphome.io/devices/LSC-ledstrip-rgbic-cctic/
 

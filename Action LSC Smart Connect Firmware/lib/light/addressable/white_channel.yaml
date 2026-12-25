@@ -1,0 +1,27 @@
+# One white channel next to an addressable strip: a PWM pin of its own, a second light "White" beside the pixels.
+# For lights of the Tuya category 0504 (RGB + cold white: the pixels are RGB ICs, c_pin is the white channel), e.g.
+# the Panel Lights.
+#
+# Set device_pin_cold_white. The PWM limits are those of ../pwm/settings.yaml (1000 Hz as the Tuya configuration says).
+# A channel that is lit the other way round (c_lv 0) needs `inverted: true` in the device file's own output.
+
+packages:
+  settings: !include ../pwm/settings.yaml
+
+output:
+  - platform: libretiny_pwm
+    id: output_cold_white
+    pin: ${device_pin_cold_white}
+    frequency: ${device_pwm_frequency}
+    min_power: ${device_pwm_min_power}
+    max_power: ${device_pwm_max_power}
+    zero_means_zero: true
+
+light:
+  - platform: monochromatic
+    id: white_channel
+    name: ${lang_key_white_channel}
+    output: output_cold_white
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 0s
+    icon: mdi:lightbulb-outline

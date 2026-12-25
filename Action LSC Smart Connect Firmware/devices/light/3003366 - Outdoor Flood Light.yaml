@@ -1,0 +1,56 @@
+# LSC Smart Connect Outdoor Flood Light (Action 3003366)
+# tunable white on two PWM pins, WB3S module (BK7231T).
+#
+# EXPERIMENTAL, not tested with this project yet: made by tools/cloudcutter_profile.py from the pins of
+# the original firmware in the Tuya Cloudcutter database (lsc-3003366-oudoor-flood-light.json),
+# nobody has run this firmware on the device. Check every pin before it goes anywhere near a device.
+# Research: the tuya-cloudcutter project and the people who add devices to its database, https://tuya-cloudcutter.github.io/
+#
+# Database entry
+#   firmware profile: oem-bk7231s-light2-pir-mk-1.0.8-sdk-2.0.0-30.06
+#   category: 0502
+#   cmod: cw
+#   module: WB3S
+#   pwmhz: 1000
+#
+# The datapoint schema of the original firmware (schema id 000001ywi7):
+#
+#    20  bool    rw
+#    21  enum    rw  0 white, 1 colour
+#    22  value   rw  10..1000 step 1 scale 0
+#    23  value   rw  0..1000 step 1 scale 0
+#    28  string  wr  max 255
+#    51  enum    rw  0 auto, 1 manual
+#    52  enum    ro  0 pir, 1 none
+#    53  enum    rw  0 2000lux, 1 300lux, 2 50lux, 3 10lux, 4 5lux, 5 now
+#    54  enum    rw  0 low, 1 middle, 2 high
+#    55  value   rw  5..3600 step 1 scale 0
+#    56  bool    rw
+#    57  value   ro  0..480 step 1 scale 0
+#    58  value   rw  1..480 step 1 scale 0
+#    59  value   rw  0..1000 step 1 scale 0
+#
+# Pins of the configuration that this file does not use:
+#   P7   alarm_pin
+#   P1   ir_pin
+#   P14  led_pin
+#   P6   pir_pin
+#   P24  relay_pin
+#   P26  sense_pin
+
+packages:
+  device: !include ../../lib/device.yaml
+
+substitutions:
+  device_chip: bk7231t
+  device_type: light/pwm/cwww
+
+  device_product_name: Outdoor Flood Light
+  # device_product_names: { de: <name in German> }
+  device_product_id: 3003366
+  device_firmware_build:  2
+  device_researched_by: Tuya Cloudcutter
+  device_reference:     https://tuya-cloudcutter.github.io/
+
+  device_pin_cold_white: P8
+  device_pin_warm_white: P9

@@ -33,6 +33,7 @@ static void count_edge(void *counter) { (*static_cast<volatile uint32_t *>(count
 void Hardware::listen(uint8_t pin, bool pull_up) {
   if (pin >= MAX_PINS)
     return;
+  ESP_LOGV(TAG, "P%u: listening%s", pin, pull_up ? " with pull-up" : ", floating");
   pinMode(pin, pull_up ? INPUT_PULLUP : INPUT);
   edge_counters[pin] = 0;
   attachInterruptParam(pin, count_edge, CHANGE, (void *) &edge_counters[pin]);
@@ -51,6 +52,7 @@ void Hardware::drive(uint8_t pin, bool high) {
 }
 
 void Hardware::release(uint8_t pin) {
+  ESP_LOGV(TAG, "P%u: released (%u edges counted)", pin, unsigned(pin < MAX_PINS ? edge_counters[pin] : 0));
   detachInterrupt(pin);
   pinMode(pin, INPUT);
   this->used_.erase(pin);
@@ -66,11 +68,15 @@ void Hardware::release_all() {
 // UART1 (P10/P11 on the Beken chips), where every Tuya MCU of this project
 // sits. Only built for chips that have such a device.
 bool Hardware::serial_begin(uint32_t baud) {
+  ESP_LOGV(TAG, "UART1 open at %u baud", unsigned(baud));
   Serial1.begin(baud);
   return true;
 }
 
-void Hardware::serial_end() { Serial1.end(); }
+void Hardware::serial_end() {
+  ESP_LOGV(TAG, "UART1 closed");
+  Serial1.end();
+}
 
 void Hardware::serial_write(const uint8_t *data, size_t length) { Serial1.write(data, length); }
 

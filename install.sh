@@ -2,7 +2,7 @@
 # Installs the firmware folder into your ESPHome configuration and creates
 # device files, for the Terminal app of Home Assistant or any Linux shell.
 #
-#   curl -fsSL https://raw.githubusercontent.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/main/install.sh | sh
+#   curl -fsSL https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/raw/branch/main/install.sh | sh
 #       install or update "Action LSC Smart Connect Firmware" (latest release)
 #
 #   ... | sh -s -- list
@@ -26,7 +26,7 @@ set -eu
 REPOSITORY="seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware"
 FOLDER="Action LSC Smart Connect Firmware"
 ASSET="Action-LSC-Smart-Connect-Firmware.zip"
-SELF="curl -fsSL https://raw.githubusercontent.com/$REPOSITORY/main/install.sh | sh -s --"
+SELF="curl -fsSL https://gitea.seb5594.xyz/$REPOSITORY/raw/branch/main/install.sh | sh -s --"
 
 ref=""
 dir=""
@@ -72,9 +72,9 @@ install() {
   if [ -n "$url" ]; then
     :
   elif [ -z "$ref" ]; then
-    url="https://github.com/$REPOSITORY/releases/latest/download/$ASSET"
+    url="https://gitea.seb5594.xyz/$REPOSITORY/releases/latest/download/$ASSET"
   else
-    url="https://github.com/$REPOSITORY/archive/$ref.zip"
+    url="https://gitea.seb5594.xyz/$REPOSITORY/archive/$ref.zip"
   fi
   say "Downloading $url"
   download "$url" "$work/firmware.zip" || fail "download failed"
@@ -110,7 +110,7 @@ list_devices() {
   [ -d "$esphome_dir/$FOLDER" ] || fail "not installed yet, run without a command first"
   device_files | while read -r file; do
     title=$(basename "$file" .yaml)
-    chip=$(sed -n 's#^ *board: !include .*/boards/\([a-z0-9]*\)\.yaml.*#\1#p' "$file")
+    chip=$(sed -n 's#^ *device_chip: *\([a-z0-9]*\).*#\1#p; s#^ *board: !include .*/boards/\([a-z0-9]*\)\.yaml.*#\1#p' "$file" | head -n 1)
     case "$file" in */incomplete/*) note=" (unfinished)" ;; *) note="" ;; esac
     printf '%-9s %s%s\n' "${chip:-?}" "$title" "$note"
   done | sort -b -k2

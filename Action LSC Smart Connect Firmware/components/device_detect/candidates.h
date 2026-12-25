@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -11,12 +12,13 @@ namespace esphome::device_detect {
 
 // What a pin does on a device: the roles of tuya_profile, which reads them
 // from the Tuya configuration. The names are the ones of
-// lib/starter/candidates.yaml, written by scripts/devices.py.
+// lib/custom_firmware/candidates.yaml, written by scripts/devices.py.
 using tuya_profile::Role;
 using tuya_profile::role_name;
 
 // What the device is, as its owner would say it.
 enum class Kind : uint8_t { LIGHT, SOCKET, SIREN, OTHER };
+const char *kind_name(Kind kind);
 
 struct Pin {
   uint8_t number;
@@ -26,7 +28,7 @@ struct Pin {
   uint8_t order;
 };
 
-// A device the starter can install: one release build.
+// A device the Action Smart-Home Custom Firmware can install: one release build.
 struct Candidate {
   std::string build;
   std::string name;
@@ -51,6 +53,7 @@ struct Candidate {
 
 // What the user sees when a pin of a light is switched on.
 enum class Colour : uint8_t { RED, GREEN, BLUE, COLD_WHITE, WARM_WHITE, WHITE, NOTHING };
+const char *colour_name(Colour colour);
 
 // The candidates and what each finding leaves of them. All decisions are
 // here, without hardware, so they can be tested on their own.
@@ -65,6 +68,12 @@ class Candidates {
 
   // How many different firmwares are still possible.
   size_t alive_groups() const;
+
+  // Called for every device a finding rules out, with the reason. Unset (the
+  // tests, a firmware without debug log) nothing is explained and nothing
+  // costs time.
+  using Trace = std::function<void(const Candidate &dropped, const std::string &reason)>;
+  void set_trace(Trace trace) { this->trace_ = std::move(trace); }
 
   // --- safety: what the detection may do with a pin --------------------------
 
@@ -137,10 +146,14 @@ class Candidates {
   bool only_tuya_mcu() const;
 
  protected:
-  void keep_(const std::vector<bool> &keep);
+  // Why device `index` doesn't fit: only asked for while tracing.
+  using Reason = std::function<std::string(size_t index)>;
+
+  void keep_(const std::vector<bool> &keep, const Reason &why);
   std::vector<uint8_t> pins_with_role_(Role role) const;
 
   std::vector<Candidate> all_;
+  Trace trace_;
 };
 
 }  // namespace esphome::device_detect

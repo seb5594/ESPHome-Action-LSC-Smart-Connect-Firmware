@@ -101,11 +101,13 @@ def wifi_settings(encoding):
     return f'{{"ssid":"{WIFI_SSID}","passwd":"{WIFI_PASSWORD}"}}'
 
 
-def flash_image(user_param_key, address=0x1EE000, schema=False, wifi="plain", baud_cfg=None):
+def flash_image(user_param_key, address=0x1EE000, schema=False, wifi="plain", baud_cfg=None, protected_address=None):
+
+    # pk and firmk are no secrets (the reader logs both) and, as on most devices, the same key.
     values = {
         "gw_bi": f'{{"uuid":"{SECRET_MARKER}","psk_key":"{SECRET_MARKER}","auth_key":"{SECRET_MARKER}"}}'.encode(),
         "gw_di": (
-            f'{{"id":"{SECRET_MARKER}","swv":"1.1.8","bv":"40.00","pk":"keyabcdefgh1234","firmk":"{SECRET_MARKER}"'
+            f'{{"id":"{SECRET_MARKER}","swv":"1.1.8","bv":"40.00","pk":"keyabcdefgh1234","firmk":"keyabcdefgh1234"'
             + (',"s_id":"sch123"' if schema else "") + "}"
         ).encode(),
         "user_param_key": user_param_key.encode(),
@@ -123,6 +125,11 @@ def flash_image(user_param_key, address=0x1EE000, schema=False, wifi="plain", ba
     storage = key_block() + b"".join(blocks)
     image = bytearray(b"\xff" * FLASH_SIZE)
     image[address:address + len(storage)] = storage
+    if protected_address is not None:
+        # A Tuya T1 (BK7238) keeps the factory data in a second storage of its own, with the same key: the identity
+        # of the device (gw_bi) and no configuration. It sits before the main one (0x1E4000, the main one 0x1F5000).
+        protected = key_block() + data_block(1, {"gw_bi": values["gw_bi"], "gw_wsm": wifi_settings("none").encode()})
+        image[protected_address:protected_address + len(protected)] = protected
     return bytes(image)
 
 
@@ -134,9 +141,10 @@ def main():
     parser.add_argument("--schema", action="store_true", help="add a datapoint schema, like a paired device")
     parser.add_argument("--wifi", choices=["plain", "base64", "none"], default="plain")
     parser.add_argument("--baud-cfg", type=int)
+    parser.add_argument("--protected", type=lambda text: int(text, 0), help="address of a second, protected storage with the factory data only")
     args = parser.parse_args()
     with open(args.output, "wb") as handle:
-        handle.write(flash_image(args.user_param_key, args.address, args.schema, args.wifi, args.baud_cfg))
+        handle.write(flash_image(args.user_param_key, args.address, args.schema, args.wifi, args.baud_cfg, args.protected))
 
 
 if __name__ == "__main__":

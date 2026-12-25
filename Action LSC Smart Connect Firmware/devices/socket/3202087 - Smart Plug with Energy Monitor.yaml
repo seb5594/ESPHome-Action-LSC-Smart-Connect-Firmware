@@ -10,13 +10,16 @@
 # it goes.
 
 packages:
-  board: !include ../../lib/boards/bk7231n.yaml
-  socket: !include ../../lib/socket/power_socket.yaml
+  device: !include ../../lib/device.yaml
 
 substitutions:
+  device_chip: bk7231n
+  device_type: socket/power_socket
+
   device_product_name: Smart Plug with Energy Monitor
   device_product_names: { de: Smarte Steckdose mit Verbrauchsmessung }
   device_product_id: 3202087
+  device_firmware_build:  2
   device_researched_by: Virusmater
   device_reference:     https://devices.esphome.io/devices/LSC-Plug-With-Monitoring/
 

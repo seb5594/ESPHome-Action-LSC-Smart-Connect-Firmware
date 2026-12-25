@@ -31,6 +31,27 @@ class ReadDevicesTest(unittest.TestCase):
                 self.assertIn(device.kind, devices.KINDS)
                 self.assertTrue(device.chip)
 
+    def test_device_files_name_chip_and_type_only_through_lib_device(self):
+        # The device file names no file of lib/ but lib/device.yaml: board and kind come from device_chip and
+        # device_type, so the library can move without touching the devices.
+        for device in devices.read_devices():
+            lines = [line for line in device.path.read_text(encoding="utf-8").splitlines()
+                     if not line.lstrip().startswith("#")]
+            if not any("lib/device.yaml" in line for line in lines):
+                continue
+            with self.subTest(device=device.relative_path):
+                self.assertFalse([line for line in lines if "lib/boards/" in line])
+                chip, kind = device.substitutions["device_chip"], device.substitutions["device_type"]
+                if "${" not in str(chip):
+                    self.assertTrue((devices.FIRMWARE_DIR / "lib" / "boards" / f"{chip}.yaml").is_file(), chip)
+                self.assertTrue((devices.FIRMWARE_DIR / "lib" / f"{kind}.yaml").is_file(), kind)
+
+    def test_pins_are_written_one_way(self):
+        # P8, not P08: one spelling, so a pin can be searched for and compared as text.
+        for device in devices.read_devices():
+            with self.subTest(device=device.relative_path):
+                self.assertNotRegex(device.path.read_text(encoding="utf-8"), r"\bP0[0-9]\b")
+
     def test_chip_of_every_variant(self):
         self.assertEqual(find("2578685").chip, "BK7231T / BK7231N")
 
@@ -58,7 +79,9 @@ class ReadDevicesTest(unittest.TestCase):
     def test_status(self):
         self.assertTrue(find("3207958").tested)
         self.assertFalse(find("3218153").tested)
-        self.assertTrue(find("3200654.1").incomplete)
+        self.assertFalse(find("3207853").incomplete)
+        self.assertFalse(find("3207853").tested)
+        self.assertTrue(any(device.incomplete for device in devices.read_devices()))
 
 
 class CatalogTest(unittest.TestCase):
@@ -107,13 +130,78 @@ class OutputTest(unittest.TestCase):
         text = "## One\n```\n## Not a heading\n```\n### Two: sub\n"
         self.assertEqual(devices.table_of_contents(text), "- [One](#one)\n  - [Two: sub](#two-sub)")
 
-    def test_release_builds_cover_every_variant_and_skip_unfinished_devices(self):
+    def matrix(self, **arguments):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            devices.command_matrix()
-        names = {build["name"] for build in json.loads(output.getvalue())}
+            devices.command_matrix(**arguments)
+        return json.loads(output.getvalue())
+
+    def test_device_builds_cover_every_variant_and_skip_unfinished_devices(self):
+        names = {build["name"] for build in self.matrix(devices="all")}
         self.assertTrue({"2578685-bk7231t", "2578685-bk7231n", "2578685-wb2s", "3207958"} <= names)
-        self.assertNotIn("3200654.1", names)
+        unfinished = {device.article for device in devices.read_devices() if device.incomplete}
+        self.assertFalse(names & unfinished)
+        self.assertTrue({"3225458", "3221699"} <= names)
+
+    def test_a_release_builds_only_the_starters(self):
+        builds = self.matrix(starters=True)
+        self.assertEqual(
+            sorted(build["file"] for build in builds),
+            ["action-lsc-smart-custom-firmware-" + chip for chip in sorted(devices.STARTER_CHIPS)],
+        )
+        self.assertTrue(all(build["starter"] for build in builds))
+
+    def test_a_release_builds_the_dump_firmware_first(self):
+        builds = self.matrix(starters=True, dumps=True)
+        self.assertEqual(
+            [build["file"] for build in builds[:5]],
+            ["tuya-dump-firmware-" + chip for chip in devices.DUMP_BOARDS],
+        )
+        self.assertEqual({build["dump"] for build in builds[:5]}, set(devices.DUMP_BOARDS.values()))
+        self.assertTrue(all(not build["starter"] for build in builds[:5]))
+        self.assertTrue(all(build["starter"] and not build["dump"] for build in builds[5:]))
+        self.assertEqual(len(builds), len(devices.DUMP_BOARDS) + len(devices.STARTER_CHIPS))
+
+    def test_nothing_is_built_unless_asked_for(self):
+        self.assertEqual(self.matrix(), [])
+
+    def test_devices_by_name_or_article(self):
+        self.assertEqual({build["name"] for build in self.matrix(devices="3207958")}, {"3207958"})
+        by_article = {build["name"] for build in self.matrix(devices="2578685")}
+        self.assertTrue({"2578685-bk7231t", "2578685-wb2s"} <= by_article)
+
+    def test_limit_spreads_a_long_list_over_runs(self):
+        self.assertEqual(len(self.matrix(devices="all", limit=3)), 3)
+
+    def test_missing_needs_the_list_of_published_files(self):
+        with self.assertRaises(SystemExit):
+            self.matrix(devices="missing")
+
+    def test_files_of_the_devices_name_chip_build_product_and_version(self):
+        for build in self.matrix(devices="all"):
+            self.assertRegex(build["file"], r"^[a-z0-9]+-[^ ]+-action-[a-z0-9-]+-esphome-firmware-[0-9.]+-by-seb5594$")
+            self.assertTrue(build["file"].startswith(f"{build['chip']}-{build['name']}-action-"))
+            self.assertTrue(build["file"].endswith("-esphome-firmware-" + build["version"] + "-by-seb5594"))
+            self.assertEqual(build["manifest"], build["name"])
+            self.assertTrue(build["tag"].startswith(build["name"] + "-"))
+
+    def test_product_slug(self):
+        self.assertEqual(devices.product_slug("LSC Smart Connect Power Strip (3 Sockets + 2 USB)"),
+                         "lsc-smart-connect-power-strip-3-sockets-2-usb")
+
+    def test_missing_leaves_out_the_devices_manifest_json_holds(self):
+        import tempfile
+        everything = self.matrix(devices="all")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "existing.txt"
+            path.write_text(everything[0]["name"] + chr(10), encoding="utf-8")
+            names = [b["name"] for b in self.matrix(devices="missing", existing=str(path))]
+        self.assertNotIn(everything[0]["name"], names)
+        self.assertEqual(len(names), len(everything) - 1)
+
+    def test_every_device_has_its_own_tag(self):
+        tags = [build["tag"] for build in self.matrix(devices="all")]
+        self.assertEqual(len(tags), len(set(tags)))
 
 
 if __name__ == "__main__":

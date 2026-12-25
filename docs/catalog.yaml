@@ -14,30 +14,34 @@
 #             estimate from the forum thread number. Close to the release
 #             date at Action, the products sell for a few years.
 #   chip      when the board file doesn't tell the whole story (a second chip)
+#   until     end of the sale, same form as `since` (empty = still on sale or not known; scripts/devices.py then estimates)
 #   aliases   other numbers on the box or the label (LSC model numbers 970xxx)
 #   note      shown in the overview
+#   image     file name of a photo of the box in the images/ folder of the Tuya Cloudcutter website
+#             (https://tuya-cloudcutter.github.io/images/). Hotlinked, nothing is stored here. Only
+#             photos that show the packaging and nothing else: look at the picture before you add it.
 
 devices:
   "2578677": { module: CB2S, since: 2021-10, aliases: [970764] }
-  "2578685": { module: CB2S / WB2S, since: 2022-11 }
+  "2578685": { module: CB2S / WB2S, since: 2022-11, image: lsc-2578685-970766-smart-plug-cb2s-v1.1.8.jpg }
   "3000272": { module: on PCB / WB2L, since: 2020-12, aliases: [970715, 970716] }
   "3007213.2": { module: CB2S, since: ~2024 }
   "3017060": { chip: BK7231N + ESP32, module: CBU, since: 2025, note: "LED strip around the TV, wall washer zones, no HDMI sync yet" }
   "3200074": { since: 2023-04 }
-  "3200654.1": { module: on PCB, since: ~2024, note: "unfinished: ESPHome has no LED driver for the LN882H yet" }
-  "3200719": { module: CB2L, since: ~2023 }
-  "3202086": { since: 2024-08, note: first version }
-  "3202086.2": { since: 2025-11, note: second version }
+  "3200654.1": { module: on PCB, since: ~2024, note: "colour zones through the project's own LN882H SPI driver, white channel with a LibreTiny fork that adds PWM for the LN882H" }
+  "3200719": { module: CB2L, since: ~2023, image: lsc-3200719-outdoor-flood-light.jpg }
+  "3202086": { since: 2024-08, note: first version, image: lsc-3202086-xxl-led-strip-v1.0.18.jpg }
+  "3202086.2": { since: 2025-11, note: second version, image: lsc-3202086-xxl-led-strip-v1.0.18.jpg }
   "3202086.3": { module: CBU, since: 2025-11, note: "third version, see [docs/devices/3202086.3](docs/devices/3202086.3/README.md)" }
-  "3202087": { module: CB2S, since: 2023-12 }
+  "3202087": { module: CB2S, since: 2023-12, image: lsc-3202087-plug-with-energy-monitoring-v1.3.5.jpg }
   "3202087.1": { module: T1-2S-NL, since: 2025-12 }
-  "3202087.2": { module: T1-2S-NL, since: 2026-06 }
+  "3202087.2": { module: T1-2S-NL, since: 2026-04 }
   "3202088": { module: WB2S, since: ~2024 }
   "3202887": { module: CB3S, since: 2024-12, note: "3 sockets + USB, one relay each" }
   "3202888": { module: CB3S, since: ~2024, note: "3 sockets + USB, one relay each" }
   "3203632.1": { since: 2025-09 }
-  "3204432": { module: on PCB, since: ~2024, note: newer version of the mood light }
-  "3206306": { module: on PCB, since: 2024-12 }
+  "3204432": { module: on PCB, since: ~2024, note: newer version of the mood light, image: lsc-3204432-moodlight-rgbw-bulb.jpg }
+  "3206306": { module: on PCB, since: 2024-12, image: lsc-3206306-ceiling-light-v1.0.6.jpg }
   "3206528": { since: 2024-12 }
   "3207958": { module: on PCB, since: ~2025 }
   "3211131": { since: 2025-01 }
@@ -46,17 +50,48 @@ devices:
   "3218223": { module: CBU, note: pins from the configuration of its original firmware }
   "3219270": { note: same strip as 3218153 }
   "3224757": { since: 2026-05, note: "8 scenes of the app + 5 guessed ones, scene explorer" }
+  "3225765": { module: T1 (BK7238), since: ~2026, note: "second generation of the HDMI Sync Box: pins read from the code of its original firmware" }
   "3225769": { module: T1-U-HL, since: ~2026, note: "zones of the HDMI Sync Box" }
+  "3225770": { module: T1-U-HL, since: ~2026, until: ~2026, note: "short-lived: gone from the Action website after a very short time" }
   "970719.1": { module: WBLC9, since: ~2024 }
-  "3004154": { module: CB3S, since: 2021-11, aliases: [970743] }
-  "3000342": { module: on PCB, since: ~2022, aliases: [970752] }
+  "3004154": { module: CB3S, since: 2021-11, aliases: [970743], image: lsc-3004154-970743-led-mood-light-bk7231n-v2.0.0.jpg }
+  "3000342": { module: on PCB, since: ~2022, aliases: [970752], image: lsc-3000342-led-strip-v2.0.0.jpg }
   "970762": { module: WB2S }
+  "3207853": { chip: unknown (BK7238 assumed), since: 2026, note: "new convector heater; chip and datapoints unknown, the file is there to find them (debug log)", image: "https://asset.action.com/image/upload/t_digital_product_image/w_480/3207853_8712879170389-111_01_o68zqz.webp" }
+  "0742978017955": { module: WBR3, since: 2021, note: "old model; Tuya WBR3 = Realtek RTL8720CF, datapoints from a Tasmota template; the UART pins of the MCU are not verified" }
+  "2578539": { module: WBLC5, note: "BP5758D LED driver, from the Cloudcutter database" }
+  "3000267": { module: WBLC5, note: "from the Cloudcutter database" }
+  "3000273": { module: WB2L, note: "newer version (BK7231T), from the Cloudcutter database; the first one has an ESP8266" }
+  "3001686": { module: WBLC5, note: "from the Cloudcutter database" }
+  "3001700": { module: WB3L, note: "from the Cloudcutter database" }
+  "3001702": { module: WBLC5, note: "from the Cloudcutter database" }
+  "3003366": { module: WB3S, since: 2022-01, note: "the light only; the motion sensor is not set up. From the Cloudcutter database" }
+  "3004919": { module: WBLC9, aliases: [970706], note: "version 2.9.6, from the Cloudcutter database; the newer versions have another LED driver" }
+  "3005364": { module: WB2S, note: "from the Cloudcutter database" }
+  "3005457": { module: CBU, note: "from the Cloudcutter database" }
+  "3006767": { module: WB2S, note: "from the Cloudcutter database" }
+  "3008407": { module: CBU, note: "from the Cloudcutter database" }
+  "3009188": { module: CB2L, note: "from the Cloudcutter database" }
 
 # Known devices without a device file. `chip` decides what is possible:
 # Beken (BK72xx), Realtek (RTL87xx) and ESP chips run ESPHome, LN882H only
 # partly, the ECR6600 not at all. Many of the old ESP8266 devices were sold
 # with Tuya modules that have to be swapped or reflashed over serial first.
 undocumented:
+  - { id: 3008407, kind: light, name: Digital LED Strip RGB + CCT 2x 5 m (other version), chip: BK7231N, module: on PCB, since: ~2024,
+      source: "https://www.elektroda.com/rtvforum/topic4090568.html" }
+  - { id: 3004919, kind: light, name: GU10 LED Spot RGB (other versions), chip: BK7231T, aliases: [970706],
+      source: "https://www.elektroda.com/rtvforum/viewtopic.php?p=20372474#20372474" }
+  - { id: 3202821, kind: light, name: Battletron RGB Gaming LED Strip, chip: BK7231N,
+      source: "https://www.elektroda.pl/news/news4019772.html" }
+  - { id: "-", kind: light, name: Ceiling Lamp (latest version), chip: unknown,
+      source: "https://www.elektroda.com/rtvforum/topic4162084.html" }
+  - { id: 3012731, kind: heater, name: Convector Heater 2000 W (older one, 2 heat settings, frost protection), chip: unknown,
+      note: "no datapoint list found anywhere; the IR Panel Heater has one",
+      source: "https://shop.action.com/en-nl/p/8712879155997/lsc-smart-connect-convector-heater" }
+  - { id: 3011633, kind: other, name: Pet Feeder with camera (4 l, night vision, 2-way audio), chip: unknown (Tuya camera),
+      note: "a Tuya camera device (category sp): not an ESPHome target as far as known; datapoints in the tuya-local issue",
+      source: "https://github.com/make-all/tuya-local/issues/2743" }
   - { id: 3225778, kind: light, name: RGBIC + CCTIC LED Strip 10 m (24 W), chip: LN882H, module: on PCB, since: ~2026,
       source: "https://www.elektroda.com/rtvforum/topic4185089.html" }
   - { id: 3208076.1, kind: light, name: GU10 LED Bulbs (3 pack), chip: BK7231N, module: CBLC5, since: ~2025,
@@ -71,10 +106,6 @@ undocumented:
       source: "https://devices.esphome.io/devices/LSC-Light-White-and-Color-Ambiance-2578539/" }
   - { id: 3007213, kind: light, name: Ceiling Light RGB + CCT (first version), chip: BK7231N, module: CB2S, since: 2022,
       source: "https://www.elektroda.com/rtvforum/topic3909154.html" }
-  - { id: 3008407, kind: light, name: Digital LED Strip RGB + CCT 2x 5 m, chip: BK7231N, module: on PCB, since: ~2024,
-      source: "https://www.elektroda.com/rtvforum/topic4090568.html" }
-  - { id: 3004919, kind: light, name: GU10 LED Spot RGB, chip: BK7231T, aliases: [970706],
-      source: "https://www.elektroda.com/rtvforum/viewtopic.php?p=20372474#20372474" }
   - { id: "-", kind: light, name: GU10 LED Spot RGB + CCT, chip: BK7231T, module: on PCB, since: ~2022,
       source: "https://www.elektroda.com/rtvforum/topic3937272.html" }
   - { id: "-", kind: light, name: Ceiling Lamp RGB + CCT, chip: BK7231T, module: WBLC5, since: ~2023,
@@ -91,13 +122,11 @@ undocumented:
       source: "https://www.elektroda.com/rtvforum/topic3933313.html" }
   - { id: 3006824, kind: light, name: Christmas Lights multicolour, chip: ESP8266, module: TYWE2S, since: 2021-12,
       source: "https://templates.blakadder.com/lsc_smart_connect_3006824.html" }
-  - { id: 3003366, kind: light, name: LED Flood Light with motion sensor, chip: BK7231T, module: WB3S, since: 2022-01,
-      source: "https://templates.blakadder.com/lsc_smart_connect_3003366.html" }
   - { id: 3005447, kind: light, name: Outdoor Wall Light up / down, chip: ESP8266, since: 2022-08,
       source: "https://templates.blakadder.com/lsc_smart_connect_3005447.html" }
   - { id: 3000842, kind: light, name: Ceiling Light White Ambiance 20 W, chip: ESP8266, since: 2020-07, aliases: [970789],
       source: "https://templates.blakadder.com/lsc_smart_connect_ceiling_light.html" }
-  - { id: 3000273, kind: light, name: LED Bulb A55 CCT 1400 lm, chip: ESP8266, since: 2020-10,
+  - { id: 3000273, kind: light, name: LED Bulb A55 CCT 1400 lm (first version), chip: ESP8266, since: 2020-10,
       source: "https://templates.blakadder.com/lsc_smart_connect_3000273.html" }
   - { id: "-", kind: light, name: Filament Bulbs A60, C35, G125, ST64, chip: ESP8266, since: 2019-09,
       source: "https://templates.blakadder.com/lsc_smart_connect_filament-ST64.html" }

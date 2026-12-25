@@ -10,6 +10,8 @@
 //   kind:light|socket|siren|other button:7  ir:26  colour:6:red
 //   safety                        prints the pins 0..31 that may be driven / pulled up
 // Prints the remaining builds after each step, "certain" when a step was.
+// With MATCH_TRACE set, every device a step rules out goes to stderr with its
+// reason: "out <build>: <reason>".
 
 #include <cstdio>
 #include <cstdlib>
@@ -48,6 +50,10 @@ static T lookup(const char *const (&names)[N], const std::string &name) {
 
 int main(int argc, char **argv) {
   Candidates candidates;
+  if (std::getenv("MATCH_TRACE") != nullptr)
+    candidates.set_trace([](const Candidate &dropped, const std::string &reason) {
+      std::fprintf(stderr, "out %s: %s\n", dropped.build.c_str(), reason.c_str());
+    });
   std::ifstream file(argv[1]);
   std::string line;
   while (std::getline(file, line)) {

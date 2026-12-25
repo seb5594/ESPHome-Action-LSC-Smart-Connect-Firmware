@@ -1,0 +1,248 @@
+# The keys of the Tuya `user_param_key` (the JSON the original firmware keeps in its
+# flash, see components/tuya_profile), as a lookup table for the device
+# detection of the Action Smart-Home Custom Firmware: what a key means, whether it says
+# something about the hardware, and how far that is known.
+#
+# Where the table comes from: OpenBeken's template importer (the pins, as in
+# components/tuya_profile/tuya_config.cpp), the profiles of the Tuya Cloudcutter
+# database (528 devices with a configuration, 39 of them from Action: how often
+# a key is there, which values it takes, with which other keys it comes, see
+# tools/user_param_keys.py), and the project's own devices. Nobody outside Tuya
+# publishes a specification, so every entry says how sure it is:
+#
+#   sure     the data leaves no doubt (e.g. a key ending in _pin holds a pin, category
+#            follows the colour mode in every one of 260 profiles)
+#   likely   the name and the values fit, nothing contradicts it, but nobody wrote it down
+#   guess    our best reading from the name and the values of the dumps and the database, said in the
+#            meaning and not checked: the first thing to validate when a device behaves oddly
+#   unknown  there is a key and values, and no meaning we could derive. Listed anyway,
+#            so a device with such a key is known to have a part nobody has understood.
+#
+# Fields:
+#   key / pattern   the key itself, or a regular expression for a family of keys (rl1_pin,
+#                   rl2_pin, ...). A pattern entry applies when no key entry matches.
+#   group           what part of the device it is about
+#   kind            pin | level | number | enum | flag | text | list | object
+#   meaning         one line
+#   use             how detection uses it:
+#                     identify  describes the hardware, goes into the fingerprint
+#                     pin       a pin of the board (role says which one)
+#                     tuning    behaviour of the firmware (brightness limits, fade, ...), no hardware
+#                     datapoint a datapoint number of the Tuya MCU
+#                     ignore    checksum, version, timing: differs between firmware builds of the same hardware
+#   role            for pins: the role of tuya_config.h that tuya_profile gives it (not yet
+#                   all of them: unlisted roles are in the log as "not handled")
+#   confidence      sure | likely | guess | unknown
+#   note            what else is worth knowing
+#
+# Several entries below are a deliberate "unknown": that is the finding.
+
+# --- identity of the device ---------------------------------------------------------------
+keys:
+  - { key: Jsonver, group: identity, kind: text, use: ignore, confidence: likely,
+      meaning: "Version of the configuration format (1.0.0, 1.1.8, ...), written by the firmware",
+      note: "jsonver, jv are the same key in the spelling of other firmware lines" }
+  - { key: jsonver, group: identity, kind: text, use: ignore, confidence: likely, meaning: "See Jsonver" }
+  - { key: jv, group: identity, kind: text, use: ignore, confidence: likely, meaning: "See Jsonver (switches, plugs)" }
+  - { key: module, group: identity, kind: text, use: identify, confidence: sure,
+      meaning: "Tuya module (CB2S, CB3S, WB3S, T1-U-HL, ...). Its prefix says the chip, see module_chips",
+      note: "Only the module, not the product: many products use the same module" }
+  - { key: crc, group: identity, kind: number, use: ignore, confidence: likely,
+      meaning: "Checksum of the configuration, differs with every edit",
+      note: "Not suitable for detection, even two units of one product differ" }
+  - { key: category, group: identity, kind: enum, use: identify, confidence: sure,
+      meaning: "Kind of light, in 260 of 260 profiles: 0501 = one colour (c), 0502 = cold + warm (cw), 0503 = RGB, 0504 = RGB + c, 0505 = RGB + c + w",
+      note: "1101, 1102 occur 3 times (strip with SPI driver, CW light): other class, not understood" }
+  - { key: wifi_cofig_ver, group: identity, kind: text, use: ignore, confidence: unknown, meaning: "Version of the WiFi part of the configuration (sic)" }
+  - { key: pairt, group: network, kind: number, use: ignore, confidence: likely, meaning: "Duration of the pairing mode in seconds (15 ... 360)" }
+  - { key: rstnum, group: network, kind: number, use: ignore, confidence: likely,
+      meaning: "Number of power cycles that put the light into pairing mode" }
+  - { key: rstcnt, group: network, kind: number, use: ignore, confidence: likely, meaning: "See rstnum (switches)" }
+  - { key: reset_t, group: network, kind: number, use: ignore, confidence: likely, meaning: "Seconds a button is held to reset, switches and plugs" }
+  - { key: rsthold, group: network, kind: number, use: ignore, confidence: likely, meaning: "See reset_t" }
+  - { key: net_t, group: network, kind: number, use: ignore, confidence: unknown, meaning: "Seconds, 180 or 300" }
+  - { key: net_type, group: network, kind: enum, use: ignore, confidence: unknown, meaning: "Only ever 0" }
+  - { key: bleonoff, group: network, kind: flag, use: ignore, confidence: likely, meaning: "Bluetooth on/off (BK7231N CB modules)" }
+  - { key: notdisturb, group: light_tuning, kind: flag, use: tuning, confidence: likely, meaning: "'Do not disturb': no light when the power returns" }
+
+# --- light: how the colours are made --------------------------------------------------------
+  - { key: cmod, group: light, kind: enum, use: identify, confidence: sure,
+      meaning: "Colour mode of the light: c, cw, rgb, rgbc, rgbcw (old firmware: a number)",
+      note: "Same information as category, 285 of 285 profiles agree" }
+  - { key: dmod, group: light, kind: enum, use: identify, confidence: likely,
+      meaning: "Driver of the LEDs: 0 = PWM on pins (193 of 194), 2 ... 7 = a chip on two wires (iicscl, iicsda; 35 profiles with 6, 15 with 2, 11 with 3, 5 with 4, 6 with 5, 3 with 7)",
+      note: "Which chip a number stands for (SM2135, BP5758D, ...) is not in the data. The currents (dccur, dwcur, drgbcur) and the channel keys (iicr, iicg, iicb, iicc, iicw) help to tell them apart, see the Tuya driver table in tools/tuya_profile.py" }
+  - { key: pwmhz, group: light, kind: number, use: identify, confidence: sure, meaning: "PWM frequency in Hz (1000 ... 18000)" }
+  - { key: cwmaxp, group: light, kind: number, use: tuning, confidence: likely, meaning: "Maximum power of cold/warm white in %" }
+  - { pattern: "^gm[kw][rgb]$", group: light_tuning, kind: number, use: tuning, confidence: likely,
+      meaning: "Gamma/correction per channel: gmkr, gmkg, gmkb for colour, gmwr, gmwg, gmwb for white (33 ... 100)" }
+  - { pattern: "^(brightmin|brightmax|colormin|colormax)$", group: light_tuning, kind: number, use: tuning, confidence: likely,
+      meaning: "Lowest/highest brightness (white) or colour value in %" }
+  - { pattern: "^(defbright|deftemp|defcolor|rstbr|rsttemp|rstcor)$", group: light_tuning, kind: number, use: tuning, confidence: likely,
+      meaning: "Value at power-on (def*) or after a reset by power cycles (rst*): brightness, colour temperature, colour (c, cw, r, g, b)" }
+  - { key: pmemory, group: light_tuning, kind: flag, use: tuning, confidence: likely, meaning: "Remember the state over a power loss" }
+  - { key: onoffmode, group: light_tuning, kind: enum, use: tuning, confidence: likely, meaning: "Fade or jump when switching on and off" }
+  - { key: onofftime, group: light_tuning, kind: number, use: tuning, confidence: likely, meaning: "Duration of that fade in ms" }
+  - { pattern: "^(rgbt|wt|cagt|remdmode|prodagain|title20|crcmode)$", group: light_tuning, kind: number, use: tuning, confidence: unknown,
+      meaning: "Present in almost every light profile, no meaning derivable (title20 is 0 or 1, the others small numbers)" }
+  - { key: ismusic, group: light, kind: flag, use: identify, confidence: likely, meaning: "The light has a microphone / music mode" }
+  - { key: aging, group: light_tuning, kind: flag, use: ignore, confidence: likely, meaning: "Ageing test of the factory" }
+  - { pattern: "^(tempstep|brightstep|scenespct|irstep|brifollow|cjccur|cjwcur|ehccur|ehwcur|rgbto[cw][hs]|segdim|swgmod|wgmod|scgmod|slidemod|brightmem)$",
+      group: light_tuning, kind: number, use: tuning, confidence: unknown, meaning: "Steps/time/limit of the remote and the scenes, not derivable" }
+
+# --- the pins ---------------------------------------------------------------------------------
+  - { pattern: "^(.+)_lv$", group: pins, kind: level, use: pin, confidence: sure,
+      meaning: "Level at which the pin is active: 1 = high, 0 = low (the key of the pin with _lv instead of _pin)" }
+  - { key: r_pin, group: pins, kind: pin, use: pin, role: RED, confidence: sure, meaning: "PWM output, red" }
+  - { key: g_pin, group: pins, kind: pin, use: pin, role: GREEN, confidence: sure, meaning: "PWM output, green" }
+  - { key: b_pin, group: pins, kind: pin, use: pin, role: BLUE, confidence: sure, meaning: "PWM output, blue" }
+  - { key: c_pin, group: pins, kind: pin, use: pin, role: COLD, confidence: sure, meaning: "PWM output, cold white (a light with one white channel: this one)" }
+  - { key: w_pin, group: pins, kind: pin, use: pin, role: WARM, confidence: sure, meaning: "PWM output, warm white" }
+  - { pattern: "^rl[0-9]+_pin$", group: pins, kind: pin, use: pin, role: RELAY, confidence: sure, meaning: "Relay N" }
+  - { pattern: "^(led|netled|net_led)[0-9]*_pin$", group: pins, kind: pin, use: pin, role: LED, confidence: sure,
+      meaning: "LED N (led*) or the WiFi LED (netled*, net_led_pin)" }
+  - { pattern: "^bt[0-9]*_pin$", group: pins, kind: pin, use: pin, role: BUTTON, confidence: sure, meaning: "Button N" }
+  - { pattern: "^(key_pin|total_bt_pin|reset_pin|k[0-9]+pin_pin)$", group: pins, kind: pin, use: pin, role: BUTTON, confidence: sure,
+      meaning: "Button of a light (key_pin, k2pin_pin ...) or the common button of a multi-channel device (total_bt_pin)" }
+  - { pattern: "^(wfst_pin|status_led_pin)$", group: pins, kind: pin, use: pin, role: STATUS_LED, confidence: sure, meaning: "WiFi status LED" }
+  - { key: ele_pin, group: pins, kind: pin, use: pin, role: CF, confidence: sure, meaning: "Energy meter, CF (BL0937)" }
+  - { key: vi_pin, group: pins, kind: pin, use: pin, role: CF1, confidence: sure, meaning: "Energy meter, CF1" }
+  - { key: sel_pin_pin, group: pins, kind: pin, use: pin, role: SEL, confidence: sure, meaning: "Energy meter, SEL (switch between voltage and current)" }
+  - { key: iicscl, group: pins, kind: pin, use: pin, role: CLOCK, confidence: sure, meaning: "Clock of the LED driver on two wires" }
+  - { key: iicsda, group: pins, kind: pin, use: pin, role: DATA, confidence: sure, meaning: "Data of the LED driver on two wires" }
+  - { pattern: "^(iicr|iicg|iicb|iicc|iicw)$", group: light, kind: number, use: identify, confidence: likely,
+      meaning: "Output of the driver chip that carries red, green, blue, cold, warm (0 ... 4)" }
+  - { pattern: "^(dccur|dwcur|drgbcur|campere|wampere|iicccur|iicwcur|2235ccur|2235wcur)$", group: light, kind: number, use: identify, confidence: likely,
+      meaning: "Drive current of the driver chip for colour (c...) and white (w...) channels, a code of the chip, not mA" }
+  - { key: mosi, group: pins, kind: pin, use: pin, role: DATA, confidence: sure, meaning: "Data line of the LED strip (SPI MOSI)" }
+  - { pattern: "^(MOSI|SCL|CS|MISO)$", group: pins, kind: pin, use: identify, confidence: likely, meaning: "The other pins of the SPI bus of a strip (unused by the project: the strip is driven over MOSI only)" }
+  - { key: ctrl_pin, group: pins, kind: pin, use: pin, role: POWER, confidence: likely, meaning: "Enable of the supply of the LEDs" }
+  - { key: LedNum, group: light, kind: number, use: identify, confidence: sure, meaning: "Number of addressable LEDs" }
+  - { key: lednum, group: light, kind: number, use: identify, confidence: sure, meaning: "See LedNum" }
+  - { key: colororder, group: light, kind: enum, use: identify, confidence: likely, meaning: "Order of the colours in the LED's data (0 RGB, 1 GRB, 2 ...)" }
+  - { key: micpin, group: pins, kind: pin, use: pin, role: MIC, confidence: sure, meaning: "Microphone (ADC)" }
+  - { pattern: "^(sensimax|sensimin|micproc|adclimit)$", group: light_tuning, kind: number, use: tuning, confidence: likely, meaning: "Thresholds of the microphone" }
+  - { pattern: "^(irpin|infrr|ir_pin)$", group: pins, kind: pin, use: pin, role: IR, confidence: sure, meaning: "IR receiver" }
+  - { key: ir, group: pins, kind: pin, use: pin, role: IR, confidence: likely, meaning: "IR receiver (the same, older spelling)" }
+  - { key: infre, group: pins, kind: pin, use: identify, confidence: likely, meaning: "IR emitter" }
+  - { key: buzzer_io, group: pins, kind: pin, use: pin, role: BUZZER, confidence: sure, meaning: "Buzzer" }
+
+# --- IR remote -----------------------------------------------------------------------------------
+  - { pattern: "^irk[0-9]+(fun|val)$", group: ir, kind: number, use: tuning, confidence: likely,
+      meaning: "Key N of the IR remote: function and code (up to 44 keys)" }
+  - { pattern: "^(irfunset|irfunSet|irkeytype|irkfun|irfunc|irnightt)$", group: ir, kind: list, use: tuning, confidence: likely, meaning: "Table of the IR remote: code -> function" }
+  - { pattern: "^(customcode|bitseq|leaderr|starterr|0err|1err)$", group: ir, kind: number, use: identify, confidence: likely,
+      meaning: "Protocol of the IR remote: address (customcode), bit order, tolerances for lead, start, 0 and 1 bits" }
+
+# --- plugs, switches, energy ----------------------------------------------------------------------
+# The keys of the 16 A power strip (3211131), read against its datapoints and ltchiptool: where they say more
+# than the pattern below, they have entries of their own.
+  - { key: resistor, group: energy, kind: number, use: identify, confidence: likely,
+      meaning: "Shunt of the energy meter in milliohm (1 = 1 mOhm)",
+      note: "1 on the power strip 3211131; ltchiptool reads it as the shunt too. The calibration of this project for LSC plugs (current_resistor 0.00107) is for that shunt" }
+  - { key: over_cur, group: energy, kind: number, use: tuning, confidence: likely,
+      meaning: "Overcurrent protection: switches off above this many milliampere, 0 = off",
+      note: "17000 on the 16 A power strip 3211131, 18000 on the plug 3202087.1" }
+  - { key: over_vol, group: energy, kind: number, use: tuning, confidence: likely,
+      meaning: "Overvoltage protection: switches off above this many volts, 0 = off",
+      note: "0 on 3211131, 280 on the plug 3202087.1 (T1-2S-NL)" }
+  - { key: lose_vol, group: energy, kind: number, use: tuning, confidence: likely,
+      meaning: "Undervoltage protection: switches off below this many volts, 0 = off",
+      note: "0 on 3211131, 170 on the plug 3202087.1 (T1-2S-NL)" }
+  - { key: vol_def, group: energy, kind: number, use: tuning, confidence: guess,
+      meaning: "Voltage assumed before the first reading (or the nominal voltage), 0 = none", note: "0 on 3211131" }
+  - { key: ele_fun_en, group: energy, kind: flag, use: identify, confidence: likely,
+      meaning: "Energy metering on (1) or off (0): with 1 the device reports power, current, voltage (datapoints 17..20)",
+      note: "1 on 3211131, whose schema has 17 energy, 18 current, 19 power, 20 voltage" }
+  - { key: chip_type, group: energy, kind: enum, use: identify, confidence: guess,
+      meaning: "Type of the energy meter chip; 0 with ele_pin / vi_pin / sel_pin_pin = BL0937 (HLW8012 family)",
+      note: "0 on 3211131, where ltchiptool names the chip BL0937 from its pins" }
+  - { pattern: "^(chip_type|vol_def|lose_vol|over_cur|over_vol|over_pow|min_power_report|ele_fun_en|resistor|ffc_select|campere)$", group: energy, kind: number, use: identify, confidence: likely,
+      meaning: "Energy meter: chip variant, nominal and limit values (units not documented)" }
+  - { pattern: "^ch_(num|flag[0-9]+|dpid[0-9]+|cddpid[0-9]+|stat[0-9]*)$", group: channels, kind: number, use: datapoint, confidence: likely,
+      meaning: "Channel layout of a switch or plug: number of channels, datapoint of the switch (ch_dpid), of its countdown (ch_cddpid)" }
+  - { pattern: "^(rand_dpid|cyc_dpid|inch_dp|init_conf|led_dp|lock_dp|backlit_dp|remote_add_dp|remote_list_dp)$", group: channels, kind: number, use: datapoint, confidence: likely,
+      meaning: "Datapoint number for random timer, cycle, inching, power-on state, LED, child lock, backlight, remote pairing" }
+  - { pattern: "^(rl[0-9]*_type|rl_type|bt[0-9]*_type|bt_type|total_stat|netn_led|nety_led|netled_reuse|reuse_led_m|mxcl_led_m|onoff_type|onoff_rst_type)$", group: channels, kind: enum, use: ignore, confidence: unknown,
+      meaning: "Behaviour of relay, button, LED (latching or not, LED reused as WiFi indicator, ...)" }
+  - { pattern: "^(rl_on[0-9]_(pin|lv)|rl_off[0-9]_(pin|lv))$", group: pins, kind: pin, use: pin, role: RELAY, confidence: likely, meaning: "Latching relay: coil for on / for off" }
+
+# --- sensors and the rest, rarely or never seen on Action devices -----------------------------------
+  - { pattern: "^(pir|sense|alarm|dimm|daylight|detec|hold|resume|preheat|h_sense|m_sense|l_sense).*$", group: sensors, kind: number, use: identify, confidence: likely,
+      meaning: "Motion sensor light (PIR): pin, range, delay, daylight limit, dimming" }
+  - { pattern: "^(tmp|hum|temp_unit|one_wire|sensor_type|s_type).*$", group: sensors, kind: number, use: identify, confidence: likely, meaning: "Temperature / humidity sensor" }
+  - { pattern: "^(travel|trav|dev_ctrl|percent_ctrl|reverse_ctrl|dely_t|dry_|en_dry|blindt|stop_bt).*$", group: covers, kind: number, use: identify, confidence: likely, meaning: "Curtain / blinds / drying rack" }
+  - { pattern: "^(door|gate|tamper|bz_|buzz|beep|sound|alarm).*$", group: security, kind: number, use: identify, confidence: likely, meaning: "Door sensor, alarm, buzzer" }
+  - { key: sw, group: object, kind: object, use: identify, confidence: likely, meaning: "The whole configuration as one nested JSON (newer firmware, switches and plugs): channels, buttons, relays, net LED" }
+  - { key: tempmix, group: light, kind: list, use: tuning, confidence: unknown, meaning: "Table for mixing colour temperature (T18 ... T100)" }
+
+# --- found in the database, understood only as far as the name goes -------------------------------------
+  - { pattern: "^(ch[0-9]*_stat|nightled|nightbrig|nightcct|workbrig|workcct|leisbrig|leiscct)$", group: light_tuning, kind: number, use: tuning, confidence: likely,
+      meaning: "Start state of a channel (ch*_stat) or the night / work / leisure scene (brightness, colour temperature)" }
+  - { pattern: "^(on_off_cnt|onoff_clear_t|onoff_n|onoff_rst_m|clean_t|rstcor|rstindic)$", group: network, kind: number, use: ignore, confidence: likely,
+      meaning: "Counting power cycles (on-off-on) to start pairing, and when the counter clears" }
+  - { pattern: "^(samp_pin|samp_sw_pin|samp_type|min_V|max_V|adclimit)$", group: sensors, kind: number, use: identify, confidence: unknown,
+      meaning: "Sampling of a voltage on an ADC pin (battery or mains monitoring)" }
+  - { pattern: "^(backlit_select|backlit_io_pin|backlit_dp|light_status_select|zero_select|dctrl_select|mutex|basic_st|keynumber|series_ctrl|remote_select|owm|netnc|netyc|led_netn|led_nety|cd_flag[0-9]+|cdsval|dimval|dimt|dimmod|trigdelay|trigmod|lockt|nxtalm_t|lfunc|periodtime|cgmode|cgdirection|mix4to5|cctseg|whiteseg|rf_.*|remote_io)$",
+      group: other, kind: number, use: ignore, confidence: unknown, meaning: "Several lines of hardware have it (backlight, zero-crossing, series control, RF remote ...), nothing derivable from the name" }
+  - { pattern: "^(day|dusk|evenfall|evening|night)$", group: light_tuning, kind: number, use: tuning, confidence: likely, meaning: "Light thresholds of a twilight sensor" }
+  - { key: miso, group: pins, kind: pin, use: identify, confidence: likely, meaning: "See MISO" }
+  - { pattern: "^(onoff[0-9]|basic_pin_pin|total_led_pin)$", group: pins, kind: pin, use: identify, confidence: likely, meaning: "Pin of a relay / LED of a multi-channel device in the newer spelling" }
+  - { pattern: "^(series_tx|series_rx|ele_tx|ele_rx|wifi_bdrate|series_baud)$", group: mcu, kind: number, use: identify, confidence: likely, meaning: "UART of a Tuya MCU or of an energy chip: pins and baud rate" }
+  - { key: baud, group: mcu, kind: number, use: identify, confidence: sure, meaning: "Baud rate of the Tuya MCU (the project reads it, tuya_config.cpp)" }
+  - { pattern: "^(ir_func|standtime|rl_drvtime|rl_drive_mode|rl[0-9]_drvtime|light_mode)$", group: other, kind: number, use: ignore, confidence: unknown, meaning: "Timing / mode of relay drive or IR function, no meaning derivable" }
+  # Any other key that ends in _pin holds a pin of a part this table does not name.
+  - { pattern: "_pin$", group: pins, kind: pin, use: identify, confidence: likely, meaning: "A pin of a part not named in this table (the name of the key says which)" }
+
+# --- best readings, not checked (guess): derived from the names and from what the first-hand dumps show -----------------
+# They stand ahead of the broad patterns above (a key entry wins). Where the first-hand dumps (docs/products/dumps.yaml) hold the key,
+# the values quoted here are theirs.
+  - { key: beaconrc, group: network, kind: flag, use: ignore, confidence: guess, meaning: "BLE beacon / remote control switch (0 or 1; SPI strips)" }
+  - { key: control_priority, group: network, kind: enum, use: ignore, confidence: guess, meaning: "Which control source wins when app, remote and key meet (1 on newer T1 lights)" }
+  - { key: remote_switch, group: network, kind: flag, use: ignore, confidence: guess, meaning: "A remote (RF/BLE) may switch the light (1)" }
+  - { key: brifollow, group: light_tuning, kind: flag, use: tuning, confidence: guess, meaning: "The brightness set in one mode (white / colour) is kept when the mode changes" }
+  - { key: brightstep, group: light_tuning, kind: number, use: tuning, confidence: likely, meaning: "Brightness step of a key press or remote key in % (10 or 20)" }
+  - { key: colorpfun, group: light_tuning, kind: flag, use: tuning, confidence: guess, meaning: "Power limit in colour mode, see colormaxp (0 or 1)" }
+  - { key: colormaxp, group: light_tuning, kind: number, use: tuning, confidence: guess, meaning: "Maximum power of the colour channels in % (100, 150)" }
+  - { key: knum, group: buttons, kind: number, use: identify, confidence: likely, meaning: "Number of keys on the device (1 ... 3)" }
+  - { key: ktime, group: buttons, kind: number, use: tuning, confidence: guess, meaning: "Time of a long press (3, 5, 10; in seconds as far as the values go)" }
+  - { key: keyfunc, group: buttons, kind: enum, use: tuning, confidence: guess, meaning: "What the keys do: 1 = the standard set (on/off, mode, brightness)" }
+  - { key: sfunc, group: buttons, kind: enum, use: tuning, confidence: guess, meaning: "Function of a short press of the key (1 ... 18, differs per product)" }
+  - { key: lfunc, group: buttons, kind: enum, use: tuning, confidence: guess, meaning: "Function of a long press of the key" }
+  - { pattern: "^k[0-9]+dfunc$", group: buttons, kind: enum, use: tuning, confidence: likely, meaning: "Function of a double press of key N (d = double, from the trio k2dfunc, k2lfunc, k2sfunc)" }
+  - { pattern: "^k[0-9]+lfunc$", group: buttons, kind: enum, use: tuning, confidence: likely, meaning: "Function of a long press of key N" }
+  - { pattern: "^k[0-9]+sfunc$", group: buttons, kind: enum, use: tuning, confidence: likely, meaning: "Function of a short press of key N" }
+  - { pattern: "^k[0-9]+[ls]dir$", group: buttons, kind: enum, use: tuning, confidence: guess, meaning: "Direction of the dimming on a long (l) or short (s) press of key N" }
+  - { key: prodagain, group: identity, kind: flag, use: ignore, confidence: guess, meaning: "The factory test runs again at the next start (production test flag)" }
+  - { key: remdmode, group: light_tuning, kind: enum, use: tuning, confidence: guess, meaning: "Dimming mode of the remote (0 ... 3)" }
+  - { key: rgbt, group: light_tuning, kind: number, use: tuning, confidence: guess, meaning: "Colour transition time (10 or 20)" }
+  - { key: wt, group: light_tuning, kind: number, use: tuning, confidence: guess, meaning: "White transition time (the white twin of rgbt: 10, 13, 15, 20)" }
+  - { key: cagt, group: light_tuning, kind: number, use: tuning, confidence: guess, meaning: "Colour/ambient gradient time of scenes (10, 14, 15, 20)" }
+  - { key: rstmode, group: network, kind: enum, use: ignore, confidence: guess, meaning: "What the power cycles that reset the light do: 0 = off, 1, 2 = variants of the pairing" }
+  - { key: slidemod, group: light_tuning, kind: enum, use: tuning, confidence: guess, meaning: "Direction/mode of the colour running along a strip (0 ... 2)" }
+  - { key: title20, group: identity, kind: flag, use: ignore, confidence: guess, meaning: "Flag of the Tuya light firmware (0 or 1), no visible effect known" }
+  - { key: totallen, group: light, kind: number, use: identify, confidence: guess, meaning: "Length of the strip the scenes are laid out for: 500 on the cut-to-length strips, 18 on the Wall Washer (equals its LedNum)" }
+  - { key: wfct, group: network, kind: number, use: ignore, confidence: guess, meaning: "Seconds the light flashes to say that it waits for pairing (3, 10)" }
+  - { key: mixway, group: light, kind: enum, use: tuning, confidence: guess, meaning: "Mix of colour and white when both are on (0 or 3)" }
+  - { key: cwtype, group: light, kind: enum, use: identify, confidence: likely, meaning: "White channels: 0 = cold and warm are two brightnesses, 1 = brightness + colour temperature" }
+  - { key: bt_type, group: channels, kind: enum, use: identify, confidence: guess, meaning: "Kind of the button: 0 = momentary" }
+  - { key: net_trig, group: network, kind: enum, use: ignore, confidence: guess, meaning: "How the key starts pairing (0 ... 4; 2 on the power strip: a long press of the common button)" }
+  - { key: netled_reuse, group: channels, kind: flag, use: identify, confidence: likely, meaning: "The WiFi LED is also a socket LED (1)" }
+  - { key: netn_led, group: channels, kind: enum, use: tuning, confidence: likely, meaning: "How the LED shows 'no network' (n = no): off, on or blinking (0 ... 2)" }
+  - { key: nety_led, group: channels, kind: enum, use: tuning, confidence: likely, meaning: "How the LED shows 'network connected' (y = yes)" }
+  - { key: total_stat, group: channels, kind: enum, use: tuning, confidence: guess, meaning: "What the common button does with the sockets (0 ... 2; 2 = toggle all)" }
+  - { pattern: "^cdtime[0-9]$", group: ir, kind: number, use: tuning, confidence: likely, meaning: "Countdown N of the remote in minutes (60, 120, 180, 240)" }
+  - { key: rgbtoch, group: light, kind: number, use: tuning, confidence: guess, meaning: "Hue of the RGB mix that stands for cold white (220)" }
+  - { key: rgbtocs, group: light, kind: number, use: tuning, confidence: guess, meaning: "Saturation for cold white (0)" }
+  - { key: rgbtowh, group: light, kind: number, use: tuning, confidence: guess, meaning: "Hue for warm white (35)" }
+  - { key: rgbtows, group: light, kind: number, use: tuning, confidence: guess, meaning: "Saturation for warm white (700, i.e. 70 % in tenths)" }
+  - { key: wfcfg, group: network, kind: enum, use: ignore, confidence: likely, meaning: "WiFi pairing method (spcl, spcl_auto, low_auto, prod, 1, 2); spcl_auto on every Action light of the dumps" }
+
+  - { key: ble_pair_time, group: network, kind: number, use: ignore, confidence: guess, meaning: "Seconds the Bluetooth pairing stays open (30; BK7238 plugs)" }
+# Module prefix -> chip family (the dump firmware builds). Checked against the 528 profiles of the
+# Cloudcutter database by `tools/user_param_keys.py chips`.
+module_chips:
+  - { prefix: CB, chip: bk7231n, confidence: likely, note: "1 of 51 CB2S profiles is a BK7231S" }
+  - { prefix: WB, chip: bk7231t, confidence: likely, note: "Usually BK7231T (the database lists them as bk7231s, the same chip), but 4 of 73 WB3S profiles ship a BK7231N: the module name alone does not decide, the chip that runs the firmware does. WBR2 and WBR3 are Realtek (RTL8720CF)" }
+  - { prefix: WBR, chip: rtl8720cf, confidence: sure }
+  - { prefix: T1, chip: bk7238, confidence: sure }
