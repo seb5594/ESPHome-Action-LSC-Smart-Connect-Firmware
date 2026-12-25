@@ -318,9 +318,9 @@ void TuyaProfile::bind_lights_() {
         switch_off_(output.component, nullptr);
     }
 
-    // The strip's buffers are made in its setup, for this many LEDs.
-    if (active && entry.first == LightType::ADDRESSABLE && this->set_led_count_ != nullptr)
-      this->set_led_count_(this->plan_.led_count);
+    if (active && entry.first == LightType::ADDRESSABLE && this->set_led_count_ != nullptr &&
+        !this->set_led_count_(this->plan_.led_count))
+      ESP_LOGE(TAG, "Not enough memory for %u LEDs", this->plan_.led_count);
 #ifdef USE_LIGHT
     if (!active && slot.light != nullptr)
       switch_off_(slot.light, slot.light);

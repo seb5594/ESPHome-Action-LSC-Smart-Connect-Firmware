@@ -279,7 +279,7 @@ def lexicon(table, products):
             if item.get("image"):
                 out.append(f"<img src=\"https://tuya-cloudcutter.github.io/images/{item['image']}\" height=\"120\" align=\"right\">\n"
                            if not item["image"].startswith("http") else f"<img src=\"{item['image']}\" height=\"120\" align=\"right\">\n")
-            facts = [f"Brand: {item['brand']}"]
+            facts = [f"Brand: {item['brand']}"] if item["brand"] else []
             if item.get("status"):
                 facts.append(f"Status in this project: {item['status']}")
             if item.get("module"):

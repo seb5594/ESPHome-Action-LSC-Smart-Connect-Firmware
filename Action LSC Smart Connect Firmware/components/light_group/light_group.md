@@ -34,7 +34,9 @@ themselves.
 UDP broadcast to port 18522 (`light_group_port`) of the local network, the same port on every device. A packet
 carries the group name, a sender ID (from the MAC address) and a counter: packets of other groups, own packets,
 duplicates and packets of another protocol are dropped (`group_protocol.cpp`, tested on the host by
-`tests/test_light_group.py`). The light of the group sends nothing for the first 5 s after a start, so a restart of
+`tests/test_light_group.py`). UDP may lose a packet, so every change is sent a second time 150 ms later; a member that
+got the first one takes the second for the duplicate it is. A sender that starts again counts from the beginning: after
+a pause its packets are taken as new, whatever their counter says. The light of the group sends nothing for the first 5 s after a start, so a restart of
 member 1 switches no other device.
 
 Two devices with number 1 both show the light of the group and follow each other without sending again.

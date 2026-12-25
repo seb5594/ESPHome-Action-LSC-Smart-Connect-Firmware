@@ -59,11 +59,12 @@ esphome:
     ${device_product_brand} ${device_product_name} (${device_product_id}, ${board_chip})
     - ${firmware_project} v${firmware_version}${ ' - device researched by ' ~ device_researched_by if device_researched_by else '' }${ ' - ' ~ device_reference if device_reference else '' }
 
-  # The oldest release that reads every device of this project. 2026.8.0
+  # The oldest release that reads the devices of this project (the Aurora Desk
+  # Lamp asks for a newer one in its own file). 2026.8.0
   # brought `channel_colors` for the LED strips, 2026.6.0 the BK7238 and
   # 2026.4.0 substitutions in `!include` paths (used for the translations).
-  # The CI checks all devices against this version, so raise it only together
-  # with a feature that needs it.
+  # The CI checks the devices against this version (scripts/validate.py), so
+  # raise it only together with a feature that needs it.
   min_version: 2026.8.0
 
 logger:

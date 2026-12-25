@@ -1,5 +1,5 @@
 # Common part of every `main_light`, merged into the platform specific light
-# definitions (platforms/light_*.yaml) with `<<: !include body.yaml`.
+# definitions (../pwm, ../bp5758d, ../addressable/drivers, ...) with `<<: !include body.yaml`.
 
 id: main_light
 

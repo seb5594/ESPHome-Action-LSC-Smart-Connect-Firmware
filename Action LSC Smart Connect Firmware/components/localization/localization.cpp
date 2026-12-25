@@ -4,10 +4,12 @@
 #include "esphome/core/hal.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
+#include "esphome/core/macros.h"
+#include "esphome/core/version.h"
 
 #include <algorithm>
-#include <cstdlib>
 #include <cstring>
+#include <type_traits>
 
 namespace esphome::localization {
 
@@ -15,22 +17,39 @@ static const char *const TAG = "localization";
 
 Localization *Localization::instance_ = nullptr;
 
-// --- reading the protected name of an entity ---------------------------------------
+// --- the protected name of an entity -------------------------------------------------
 //
 // ESPHome fixes the name of an entity when it registers it and offers no way to
 // change it. The key (a hash of the English name, computed at compile time and
 // what Home Assistant keeps the entity by) stays the same, so only the name
 // changes. The member pointer is taken through an explicit instantiation, which
-// the language allows to name private members.
+// the language allows to name private members. Its type is deduced: a StringRef
+// up to ESPHome 2026.10, a ProgmemStringRef since.
 
-template<typename Tag, typename Tag::type Member> struct Access {
-  friend typename Tag::type access(Tag) { return Member; }
+auto &name_member(EntityBase &entity);
+template<auto Member> struct NameAccess {
+  friend auto &name_member(EntityBase &entity) { return entity.*Member; }
 };
-struct EntityNameTag {
-  using type = StringRef EntityBase::*;
-  friend type access(EntityNameTag);
-};
-template struct Access<EntityNameTag, &EntityBase::name_>;
+template struct NameAccess<&EntityBase::name_>;
+
+// `text` has to live as long as the device runs, the entity only points to it.
+static void set_name(EntityBase &entity, const char *text) {
+  auto &name = name_member(entity);
+  name = std::decay_t<decltype(name)>(text, strlen(text));
+}
+
+// A copy: on an ESP8266 the name itself can be in the flash, where only ESPHome's own accessors read it.
+static std::string get_name(const EntityBase &entity) {
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  char buffer[ENTITY_NAME_BUF_SIZE];
+  return std::string(buffer, entity.write_name_to(buffer, sizeof(buffer)));
+#else
+  return entity.get_name().str();
+#endif
+}
+
+// A name built while the device starts. Never freed on purpose, see set_name().
+static const char *keep(const std::string &text) { return (new std::string(text))->c_str(); }  // NOLINT
 
 // --- component -----------------------------------------------------------------------
 
@@ -83,29 +102,22 @@ const char *Localization::translate(const char *text) const {
 }
 
 void Localization::rename_(EntityBase *entity) const {
-  const StringRef &current = entity->get_name();
-  if (current.empty() || !entity->has_own_name())
+  const std::string name = entity->has_own_name() ? get_name(*entity) : "";
+  if (name.empty())
     return;
-  const char *translated = this->translate(current.c_str());
-  if (translated != current.c_str()) {
-    entity->*access(EntityNameTag()) = StringRef(translated);
+  const char *translated = this->translate(name.c_str());
+  if (translated != name.c_str()) {
+    set_name(*entity, translated);
     return;
   }
   // "Socket 2": the name without the number is the text, the number is kept.
-  // The new text is built once and lives as long as the device runs.
-  const char *name = current.c_str();
-  size_t length = current.size(), digits = 0;
-  while (digits < length && name[length - 1 - digits] >= '0' && name[length - 1 - digits] <= '9')
-    digits++;
-  if (digits == 0 || digits == length || name[length - digits - 1] != ' ')
+  const size_t base_length = name.find_last_not_of("0123456789");
+  if (base_length == std::string::npos || base_length + 1 == name.size() || name[base_length] != ' ')
     return;
-  std::string base(name, length - digits - 1);
-  const char *base_translated = this->translate(base.c_str());
-  if (strcmp(base_translated, base.c_str()) == 0)
-    return;
-  std::string *name_text = new std::string(base_translated);  // NOLINT: never freed on purpose
-  name_text->append(name + length - digits - 1);
-  entity->*access(EntityNameTag()) = StringRef(*name_text);
+  const std::string base = name.substr(0, base_length);
+  translated = this->translate(base.c_str());
+  if (translated != base.c_str())
+    set_name(*entity, keep(translated + name.substr(base_length)));
 }
 
 void Localization::apply_() {
@@ -122,8 +134,7 @@ void Localization::apply_() {
 }
 
 void Localization::set_entity_name(EntityBase *entity, const std::string &name) {
-  std::string *text = new std::string(name);  // NOLINT: lives as long as the device runs, like every name
-  entity->*access(EntityNameTag()) = StringRef(*text);
+  set_name(*entity, keep(name));
 }
 
 void LanguageSelect::control(size_t index) {

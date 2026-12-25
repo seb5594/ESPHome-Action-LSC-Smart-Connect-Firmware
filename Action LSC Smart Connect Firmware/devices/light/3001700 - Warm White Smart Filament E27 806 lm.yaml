@@ -36,7 +36,7 @@ substitutions:
   device_type: light/pwm/cwww
 
   device_product_name: Warm White Smart Filament E27 806 lm
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: Filamentlampe E27 Warmweiß 806 lm }
   device_product_id: 3001700
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter
@@ -44,5 +44,5 @@ substitutions:
 
   device_pin_cold_white: P26
   device_pin_warm_white: P24
-  # The original firmware dims at 3000 Hz (pwmhz), this project at 1000 Hz by default. Raise it with
+  # The original firmware dims at 3000 Hz (pwmhz), this project at 1000 Hz by default. Set
   # device_pwm_frequency: 3000Hz if the light flickers.

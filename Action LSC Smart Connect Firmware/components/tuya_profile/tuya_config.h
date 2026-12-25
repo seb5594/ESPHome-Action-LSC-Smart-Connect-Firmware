@@ -158,7 +158,7 @@ using FlashReader = std::function<bool(uint32_t address, uint8_t *data, uint32_t
 // original firmware goes there as well (empty when it had none).
 TuyaConfig read_tuya_config(const FlashReader &read, uint32_t flash_size, TuyaWifi *wifi = nullptr);
 
-// The pins of a user_param_key (already split into key/value).
+// The pins of a user_param_key (already split into key/value), by role and number.
 std::vector<TuyaPin> parse_pins(const std::map<std::string, std::string> &values);
 
 // What a user_param_key (already split into key/value) says: values, pins,
@@ -205,8 +205,9 @@ struct Slots {
   bool addressable{false};
 };
 
-// LEDs the universal firmware drives at most on one strip.
-static const uint16_t MAX_LED_COUNT = 1000;
+// LEDs the universal firmware drives at most on one strip: what fits into one DMA transfer of the Beken chips, the limit
+// ESPHome checks for num_leds of a beken_spi_led_strip.
+static const uint16_t MAX_LED_COUNT = 165;
 
 struct SlotPlan {
   std::vector<TuyaPin> relays;

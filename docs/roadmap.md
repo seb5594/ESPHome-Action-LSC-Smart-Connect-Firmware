@@ -3,9 +3,9 @@
 ## Every Action device
 
 The goal: every smart home device Action has sold under LSC Smart Connect, LSC Battletron and Eurodomest, with
-at least what the original app can do, and more where ESPHome allows it. The README lists the known devices
-without a device file, each one with its source; that list is the to-do list. Devices with a chip that ESPHome
-can't run (ECR6600) or can't drive yet (the LED strips with LN882H) wait for ESPHome.
+at least what the original app can do, and more where ESPHome allows it. [devices.md](devices.md#known-devices-without-a-device-file)
+lists the known devices without a device file, each one with its source; that list is the to-do list. Devices with a chip that ESPHome
+can't run (ECR6600) or can't drive yet wait for ESPHome.
 
 ## The way there: step by step, no bricks
 
@@ -32,7 +32,7 @@ firmware is first tried on a device whose configuration has been saved.
 
 ## An Action Smart-Home Custom Firmware per chip
 
-Today a device needs its own firmware, built for its chip, its pins and its language. The plan is a small
+Every device needs its own firmware, built for its chip and its pins. The plan is a small
 **Action Smart-Home Custom Firmware per chip** that does the rest by itself:
 
 ```
@@ -43,10 +43,10 @@ starter: WiFi hotspot, web page, Home Assistant entities
         │  1. recognises the device, or offers the devices known for this chip
         │  2. you confirm article number and language
         ▼
-downloads the firmware of that device from the GitHub release and installs itself over the air
+downloads the firmware of that device from the Collection and installs it over the air
         │
         ▼
-device firmware: keeps a "Firmware" section (device, language, update) to switch later, again over the air
+device firmware: everything the device can do, new versions over its web page or from ESPHome
 ```
 
 The end user only needs to know the article number; with a bit of luck not even that.
@@ -79,8 +79,7 @@ element on the wrong pin is not a test):
 
 ESPHome can download and install firmware by itself on ESP32 and ESP8266, not on the Beken and Realtek chips
 (no `http_request` there). The missing piece is a component of this project: download the release file over
-HTTPS (GitHub serves releases only that way, the chips manage TLS with mbedTLS) and hand it to LibreTiny's OTA
-writer, the same one ESPHome's own OTA uses. Because the release firmware has no WiFi credentials compiled in,
+HTTPS (the chips manage TLS with mbedTLS) and hand it to LibreTiny's OTA writer, the same one ESPHome's own OTA uses. Because the release firmware has no WiFi credentials compiled in,
 ESPHome keeps the stored ones under a fixed key: The Action Smart-Home Custom Firmware and the device firmware share them, the device stays in
 the network the whole time.
 
@@ -95,11 +94,12 @@ the network the whole time.
 
 ### Steps
 
-1. HTTPS download + install component for LibreTiny: done, `components/release_update`, in the release firmware
-   with the language switch. Tested end to end on the host, built for the chips; waits for its first run on
-   real hardware.
-2. Device firmware gets the "Firmware" section: update, change language, change device (back to the Action Smart-Home Custom Firmware):
-   done.
+1. HTTPS download + install component for LibreTiny: done, `components/release_update`, part of the custom firmware.
+   Tested end to end on the host, built for the chips. An image is checked by size, format and MD5; a signed manifest would
+   also tell who made it, that is still open.
+2. Language on the device: done, one firmware for all languages. The device firmware had an update check and a way back to the
+   custom firmware for a while. Both are gone again: the check held the device for seconds, which a Tuya MCU does not
+   forgive.
 3. Action Smart-Home Custom Firmware per chip with the device list from the device files: done, `lib/custom_firmware/custom_firmware.yaml`.
 4. Recognition from the Tuya configuration and the MCU query, plus the questions: done,
    `components/device_detect`. Tested on the host (simulated flash, pins and MCU) and with every device's own

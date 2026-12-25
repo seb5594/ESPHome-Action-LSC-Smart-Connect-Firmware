@@ -101,5 +101,3 @@ def c_string(text):
         else:
             out.append("\\" + f"{byte:03o}")
     return '"' + "".join(out) + '"'
-
-

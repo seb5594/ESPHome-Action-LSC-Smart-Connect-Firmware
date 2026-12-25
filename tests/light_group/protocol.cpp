@@ -5,6 +5,7 @@
 //   state <group> <on> <brightness> <mode> <r> <g> <b> <mireds>    the packet in hex
 //   hello <group> <number> <label ...>                             the packet in hex
 //   decode <hex>                   "invalid", or the fields of the packet
+//   packet <sender> <sequence> <ms>    "new" or "old": what the filter makes of a packet at this time
 
 #include <cstdio>
 #include <iostream>
@@ -32,6 +33,7 @@ static std::string rest(std::istringstream &in) {
 }
 
 int main() {
+  PacketFilter filter;
   std::string line;
   while (std::getline(std::cin, line)) {
     std::istringstream in(line);
@@ -62,6 +64,10 @@ int main() {
       message.sender = 0x55667788;
       message.sequence = 3;
       std::printf("%s\n", hex(encode(message)).c_str());
+    } else if (command == "packet") {
+      uint32_t sender, sequence, now;
+      in >> sender >> sequence >> now;
+      std::printf("%s\n", filter.accept(sender, sequence, now) ? "new" : "old");
     } else if (command == "decode") {
       std::string text;
       in >> text;

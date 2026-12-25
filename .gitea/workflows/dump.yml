@@ -24,6 +24,7 @@ on:
       - ".gitea/workflows/dump.yml"
       - "Action LSC Smart Connect Firmware/lib/dump/dump.yaml"
       - "Action LSC Smart Connect Firmware/components/tuya_profile/**"
+      - "Action LSC Smart Connect Firmware/components/flash_dump/**"
       - "Action LSC Smart Connect Firmware/lib/boards/**"
       - "Action LSC Smart Connect Firmware/lib/core/**"
       - "Action LSC Smart Connect Firmware/lib/translations/**"
@@ -143,4 +144,5 @@ jobs:
           ls files | grep -q . || { echo "nothing was built"; exit 1; }
           ls -l files
           # One rolling release, tag dump-firmware, a pre-release so the version releases stay the latest.
-          bash scripts/publish_release.sh dump-firmware files true "Dump firmware (latest)"             "The newest dump firmware of every chip, replaced by every build. Flash the file of your chip (tuya-dump-firmware-<chip>) onto a device to read the Tuya configuration the original firmware left in the flash: pins, product key, datapoints. It reads only, installs nothing and drives no pin. Read the whole flash out first: on a Tuya T1 the protected factory storage lies where LibreTiny keeps its own."
+          bash scripts/publish_release.sh dump-firmware files true "Dump firmware (latest)" \
+            "The newest dump firmware of every chip, replaced by every build. Flash the file of your chip (tuya-dump-firmware-<chip>) onto a device to read the Tuya configuration the original firmware left in the flash: pins, product key, datapoints. It reads only, installs nothing and drives no pin. Read the whole flash out first: on a Tuya T1 the protected factory storage lies where LibreTiny keeps its own."

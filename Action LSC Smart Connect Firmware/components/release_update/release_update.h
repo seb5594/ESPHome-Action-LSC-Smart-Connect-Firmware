@@ -9,11 +9,8 @@ namespace esphome::release_update {
 
 // Checks a release manifest now and then and installs the firmware it names.
 //
-// The manifest is the one ESPHome's http_request update reads (or, with "#<device>" at the end of the source, the
-// manifest of all devices, see release_update.md):
-//
-//   {"name": "...", "version": "2.0.1.3",
-//    "builds": [{"chipFamily": "bk7231n", "ota": {"path": "lsc-3207958-de.uf2", "md5": "..."}}]}
+// The manifest is the one ESPHome's http_request update reads or, with "#<device>" at the end of the source, the
+// manifest of all devices (release_update.md has both).
 //
 // A newer version than the running one makes the update entity "available",
 // installing downloads the image, checks its MD5 and restarts into it.

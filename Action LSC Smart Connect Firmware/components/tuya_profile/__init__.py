@@ -9,8 +9,10 @@ from pathlib import Path
 from esphome import pins
 import esphome.codegen as cg
 from esphome.components import binary_sensor, light, output, sensor, switch, text_sensor
+from esphome.components.const import CONF_CHANNEL_COLORS
 import esphome.config_validation as cv
-from esphome.const import CONF_ID, CONF_PIN
+from esphome.const import CONF_ID, CONF_LIGHT, CONF_OUTPUT_ID, CONF_PIN
+from esphome.core import CORE
 from esphome.helpers import cpp_string_escape
 
 CODEOWNERS = ["@seb5594"]
@@ -50,6 +52,21 @@ LIGHT_TYPES = {
 }
 
 pin_id = cv.use_id(InternalGPIOPin)
+
+
+def led_count_setter(strip, output_id):
+    """A lambda that gives a beken_spi_led_strip its number of LEDs on the device, see strip_length.h."""
+    # Until 2026.11 the strip makes its buffers itself, when it starts.
+    if not hasattr(light, "static_led_buffer"):
+        return cg.RawExpression(f"[](uint16_t count) {{ {strip}->set_num_leds(count); return true; }}")
+
+    config = next(entry for entry in CORE.config[CONF_LIGHT] if entry.get(CONF_OUTPUT_ID) == output_id)
+    bytes_per_led = len(config[CONF_CHANNEL_COLORS])
+    return cg.RawExpression(
+        f"[](uint16_t count) {{ return tuya_profile::set_strip_length({strip}, count, "
+        f"light::BufferColorAccessor::buffer_bytes(count, {bytes_per_led}), "
+        f"beken_spi_led_strip::dma_buffer_bytes(count * {bytes_per_led})); }}"
+    )
 
 
 def slot(key, entity_class):
@@ -187,8 +204,9 @@ async def to_code(config):
             )
 
     if CONF_ADDRESSABLE in config:
-        strip = await cg.get_variable(config[CONF_ADDRESSABLE]["output"])
-        set_count = cg.RawExpression(f"[](uint16_t count) {{ {strip}->set_num_leds(count); }}")
+        output_id = config[CONF_ADDRESSABLE]["output"]
+        strip = await cg.get_variable(output_id)
+        set_count = led_count_setter(strip, output_id)
         cg.add(var.set_addressable_light(await cg.get_variable(config[CONF_ADDRESSABLE]["light"]), strip, set_count))
     if CONF_POWER_SUPPLY_PIN in config:
         cg.add(var.set_power_supply_pin(await cg.get_variable(config[CONF_POWER_SUPPLY_PIN])))

@@ -24,7 +24,7 @@
     "addressable",
     "microphone"
    ],
-   "note": "LED strip around the TV, wall washer zones, no HDMI sync yet",
+   "note": "LED strip around the TV that follows the HDMI picture, zones for lights next to the TV",
    "status": "tested",
    "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3017060%20-%20Eurodomest%20HDMI%20Sync%20Box.yaml",
    "builds": [
@@ -204,7 +204,7 @@
     "RGBW"
    ],
    "note": "",
-   "status": "tested",
+   "status": "untested",
    "file": "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225182%20-%20Aurora%20Desk%20Lamp.yaml",
    "builds": [
     {
@@ -387,7 +387,9 @@
   {
    "article": "3004919",
    "name": "LSC Smart Connect GU10 RGBCT Bulb",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect GU10-Lampe RGB + CCT"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WBLC9",
@@ -502,7 +504,9 @@
   {
    "article": "3008407",
    "name": "LSC Smart Connect LED Light Strip",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect LED-Lichtstreifen"
+   },
    "kind": "light",
    "chip": "BK7231N",
    "module": "CBU",
@@ -745,7 +749,9 @@
   {
    "article": "3003366",
    "name": "LSC Smart Connect Outdoor Flood Light",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect Außenstrahler mit Bewegungsmelder"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WB3S",
@@ -799,7 +805,9 @@
   {
    "article": "3009188",
    "name": "LSC Smart Connect Outdoor Spotlights",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect Außenstrahler (Spots)"
+   },
    "kind": "light",
    "chip": "BK7231N",
    "module": "CB2L",
@@ -855,7 +863,9 @@
   {
    "article": "2578539",
    "name": "LSC Smart Connect RGBCT Bulb",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect LED-Lampe RGB + CCT"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WBLC5",
@@ -912,7 +922,9 @@
   {
    "article": "3005457",
    "name": "LSC Smart Connect Smart Outdoor LED Light Strip",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect LED-Lichtstreifen für außen"
+   },
    "kind": "light",
    "chip": "BK7231N",
    "module": "CBU",
@@ -939,7 +951,9 @@
   {
    "article": "3006767",
    "name": "LSC Smart Connect Tunable White Downlight 360 lm",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect Einbaustrahler mit einstellbarem Weißton 360 lm"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WB2S",
@@ -965,7 +979,9 @@
   {
    "article": "3000273",
    "name": "LSC Smart Connect Tunable White E27 1400 lm",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect E27-Lampe mit einstellbarem Weißton 1400 lm"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WB2L",
@@ -991,7 +1007,9 @@
   {
    "article": "3000267",
    "name": "LSC Smart Connect Tunable White GU10 345 lm",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect GU10-Lampe mit einstellbarem Weißton 345 lm"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WBLC5",
@@ -1046,7 +1064,9 @@
   {
    "article": "3001702",
    "name": "LSC Smart Connect Warm White Ambiance Smart Filament E14 470 lm",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect Filamentlampe E14 Warmweiß 470 lm"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WBLC5",
@@ -1072,7 +1092,9 @@
   {
    "article": "3001686",
    "name": "LSC Smart Connect Warm White Smart Filament E27 806 lm",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect Filamentlampe E27 Warmweiß 806 lm"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WBLC5",
@@ -1098,7 +1120,9 @@
   {
    "article": "3001700",
    "name": "LSC Smart Connect Warm White Smart Filament E27 806 lm",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect Filamentlampe E27 Warmweiß 806 lm"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WB3L",
@@ -1124,7 +1148,9 @@
   {
    "article": "3005364",
    "name": "LSC Smart Connect WiFi Smart Outdoor Garden Lamp",
-   "names": {},
+   "names": {
+    "de": "LSC Smart Connect Gartenlampe"
+   },
    "kind": "light",
    "chip": "BK7231T",
    "module": "WB2S",
@@ -1685,14 +1711,14 @@
   {
    "id": "3012731",
    "kind": "heater",
-   "name": "Convector Heater 2000 W (older one",
+   "name": "Convector Heater 2000 W (older one, 2 heat settings, frost protection)",
    "chip": "unknown",
    "source": "https://shop.action.com/en-nl/p/8712879155997/lsc-smart-connect-convector-heater"
   },
   {
    "id": "3011633",
    "kind": "other",
-   "name": "Pet Feeder with camera (4 l",
+   "name": "Pet Feeder with camera (4 l, night vision, 2-way audio)",
    "chip": "unknown (Tuya camera)",
    "source": "https://github.com/make-all/tuya-local/issues/2743"
   },
@@ -1734,7 +1760,7 @@
   {
    "id": "2578539",
    "kind": "light",
-   "name": "LED Bulb E27 RGB + CCT 806 lm",
+   "name": "LED Bulb E27 RGB + CCT 806 lm (other versions)",
    "chip": "BK7231T / BK7231N",
    "source": "https://devices.esphome.io/devices/LSC-Light-White-and-Color-Ambiance-2578539/"
   },
@@ -1825,7 +1851,7 @@
   {
    "id": "-",
    "kind": "light",
-   "name": "Filament Bulbs A60",
+   "name": "Filament Bulbs A60, C35, G125, ST64",
    "chip": "ESP8266",
    "source": "https://templates.blakadder.com/lsc_smart_connect_filament-ST64.html"
   },
@@ -1884,13 +1910,6 @@
    "name": "Dimmer Switch",
    "chip": "BK7231T",
    "source": "https://www.elektroda.com/rtvforum/topic3926915.html"
-  },
-  {
-   "id": "0742978017955",
-   "kind": "other",
-   "name": "Infrared Panel Heater 500 W",
-   "chip": "RTL8720CF",
-   "source": "https://templates.blakadder.com/lsc_smart_connect_0742978017955.html"
   }
  ]
 }

@@ -1,15 +1,14 @@
 name: Devices (GitHub)
 
 # The same as devices.yml, for the Collection on GitHub: the base firmware of every
-# device and its updates, one release (tag) per device, <article>-<product name>,
+# device, one release (tag) per device, <article>-<product name>,
 # and manifest.json with the version, file and MD5 of every device. It runs on the
 # Gitea runner, only the publishing goes to GitHub (scripts/publish_collection.py
 # talks to either one, see scripts/forge.py).
 #
-# The firmware is built again for GitHub, not copied from the Gitea Collection:
-# the "Firmware" update entity of a device follows the manifest.json of the
-# Collection it was published in (prebuilt_manifests), so a device from here
-# updates from GitHub, and one from the Gitea Collection from Gitea.
+# The firmware is built again for GitHub, not copied from the Gitea Collection: a
+# build knows the manifest.json of the Collection it was published in
+# (prebuilt_manifests).
 #
 # What is built, how the files are named and what a release holds: see devices.yml.
 #   by hand        "missing" (the default), "all", or build names separated by commas

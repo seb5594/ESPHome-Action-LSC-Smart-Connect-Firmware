@@ -2,9 +2,9 @@
 and the Tuya configuration with the slot plan of the universal firmware
 (components/tuya_profile).
 
-The C++ code that decides runs without ESPHome: tests/device_detect/match.cpp
-and read_tuya_flash.cpp are built with g++ around it. The flash images come
-from tests/device_detect/tuya_flash.py (needs pycryptodome).
+The C++ code that decides runs without ESPHome: tests/device_detect/match.cpp,
+probe.cpp and read_tuya_flash.cpp are built with g++ around it. The flash
+images come from tests/device_detect/tuya_flash.py (needs pycryptodome).
 
     python -m unittest tests.test_device_detect
 """
@@ -26,6 +26,7 @@ PROFILE = COMPONENTS / "tuya_profile"
 PROFILE_SOURCES = ["tuya_config.cpp", "json.cpp", "tuya_storage.cpp", "aes.cpp"]
 CANDIDATES = ROOT / "Action LSC Smart Connect Firmware" / "lib" / "custom_firmware" / "candidates.yaml"
 HERE = Path(__file__).resolve().parent / "device_detect"
+STUBS = Path(__file__).resolve().parent / "stubs"
 sys.path.insert(0, str(HERE))
 
 # A device's own pins as Tuya would store them (OpenBeken's template importer).
@@ -62,6 +63,12 @@ def tuya_config(entry):
     return config
 
 
+def tuya_can_describe(entry):
+    """A pin per key: a lamp with two separate whites (Aurora) needs `w_pin` twice, no user_param_key says that."""
+    keys = [TUYA_KEYS[role] for role in entry.get("pins", {}) if role in TUYA_KEYS]
+    return bool(CORE_ROLES & set(entry.get("pins", {}))) and len(keys) == len(set(keys))
+
+
 def same_hardware(a, b):
     return all(a.get(key) == b.get(key) for key in ("pins", "tuya_mcu", "leds"))
 
@@ -75,8 +82,10 @@ class DeviceDetectTest(unittest.TestCase):
         # The components include each other as esphome/components/<name>/...
         (cls.build / "include" / "esphome").mkdir(parents=True)
         (cls.build / "include" / "esphome" / "components").symlink_to(COMPONENTS)
+        (cls.build / "include" / "esphome" / "core").symlink_to(STUBS / "esphome" / "core")
         sources = {
             "match": [COMPONENT / "candidates.cpp", *(PROFILE / name for name in PROFILE_SOURCES)],
+            "probe": [COMPONENT / "tuya_mcu_probe.cpp"],
             "read_tuya_flash": [PROFILE / name for name in PROFILE_SOURCES],
         }
         for name, files in sources.items():
@@ -105,7 +114,7 @@ class DeviceDetectTest(unittest.TestCase):
     def test_every_device_recognised_from_its_own_tuya_config(self):
         for chip, entries in self.chips.items():
             for entry in entries:
-                if not CORE_ROLES & set(entry.get("pins", {})):
+                if not tuya_can_describe(entry):
                     continue
                 with self.subTest(build=entry["build"]):
                     config = ",".join(f"{key}={value}" for key, value in tuya_config(entry).items())
@@ -146,6 +155,33 @@ class DeviceDetectTest(unittest.TestCase):
         alive, _ = self.match("bk7238", "mcu:no")
         self.assertNotIn("3224757", alive)
         self.assertIn("3225769", alive)
+
+    def probe(self, baud, fault="none"):
+        """What the probe finds out about an MCU at this baud rate (0: there is none)."""
+        out = subprocess.run([str(self.build / "probe"), str(baud), fault], check=True, capture_output=True,
+                             text=True, timeout=20).stdout
+        return dict(part.split("=", 1) for part in out.split())
+
+    def test_an_mcu_is_found_at_both_baud_rates(self):
+        for baud in (9600, 115200):
+            with self.subTest(baud=baud):
+                found = self.probe(baud)
+                self.assertEqual((found["answered"], found["datapoints"]), ("1", "20,21"))
+                self.assertEqual(found["product"], '{"p":"test","v":"1.0.0"}')
+
+    def test_no_mcu_is_known_within_seconds(self):
+        found = self.probe(0)
+        self.assertEqual((found["answered"], found["datapoints"]), ("0", ""))
+        self.assertLess(int(found["ms"]), 10000)
+
+    def test_noise_that_looks_like_a_long_frame_hides_no_mcu(self):
+        found = self.probe(9600, "noise")
+        self.assertEqual((found["answered"], found["datapoints"]), ("1", "20,21"))
+
+    def test_an_mcu_that_never_stops_reporting_ends_the_probe(self):
+        found = self.probe(9600, "chatty")
+        self.assertEqual((found["answered"], found["datapoints"]), ("1", "20,21"))
+        self.assertLess(int(found["ms"]), 5000)
 
     # --- questions -----------------------------------------------------------------
 

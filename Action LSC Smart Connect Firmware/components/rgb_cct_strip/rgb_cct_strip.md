@@ -53,7 +53,7 @@ light:
     pin: P16
     chipset: SM16703
     num_leds: 56
-    rgb_order: BRG
+    channel_colors: BRG
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
 
@@ -93,7 +93,7 @@ light:
   RGB IC.
 - `cold_white_channel`, `warm_white_channel` (`red`, `green` or `blue`, default `red` / `green`): the channel
   of a white IC that carries the cold and the warm LED, named after the colour ESPHome sends through it with
-  the `rgb_order` of the strip. Cold and warm swapped? Swap these two.
+  the `channel_colors` of the strip. Cold and warm swapped? Swap these two.
 - `cold_white`, `warm_white`: the outputs of the white LEDs, instead of `white_ics`.
 - `cold_white_color_temperature`, `warm_white_color_temperature`: the colour temperatures of the white LEDs.
 - `constant_brightness` (default `false`): like ESPHome's cwww lights. Without it both LEDs run at full power
@@ -107,4 +107,4 @@ light:
    swap `odd` and `even`.
 3. Pick white at the coldest tone. If the warm LEDs light up, swap the two channels. If nothing or the wrong
    pair lights up, try the third channel.
-4. Wrong colours on the RGB ICs are a matter of `rgb_order` of the strip, as with any LED strip.
+4. Wrong colours on the RGB ICs are a matter of `channel_colors` of the strip, as with any LED strip.

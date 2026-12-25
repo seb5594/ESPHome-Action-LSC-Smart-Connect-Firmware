@@ -36,7 +36,7 @@ substitutions:
   device_type: light/pwm/rgbww
 
   device_product_name: WiFi Smart Outdoor Garden Lamp
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: Gartenlampe }
   device_product_id: 3005364
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter

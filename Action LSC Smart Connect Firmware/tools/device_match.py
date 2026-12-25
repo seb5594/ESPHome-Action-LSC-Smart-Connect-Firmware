@@ -88,7 +88,7 @@ def compare(have, known, config_leds, device_leds):
     """(mismatches, agreeing pins, partial roles) of a configuration against what a device knows."""
     mismatches, agree, partial = [], 0, []
     for role, pins in known.items():
-        if role in ("tuya_mcu",):
+        if role == "tuya_mcu":
             continue
         mine = have.get(role)
         if mine is None:
@@ -98,8 +98,6 @@ def compare(have, known, config_leds, device_leds):
                 mismatches.append(f"{role}: {pins} against {mine}")
             else:
                 agree += len(pins)
-            continue
-        if role in ("cold", "warm") and False:
             continue
         if set(pins) <= set(mine):
             agree += len(pins)
@@ -214,7 +212,7 @@ def plan(values, have, leds):
 
 def stub(result, chip):
     plan_ = result.get("plan") or {}
-    lines = [f"# Draft from a Tuya configuration, UNTESTED: pins and function are estimated, see the notes.", "#"]
+    lines = ["# Draft from a Tuya configuration, UNTESTED: pins and function are estimated, see the notes.", "#"]
     lines += [f"#   {n}" for n in plan_.get("notes", [])]
     kind = plan_.get("package", "lib/light/addressable/led_strip.yaml").removeprefix("lib/").removesuffix(".yaml")
     lines += ["", "packages:", "  device: !include ../../lib/device.yaml", "",

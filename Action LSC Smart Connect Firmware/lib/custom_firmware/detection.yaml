@@ -9,7 +9,7 @@ substitutions:
   starter_auto_install_delay: 30s
 
   # Whether the device installs the firmware it recognised without asking, on the first start. The switch
-  # "Install Automatically" keeps what it was set to afterwards. (starter.yaml: off on the BK7238.)
+  # "Install Automatically" keeps what it was set to afterwards. (custom_firmware.yaml: off on the BK7238.)
   starter_auto_install_restore_mode: RESTORE_DEFAULT_ON
 
 external_components:

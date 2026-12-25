@@ -1,0 +1,42 @@
+name: Device report
+description: Tell us how the firmware runs on your device, or about a device that is missing
+title: "<article number>: "
+labels: [device]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't attach a flash dump.** It holds your WiFi password and the keys of the device. The log of
+        "Log Tuya Configuration" is fine, the one of "Log WiFi Credentials" is not.
+  - type: input
+    id: article
+    attributes:
+      label: Article number
+      description: On the box, the receipt or in the address of the product page
+      placeholder: "3202087"
+    validations:
+      required: true
+  - type: input
+    id: chip
+    attributes:
+      label: Chip or module
+      description: From the label of the WiFi module or from ltchiptool, if you know it
+      placeholder: CB2S (BK7231N)
+  - type: input
+    id: version
+    attributes:
+      label: Firmware
+      description: Name and version, shown on the web page of the device
+  - type: textarea
+    id: result
+    attributes:
+      label: What works, what doesn't?
+      description: Every light channel, socket, button and LED you tried. Colours swapped, LEDs missing, values wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: From the web page of the device or the ESPHome dashboard
+      render: text

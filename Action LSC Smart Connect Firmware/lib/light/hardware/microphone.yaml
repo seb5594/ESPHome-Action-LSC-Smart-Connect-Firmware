@@ -1,6 +1,6 @@
 # Built-in microphone and music mode.
 #
-# The sound reactive effects (../effects/music_addressable.yaml) are effects
+# The sound reactive effects (../effects/music.yaml) are effects
 # of the light itself, at the end of its effect list and named "Music: ...".
 # The "Music Mode" switch is a shortcut to them:
 #

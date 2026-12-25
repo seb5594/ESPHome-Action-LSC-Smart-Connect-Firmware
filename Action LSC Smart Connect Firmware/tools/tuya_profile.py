@@ -432,7 +432,6 @@ def device_file(profile):
     names = lambda role: [f"P{pin['pin']}" for pin in by_role.get(role, [])]
 
     if by_role.get("relay"):
-        kind = "socket"
         package = "../../lib/socket/power_socket.yaml"
         subs = [f"  device_pin_socket_relays: [{', '.join(names('relay'))}]"]
         if by_role.get("led"):
@@ -442,7 +441,6 @@ def device_file(profile):
             if by_role.get(role):
                 subs.append(f"  {key}: {names(role)[0]}")
     elif profile["leds"] and any(pin["key"] == "mosi" for pin in profile["pins"]):
-        kind = "light"
         package = "../../lib/light/addressable/led_strip.yaml"
         subs = [f"  device_led_count: {profile['leds']}"]
         buttons = {pin["key"]: f"P{pin['pin']}" for pin in by_role.get("button", [])}
@@ -458,7 +456,6 @@ def device_file(profile):
             if by_role.get(role):
                 subs.append(f"  {key}: {names(role)[0]}")
     else:
-        kind = "light"
         colours = {role for role in ("red", "green", "blue", "cold", "warm") if role in by_role}
         if {"red", "green", "blue"} <= colours:
             light = "rgbww" if {"cold", "warm"} <= colours else "rgbw" if colours & {"cold", "warm"} else "rgb"
@@ -477,7 +474,7 @@ def device_file(profile):
             subs.append(f"  device_pin_ir_receiver: {names('ir')[0]}")
 
     return "\n".join([
-        f"# <brand and name> (Action <article number>)",
+        "# <brand and name> (Action <article number>)",
         f"# {module or 'unknown'} module, from the Tuya configuration of the original firmware"
         + (f", product key {profile['product_key']}" if profile["product_key"] else "") + ".",
         "",
@@ -685,7 +682,7 @@ def esphome_config(profile, chip=None, name=None):
     if strip:
         data = next(p for p in profile["pins"] if p["key"] == "mosi")
         light = ["platform: beken_spi_led_strip", f"pin: P{data['pin']}", "chipset: WS2812  # or SM16703",
-                 f"num_leds: {profile['leds']}", "name: LED Strip", "rgb_order: GRB"]
+                 f"num_leds: {profile['leds']}", "name: LED Strip", "channel_colors: GRB"]
         if platform != "bk72xx":
             notes.append("# Addressable LEDs: beken_spi_led_strip only exists on the Beken chips.")
         if data["pin"] != 16:

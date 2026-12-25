@@ -53,7 +53,7 @@ substitutions:
   device_type: light/bp5758d/rgbww
 
   device_product_name: RGBCT Bulb
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: LED-Lampe RGB + CCT }
   device_product_id: 2578539
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter

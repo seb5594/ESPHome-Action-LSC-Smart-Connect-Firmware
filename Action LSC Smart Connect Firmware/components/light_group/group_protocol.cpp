@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <iterator>
 
 namespace esphome::light_group {
 
@@ -12,6 +13,9 @@ static const uint8_t VERSION = 1;
 
 // Levels travel as 0..1000.
 static const float LEVEL_SCALE = 1000.0f;
+
+// A second copy or a late packet arrives within this time, a sender is not back from a restart that fast.
+static const uint32_t REORDER_TIME_MS = 2000;
 
 static std::string trimmed(const std::string &text) {
   const size_t start = text.find_first_not_of(' ');
@@ -37,6 +41,18 @@ Membership membership_of(const std::string &name, bool whole_name_is_group) {
   if (whole_name_is_group)
     membership.group = text;
   return membership;
+}
+
+bool PacketFilter::accept(uint32_t sender, uint32_t sequence, uint32_t now_ms) {
+  // Only what was heard a moment ago matters, the rest is forgotten.
+  for (auto it = this->last_.begin(); it != this->last_.end();)
+    it = now_ms - it->second.time_ms > REORDER_TIME_MS ? this->last_.erase(it) : std::next(it);
+
+  const auto last = this->last_.find(sender);
+  if (last != this->last_.end() && sequence <= last->second.sequence)
+    return false;
+  this->last_[sender] = {sequence, now_ms};
+  return true;
 }
 
 // --- the packet ----------------------------------------------------------------------------------------------

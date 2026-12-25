@@ -1,4 +1,4 @@
-# What the device overview in README.md and docs/devices.md knows beyond the
+# What the device overview in the READMEs and docs/devices.md knows beyond the
 # device files: the WiFi module, since when a device is known, other numbers on
 # the label, a short note. And the devices nobody has written a device file
 # for yet.
@@ -20,13 +20,15 @@
 #   image     file name of a photo of the box in the images/ folder of the Tuya Cloudcutter website
 #             (https://tuya-cloudcutter.github.io/images/). Hotlinked, nothing is stored here. Only
 #             photos that show the packaging and nothing else: look at the picture before you add it.
+#
+# A text with a comma needs quotes, YAML ends it there otherwise.
 
 devices:
   "2578677": { module: CB2S, since: 2021-10, aliases: [970764] }
   "2578685": { module: CB2S / WB2S, since: 2022-11, image: lsc-2578685-970766-smart-plug-cb2s-v1.1.8.jpg }
   "3000272": { module: on PCB / WB2L, since: 2020-12, aliases: [970715, 970716] }
   "3007213.2": { module: CB2S, since: ~2024 }
-  "3017060": { chip: BK7231N + ESP32, module: CBU, since: 2025, note: "LED strip around the TV, wall washer zones, no HDMI sync yet" }
+  "3017060": { chip: BK7231N + ESP32, module: CBU, since: 2025, note: "LED strip around the TV that follows the HDMI picture, zones for lights next to the TV" }
   "3200074": { since: 2023-04 }
   "3200654.1": { module: on PCB, since: ~2024, note: "colour zones through the project's own LN882H SPI driver, white channel with a LibreTiny fork that adds PWM for the LN882H" }
   "3200719": { module: CB2L, since: ~2023, image: lsc-3200719-outdoor-flood-light.jpg }
@@ -86,10 +88,10 @@ undocumented:
       source: "https://www.elektroda.pl/news/news4019772.html" }
   - { id: "-", kind: light, name: Ceiling Lamp (latest version), chip: unknown,
       source: "https://www.elektroda.com/rtvforum/topic4162084.html" }
-  - { id: 3012731, kind: heater, name: Convector Heater 2000 W (older one, 2 heat settings, frost protection), chip: unknown,
+  - { id: 3012731, kind: heater, name: "Convector Heater 2000 W (older one, 2 heat settings, frost protection)", chip: unknown,
       note: "no datapoint list found anywhere; the IR Panel Heater has one",
       source: "https://shop.action.com/en-nl/p/8712879155997/lsc-smart-connect-convector-heater" }
-  - { id: 3011633, kind: other, name: Pet Feeder with camera (4 l, night vision, 2-way audio), chip: unknown (Tuya camera),
+  - { id: 3011633, kind: other, name: "Pet Feeder with camera (4 l, night vision, 2-way audio)", chip: unknown (Tuya camera),
       note: "a Tuya camera device (category sp): not an ESPHome target as far as known; datapoints in the tuya-local issue",
       source: "https://github.com/make-all/tuya-local/issues/2743" }
   - { id: 3225778, kind: light, name: RGBIC + CCTIC LED Strip 10 m (24 W), chip: LN882H, module: on PCB, since: ~2026,
@@ -102,7 +104,7 @@ undocumented:
       source: "https://www.action.com/de-de/p/3218382/lsc-smart-connect-led-leuchtmittel/" }
   - { id: 2578539.1, kind: light, name: LED Bulb A60 E27 RGB, chip: BK7231N, module: CBLC5, since: ~2025,
       source: "https://www.elektroda.com/rtvforum/topic4166280.html" }
-  - { id: 2578539, kind: light, name: LED Bulb E27 RGB + CCT 806 lm, chip: BK7231T / BK7231N, module: WB3L / CB2L / on PCB, since: 2022-02,
+  - { id: 2578539, kind: light, name: LED Bulb E27 RGB + CCT 806 lm (other versions), chip: BK7231T / BK7231N, module: WB3L / CB2L / on PCB, since: 2022-02,
       source: "https://devices.esphome.io/devices/LSC-Light-White-and-Color-Ambiance-2578539/" }
   - { id: 3007213, kind: light, name: Ceiling Light RGB + CCT (first version), chip: BK7231N, module: CB2S, since: 2022,
       source: "https://www.elektroda.com/rtvforum/topic3909154.html" }
@@ -128,7 +130,7 @@ undocumented:
       source: "https://templates.blakadder.com/lsc_smart_connect_ceiling_light.html" }
   - { id: 3000273, kind: light, name: LED Bulb A55 CCT 1400 lm (first version), chip: ESP8266, since: 2020-10,
       source: "https://templates.blakadder.com/lsc_smart_connect_3000273.html" }
-  - { id: "-", kind: light, name: Filament Bulbs A60, C35, G125, ST64, chip: ESP8266, since: 2019-09,
+  - { id: "-", kind: light, name: "Filament Bulbs A60, C35, G125, ST64", chip: ESP8266, since: 2019-09,
       source: "https://templates.blakadder.com/lsc_smart_connect_filament-ST64.html" }
   - { id: 970720, kind: light, name: LED Bulb C45 E14 RGBW, chip: ESP8266, since: 2019-12,
       source: "https://templates.blakadder.com/lsc_smart_connect_C45.html" }
@@ -147,6 +149,3 @@ undocumented:
       source: "https://www.elektroda.com/rtvforum/topic4097544.html" }
   - { id: 3006033, kind: other, name: Dimmer Switch, chip: BK7231T, module: WB3S, since: ~2022, aliases: [970806],
       source: "https://www.elektroda.com/rtvforum/topic3926915.html" }
-  - { id: "0742978017955", kind: other, name: Infrared Panel Heater 500 W, chip: RTL8720CF, module: WBR3, since: 2023-11,
-      note: "EAN, Tuya MCU inside",
-      source: "https://templates.blakadder.com/lsc_smart_connect_0742978017955.html" }

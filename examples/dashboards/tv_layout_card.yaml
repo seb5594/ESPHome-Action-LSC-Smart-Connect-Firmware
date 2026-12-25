@@ -2,9 +2,9 @@
 # (lib/light/tv_backlight/layout.yaml): one dot per segment around the TV,
 # the start of the strip as a ring.
 #
-# Add a "Manual" card to a dashboard and paste this. Change the four entity
+# Add a "Manual" card to a dashboard and paste this. Change the five entity
 # ids at the top to the ones of your box (Settings > Devices > your box), they
-# depend on the device name and the language of the firmware.
+# start with the name of the device.
 
 type: markdown
 title: LED Layout
@@ -14,7 +14,7 @@ content: |
   {%- set right = states('number.tv_light_segments_right') | int(0) -%}
   {%- set bottom = states('number.tv_light_segments_bottom') | int(0) -%}
   {%- set start = states('select.tv_light_strip_start') | lower -%}
-  {%- set from_right = 'right' in start or 'rechts' in start -%}
+  {%- set from_right = 'right' in start -%}
   {%- set width = [top, bottom, 4] | max -%}
   {%- set rows = [left, right] | max %}
   ```

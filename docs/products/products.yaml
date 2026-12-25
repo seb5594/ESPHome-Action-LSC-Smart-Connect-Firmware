@@ -228,7 +228,8 @@ products:
     - 31 raw rw
     - 32 raw rw
     - 41 bool rw
-  names: {}
+  names:
+    de: LSC Smart Connect LED-Lampe RGB + CCT
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/2578539%20-%20RGBCT%20Bulb.yaml
   module: WBLC5
@@ -314,7 +315,8 @@ products:
     - 31 raw rw
     - 32 raw rw
     - 41 bool rw
-  names: {}
+  names:
+    de: LSC Smart Connect GU10-Lampe mit einstellbarem Weißton 345 lm
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000267%20-%20Tunable%20White%20GU10%20345%20lm.yaml
   module: WBLC5
@@ -532,7 +534,8 @@ products:
     - 33 raw rw
     - 34 bool rw
     - 41 bool rw
-  names: {}
+  names:
+    de: LSC Smart Connect E27-Lampe mit einstellbarem Weißton 1400 lm
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3000273%20-%20Tunable%20White%20E27%201400%20lm.yaml
   module: WB2L
@@ -975,7 +978,8 @@ products:
     - 31 raw rw
     - 32 raw rw
     - 41 bool rw
-  names: {}
+  names:
+    de: LSC Smart Connect Filamentlampe E27 Warmweiß 806 lm
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3001686%20-%20Warm%20White%20Smart%20Filament%20E27%20806%20lm.yaml
   module: WBLC5
@@ -1052,7 +1056,8 @@ products:
     - 31 raw rw
     - 32 raw rw
     - 101 bool rw
-  names: {}
+  names:
+    de: LSC Smart Connect Filamentlampe E27 Warmweiß 806 lm
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3001700%20-%20Warm%20White%20Smart%20Filament%20E27%20806%20lm.yaml
   module: WB3L
@@ -1129,7 +1134,8 @@ products:
     - 31 raw rw
     - 32 raw rw
     - 41 bool rw
-  names: {}
+  names:
+    de: LSC Smart Connect Filamentlampe E14 Warmweiß 470 lm
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3001702%20-%20Warm%20White%20Ambiance%20Smart%20Filament%20E14%20470%20lm.yaml
   module: WBLC5
@@ -1236,7 +1242,8 @@ products:
     - 57 value ro 0..480 step 1 scale 0
     - 58 value rw 1..480 step 1 scale 0
     - 59 value rw 0..1000 step 1 scale 0
-  names: {}
+  names:
+    de: LSC Smart Connect Außenstrahler mit Bewegungsmelder
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3003366%20-%20Outdoor%20Flood%20Light.yaml
   module: WB3S
@@ -1748,7 +1755,8 @@ products:
     - 31 raw rw
     - 32 raw rw
     - 41 bool rw
-  names: {}
+  names:
+    de: LSC Smart Connect GU10-Lampe RGB + CCT
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3004919%20-%20GU10%20RGBCT%20Bulb.yaml
   module: WBLC9
@@ -1840,7 +1848,8 @@ products:
     - 30 raw rw
     - 31 raw rw
     - 32 raw rw
-  names: {}
+  names:
+    de: LSC Smart Connect Gartenlampe
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3005364%20-%20WiFi%20Smart%20Outdoor%20Garden%20Lamp.yaml
   module: WB2S
@@ -1998,7 +2007,8 @@ products:
     - 26 value rw 0..86400 step 1 scale 0
     - 27 string wr maxlen 255
     - 28 string wr maxlen 255
-  names: {}
+  names:
+    de: LSC Smart Connect LED-Lichtstreifen für außen
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3005457%20-%20Smart%20Outdoor%20LED%20Light%20Strip.yaml
   module: CBU
@@ -2077,7 +2087,8 @@ products:
     - 32 raw rw
     - 33 raw rw
     - 41 bool rw
-  names: {}
+  names:
+    de: LSC Smart Connect Einbaustrahler mit einstellbarem Weißton 360 lm
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3006767%20-%20Tunable%20White%20Downlight%20360%20lm.yaml
   module: WB2S
@@ -2705,7 +2716,8 @@ products:
     - 52 raw rw
     - 53 value rw 1..1000 step 1 scale 0
     - 61 raw rw
-  names: {}
+  names:
+    de: LSC Smart Connect LED-Lichtstreifen
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3008407%20-%20LED%20Light%20Strip.yaml
   module: CBU
@@ -2797,7 +2809,8 @@ products:
     - 32 raw rw
     - 33 raw rw
     - 34 bool rw
-  names: {}
+  names:
+    de: LSC Smart Connect Außenstrahler (Spots)
   image: ''
   project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3009188%20-%20Outdoor%20Spotlights.yaml
   module: CB2L
@@ -2864,7 +2877,7 @@ products:
   chip: BK7231N + ESP32
   since: '2025'
   aliases: []
-  note: LED strip around the TV, wall washer zones, no HDMI sync yet
+  note: LED strip around the TV that follows the HDMI picture, zones for lights next to the TV
   features:
   - addressable
   - microphone
@@ -4535,7 +4548,7 @@ products:
   name: LSC Smart Connect Aurora Desk Lamp
   brand: LSC Smart Connect
   kind: light
-  status: tested
+  status: untested
   sources:
   - project
   - dump
@@ -5851,8 +5864,27 @@ products:
   features:
   - alarm sounds, light, melodies
   - button
+- article: 0742978017955
+  name: LSC Smart Connect IR Panel Heater 500 W
+  brand: LSC Smart Connect
+  kind: heater
+  status: untested
+  sources:
+  - project
+  variants: []
+  names:
+    de: LSC Smart Connect Infrarot-Heizpaneel 500 W
+  image: ''
+  project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/heater/0742978017955%20-%20IR%20Panel%20Heater%20500%20W.yaml
+  module: WBR3
+  chip: RTL8720CF + Tuya MCU
+  since: '2021'
+  aliases: []
+  note: old model; Tuya WBR3 = Realtek RTL8720CF, datapoints from a Tasmota template; the UART pins of the MCU are not verified
+  features:
+  - thermostat, heating modes, timer
 - article: '3012731'
-  name: Convector Heater 2000 W (older one
+  name: Convector Heater 2000 W (older one, 2 heat settings, frost protection)
   brand: LSC Smart Connect
   kind: heater
   status: no device file
@@ -5880,26 +5912,6 @@ products:
   note: new convector heater; chip and datapoints unknown, the file is there to find them (debug log)
   features:
   - thermostat, heating modes, timer
-- article: 0742978017955
-  name: LSC Smart Connect IR Panel Heater 500 W
-  brand: LSC Smart Connect
-  kind: other
-  status: untested
-  sources:
-  - project
-  - catalog
-  variants: []
-  names:
-    de: LSC Smart Connect Infrarot-Heizpaneel 500 W
-  image: ''
-  project_file: https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/heater/0742978017955%20-%20IR%20Panel%20Heater%20500%20W.yaml
-  module: WBR3
-  chip: RTL8720CF
-  since: '2021'
-  aliases: []
-  note: ''
-  features:
-  - thermostat, heating modes, timer
 - article: '3006033'
   name: Dimmer Switch
   brand: LSC Smart Connect
@@ -5911,7 +5923,7 @@ products:
   chip: BK7231T
   note: ''
 - article: '3011633'
-  name: Pet Feeder with camera (4 l
+  name: Pet Feeder with camera (4 l, night vision, 2-way audio)
   brand: LSC Smart Connect
   kind: other
   status: no device file

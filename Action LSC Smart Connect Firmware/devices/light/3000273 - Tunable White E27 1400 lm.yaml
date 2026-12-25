@@ -37,7 +37,7 @@ substitutions:
   device_type: light/pwm/cwww
 
   device_product_name: Tunable White E27 1400 lm
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: E27-Lampe mit einstellbarem Weißton 1400 lm }
   device_product_id: 3000273
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter
@@ -45,5 +45,5 @@ substitutions:
 
   device_pin_cold_white: P8
   device_pin_warm_white: P7
-  # The original firmware dims at 600 Hz (pwmhz), this project at 1000 Hz by default. Raise it with
+  # The original firmware dims at 600 Hz (pwmhz), this project at 1000 Hz by default. Set
   # device_pwm_frequency: 600Hz if the light flickers.

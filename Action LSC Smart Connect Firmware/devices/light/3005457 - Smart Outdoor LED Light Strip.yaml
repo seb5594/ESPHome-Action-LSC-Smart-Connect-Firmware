@@ -32,7 +32,7 @@ substitutions:
   device_type: light/pwm/rgbw
 
   device_product_name: Smart Outdoor LED Light Strip
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: LED-Lichtstreifen für außen }
   device_product_id: 3005457
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter
@@ -42,6 +42,6 @@ substitutions:
   device_pin_green: P7
   device_pin_blue: P8
   device_pin_white: P9  # the white LED
-  # The original firmware dims at 5000 Hz (pwmhz), this project at 1000 Hz by default. Raise it with
+  # The original firmware dims at 5000 Hz (pwmhz), this project at 1000 Hz by default. Set
   # device_pwm_frequency: 5000Hz if the light flickers.
   device_pin_ir_receiver: P20

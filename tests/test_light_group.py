@@ -58,6 +58,24 @@ class LightGroupTest(unittest.TestCase):
                          "group=Wohnzimmer Lichtleiste number=1 hosts=1")
         self.assertEqual(self.name("   ", typed_in=True), "group= number=0 hosts=0")
 
+    # --- which packets count ---------------------------------------------------------------------------------
+
+    def packets(self, *packets):
+        return self.run_lines(*(f"packet {sender} {sequence} {ms}" for sender, sequence, ms in packets))
+
+    def test_a_second_copy_and_a_late_packet_are_dropped(self):
+        self.assertEqual(self.packets((1, 7, 1000), (1, 7, 1150), (1, 9, 1200), (1, 8, 1210), (1, 10, 1300)),
+                         ["new", "old", "new", "old", "new"])
+
+    def test_senders_are_counted_on_their_own(self):
+        self.assertEqual(self.packets((1, 500, 1000), (2, 3, 1001), (2, 3, 1002)), ["new", "new", "old"])
+
+    def test_a_sender_that_restarted_is_heard_even_when_its_first_packet_got_lost(self):
+        self.assertEqual(self.packets((1, 40000, 1000), (1, 2, 9000), (1, 3, 9100)), ["new", "new", "new"])
+
+    def test_the_clock_may_run_over(self):
+        self.assertEqual(self.packets((1, 5, 2**32 - 100), (1, 5, 50), (1, 6, 60)), ["new", "old", "new"])
+
     # --- the packets ---------------------------------------------------------------------------------------
 
     def test_a_command_arrives_as_it_was_sent(self):

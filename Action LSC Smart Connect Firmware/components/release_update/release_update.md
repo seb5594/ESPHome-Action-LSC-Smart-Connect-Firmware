@@ -7,7 +7,7 @@ An update entity that installs firmware straight from a release, on the device i
 
 ## How it works
 
-1. Every 6 hours (and 30 s after the start) it reads a manifest, the same format ESPHome's `http_request` update
+1. 30 s after the start and then every `update_interval` (6 hours by default) it reads a manifest, the same format ESPHome's `http_request` update
    reads:
 
    ```json
@@ -32,12 +32,14 @@ the server):
                          "tag": "3207958-lsc-battletron-light-bar", "file": "….esphome-ota.uf2", "md5": "…"}}}
 ```
 
-The firmware is `<releases>/download/<tag>/<file>`, one release (tag) per device. The file is read whole (up to
-32 KiB), only the entry of the device is parsed and kept. `chip` is checked against the `chip` option, so a device
+The firmware is `<releases>/download/<tag>/<file>`, one release (tag) per device. The manifest is parsed while it
+arrives and only the entry of the device is kept, so it may grow to any size. `chip` is checked against the `chip` option, so a device
 never takes the image of another chip.
 
-The TLS certificate is not checked, the chips carry no root certificates. The MD5 in the manifest, fetched
-before, is what protects the image.
+**What protects the image.** The MD5 of the manifest catches a broken or a wrong file. It does not prove where the
+file comes from: the chips carry no root certificates, so the TLS certificate of the server is not checked, and
+whoever can redirect the traffic of your network can answer with a manifest and an image of their own. Install
+updates in a network you trust, or upload the file yourself on the web page of the device.
 
 ## Fail-safe install
 
@@ -101,5 +103,7 @@ update:
 `id(firmware_update).install_from("<manifest URL>")` installs the build of another manifest right away, whatever
 its version: the Action Smart-Home Custom Firmware uses it to install the firmware of the device it found (`…/manifest.json#<build>`).
 
-The release firmware (`lib/features/prebuilt_firmware.yaml`) carries it, firmware you build yourself doesn't
-need it: the ESPHome dashboard installs that.
+Only the Action Smart-Home Custom Firmware carries it (`lib/features/prebuilt_update.yaml`), to install the firmware of
+the device it found. That firmware has no update check any more: a check opens a TLS connection and holds the main
+loop for seconds, which a Tuya MCU does not forgive. Its updates come over the web page of the device or from the
+ESPHome dashboard.

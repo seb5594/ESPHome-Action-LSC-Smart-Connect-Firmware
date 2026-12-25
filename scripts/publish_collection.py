@@ -83,6 +83,12 @@ def ensure_branch(api):
 
 
 def publish_release(api, build, entry, files):
+    """Puts the files of a build into its release. Returns how many, 0 leaves the release as it is."""
+    stem = entry["file"][: -len("." + UPDATE_SUFFIX)]
+    mine = sorted(path for path in files if path.name.startswith(stem + "."))
+    if not mine:
+        return 0
+
     tag = entry["tag"]
     title, body = release_text(build, entry)
     release = api.call("GET", f"/releases/tags/{urllib.parse.quote(tag)}", allow_404=True)
@@ -92,8 +98,6 @@ def publish_release(api, build, entry, files):
     else:
         api.json("PATCH", f"/releases/{release['id']}", {"name": title, "body": body})
 
-    stem = entry["file"][: -len("." + UPDATE_SUFFIX)]
-    mine = sorted(path for path in files if path.name.startswith(stem + "."))
     # The release holds the latest version only: what is there goes, then the new files come.
     # Their download counts go into the ledger first (download_stats.py), a failure there never stops the publishing.
     try:

@@ -36,7 +36,7 @@ substitutions:
   device_type: light/pwm/rgbw
 
   device_product_name: Outdoor Spotlights
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: Außenstrahler (Spots) }
   device_product_id: 3009188
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter

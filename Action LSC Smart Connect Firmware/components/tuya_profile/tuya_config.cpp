@@ -124,6 +124,10 @@ std::vector<TuyaPin> parse_pins(const std::map<std::string, std::string> &values
       level = found->second == "0" ? 0 : 1;
     pins.push_back(TuyaPin{static_cast<uint8_t>(std::atoi(entry.second.c_str())), role, order, level, entry.first});
   }
+  // By role and number, not by the alphabet of the keys: that has rl10 before rl2 and k2pin before key_pin.
+  std::stable_sort(pins.begin(), pins.end(), [](const TuyaPin &a, const TuyaPin &b) {
+    return a.role != b.role ? a.role < b.role : a.order < b.order;
+  });
   return pins;
 }
 

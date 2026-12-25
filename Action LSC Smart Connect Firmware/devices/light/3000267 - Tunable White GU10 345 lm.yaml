@@ -35,7 +35,7 @@ substitutions:
   device_type: light/pwm/cwww
 
   device_product_name: Tunable White GU10 345 lm
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: GU10-Lampe mit einstellbarem Weißton 345 lm }
   device_product_id: 3000267
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter

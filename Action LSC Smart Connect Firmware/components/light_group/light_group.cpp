@@ -20,10 +20,15 @@ static const uint32_t MEMBER_TIMEOUT_MS = 3 * HELLO_INTERVAL_MS;
 // The light of the group only sends after this time: until then it is restoring its state.
 static const uint32_t ARM_DELAY_MS = 5000;
 
+// A command is sent once more after this time.
+static const uint32_t REPEAT_DELAY_MS = 150;
+
 // --- set up ------------------------------------------------------------------------------------------------
 
 void LightGroup::setup() {
-  this->id_ = fnv1_hash(get_mac_address());
+  char mac[MAC_ADDRESS_BUFFER_SIZE];
+  get_mac_address_into_buffer(mac);
+  this->id_ = fnv1_hash(mac);
   this->membership_ = this->read_membership_();
   const bool hosts = this->membership_.hosts();
 
@@ -153,7 +158,13 @@ void LightGroup::send_(Message message) {
   message.sender = this->id_;
   message.sequence = ++this->sequence_;
   message.group = this->membership_.group;
-  this->udp_->send_packet(encode(message));
+  const std::vector<uint8_t> packet = encode(message);
+  this->udp_->send_packet(packet);
+
+  // Nobody confirms a broadcast. A command goes out twice, a member that got the first one drops the second;
+  // a newer command takes the place of a repetition that is still waiting.
+  if (message.type == MessageType::STATE)
+    this->set_timeout("repeat", REPEAT_DELAY_MS, [this, packet]() { this->udp_->send_packet(packet); });
 }
 
 void LightGroup::say_hello_() {
@@ -173,22 +184,16 @@ void LightGroup::say_hello_() {
 void LightGroup::handle(const std::vector<uint8_t> &data) {
   Message message;
   if (!decode(data.data(), data.size(), message) || message.sender == this->id_ || this->membership_.empty() ||
-      message.group != this->membership_.group)
+      message.group != this->membership_.group || !this->filter_.accept(message.sender, message.sequence, millis()))
     return;
-
-  // Packets can come twice (broadcast) or out of order. A sender that restarted begins at 1 again.
-  const auto last = this->last_sequence_.find(message.sender);
-  if (last != this->last_sequence_.end() && message.sequence <= last->second && message.sequence > 1)
-    return;
-  this->last_sequence_[message.sender] = message.sequence;
 
   if (message.type == MessageType::HELLO) {
     if (this->membership_.hosts())
       this->remember_(message);
     return;
   }
-  ESP_LOGD(TAG, "%s: %s from member of %s", this->membership_.group.c_str(), message.command.on ? "on" : "off",
-           message.group.c_str());
+  ESP_LOGD(TAG, "%s: %s, said by %08X", message.group.c_str(), message.command.on ? "on" : "off",
+           unsigned(message.sender));
   this->apply_(this->light_, message.command);
 
   // Another device shows the light of the group too (two members 1): it follows without sending again.

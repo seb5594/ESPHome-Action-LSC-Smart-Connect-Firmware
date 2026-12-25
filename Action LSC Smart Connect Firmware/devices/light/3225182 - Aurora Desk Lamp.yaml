@@ -1,6 +1,7 @@
-### LSC Smart Connect Aurora Desk Lamp (Action item no. 3225182, rechargeable table lamp)
-## Action's product site: https://www.action.com/de-de/p/3225182/lsc-smart-connect-aufladbare-tischlampe/
-
+# LSC Smart Connect Aurora Desk Lamp (Action 3225182, rechargeable table lamp), BK7238
+#
+# https://www.action.com/de-de/p/3225182/lsc-smart-connect-aufladbare-tischlampe/
+#
 # EXPERIMENTAL, not tested with this project yet as a whole: the pins are those the author found on his own lamp with
 # the pin test firmware (lib/dump/pin_test.yaml), each one tried by hand; the datapoints and the Tuya data come
 # from the backup of the Tuya storage (docs/products/dumps.yaml, schema e1o3bj2o in docs/products/schemas).
@@ -74,15 +75,26 @@ substitutions:
   # The centre of the head: addressable LEDs and their supply.
   device_head_led_count: 32  # the real count is unknown, 32 are lit for sure
 
-# One sub-device per light in Home Assistant, each with its own timer.
+  # The colour modes of the original, named by their colours. The mode key steps through them by these names.
+  fade_blue_green: ${lang_key_detect_answer_blue} / ${lang_key_detect_answer_green}
+  fade_blue_red: ${lang_key_detect_answer_blue} / ${lang_key_detect_answer_red}
+  fade_red_green: ${lang_key_detect_answer_red} / ${lang_key_detect_answer_green}
+  fade_all: ${lang_key_detect_answer_red} / ${lang_key_detect_answer_green} / ${lang_key_detect_answer_blue}
+
+# One sub-device per light in Home Assistant, each with its own timer. `relation: child` says they are parts of the
+# lamp; ESPHome asks for it since 2026.11.0 and does not know it before, so this lamp needs that release.
 esphome:
+  min_version: 2026.11.0
   devices:
     - id: projection_device
       name: ${lang_key_light_projection}
+      relation: child
     - id: head_device
       name: ${lang_key_light_head}
+      relation: child
     - id: base_device
       name: ${lang_key_light_base}
+      relation: child
 
 datetime:
   - id: !extend light_auto_off_duration
@@ -198,10 +210,10 @@ script:
                 // None (the colour as set), then the colour modes of the original's projection and Aurora.
                 static const char *const modes[] = {
                     "None",
-                    "${lang_key_detect_answer_blue} / ${lang_key_detect_answer_green}",
-                    "${lang_key_detect_answer_blue} / ${lang_key_detect_answer_red}",
-                    "${lang_key_detect_answer_red} / ${lang_key_detect_answer_green}",
-                    "${lang_key_detect_answer_red} / ${lang_key_detect_answer_green} / ${lang_key_detect_answer_blue}",
+                    "${fade_blue_green}",
+                    "${fade_blue_red}",
+                    "${fade_red_green}",
+                    "${fade_all}",
                     "${lang_key_effect_aurora}",
                 };
                 id(key_mode_index) = (id(key_mode_index) + 1) % (sizeof(modes) / sizeof(modes[0]));
@@ -210,70 +222,29 @@ script:
                 call.perform();
 
 light:
-  # The projection on the ceiling: the colour modes of the original, as slow fades between its colours (one step
-  # every 2 s with a fade of 2 s, so the light state is sent once per step and not ten times a second), and the
+  # The projection on the ceiling: the colour modes of the original, as slow fades between its colours, and the
   # colours of the northern lights (green, blue, violet).
   - id: !extend main_light
     device_id: projection_device
     effects:
-      - lambda:
-          name: ${lang_key_detect_answer_blue} / ${lang_key_detect_answer_green}
-          update_interval: 2s
-          lambda: |-
-            static int step = 0;
-            static const float colours[2][3] = {{0.0f, 0.0f, 1.0f}, {0.0f, 1.0f, 0.0f}};
-            if (initial_run)
-              step = 0;
-            const float *colour = colours[step++ % 2];
-            auto call = id(main_light).turn_on();
-            call.set_rgb(colour[0], colour[1], colour[2]);
-            call.set_transition_length(2000);
-            call.perform();
-      - lambda:
-          name: ${lang_key_detect_answer_blue} / ${lang_key_detect_answer_red}
-          update_interval: 2s
-          lambda: |-
-            static int step = 0;
-            static const float colours[2][3] = {{0.0f, 0.0f, 1.0f}, {1.0f, 0.0f, 0.0f}};
-            if (initial_run)
-              step = 0;
-            const float *colour = colours[step++ % 2];
-            auto call = id(main_light).turn_on();
-            call.set_rgb(colour[0], colour[1], colour[2]);
-            call.set_transition_length(2000);
-            call.perform();
-      - lambda:
-          name: ${lang_key_detect_answer_red} / ${lang_key_detect_answer_green}
-          update_interval: 2s
-          lambda: |-
-            static int step = 0;
-            static const float colours[2][3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}};
-            if (initial_run)
-              step = 0;
-            const float *colour = colours[step++ % 2];
-            auto call = id(main_light).turn_on();
-            call.set_rgb(colour[0], colour[1], colour[2]);
-            call.set_transition_length(2000);
-            call.perform();
-      - lambda:
-          name: ${lang_key_detect_answer_red} / ${lang_key_detect_answer_green} / ${lang_key_detect_answer_blue}
-          update_interval: 2s
-          lambda: |-
-            static int step = 0;
-            static const float colours[3][3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
-            if (initial_run)
-              step = 0;
-            const float *colour = colours[step++ % 3];
-            auto call = id(main_light).turn_on();
-            call.set_rgb(colour[0], colour[1], colour[2]);
-            call.set_transition_length(2000);
-            call.perform();
+      - !include
+        file: ../../lib/light/effects/colour_fade.yaml
+        vars: { fade_name: "${fade_blue_green}", fade_colours: "{0, 0, 1}, {0, 1, 0}" }
+      - !include
+        file: ../../lib/light/effects/colour_fade.yaml
+        vars: { fade_name: "${fade_blue_red}", fade_colours: "{0, 0, 1}, {1, 0, 0}" }
+      - !include
+        file: ../../lib/light/effects/colour_fade.yaml
+        vars: { fade_name: "${fade_red_green}", fade_colours: "{1, 0, 0}, {0, 1, 0}" }
+      - !include
+        file: ../../lib/light/effects/colour_fade.yaml
+        vars: { fade_name: "${fade_all}", fade_colours: "{1, 0, 0}, {0, 1, 0}, {0, 0, 1}" }
       - lambda:
           name: ${lang_key_effect_aurora}
           update_interval: 1s
           lambda: |-
             static float phase = 0.0f;
-            phase += 0.12f;
+            phase = fmodf(phase + 0.12f, ${light_effect_period});
             float red, green, blue;
             hsv_to_rgb((int) (200.0f + 80.0f * sinf(phase)) % 360, 0.9f, 1.0f, red, green, blue);
             auto call = id(main_light).turn_on();
@@ -323,7 +294,7 @@ light:
             for (int w = 0; w < 3; w++) {
               if (random_float() < 0.005f)
                 speed[w] = clamp(speed[w] + (random_float() - 0.5f) * 0.006f, 0.002f, 0.02f);
-              phase[w] += w == 1 ? -speed[w] : speed[w];
+              phase[w] = fmodf(phase[w] + (w == 1 ? -speed[w] : speed[w]), ${light_effect_period});
             }
             const int size = it.size();
             for (int i = 0; i < size; i++) {

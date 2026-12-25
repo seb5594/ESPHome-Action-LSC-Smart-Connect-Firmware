@@ -41,6 +41,12 @@ substitutions:
   # Effect used the very first time the light is turned on (empty = none).
   light_default_effect: ""
 
+  # Where the running phase of an effect starts over: 20 pi, a whole number of
+  # waves for every speed in tenths (sinf(phase * 0.7f)), so nobody sees it.
+  # Left to grow, a float loses its small steps: the effect would stutter after
+  # a few days and stand still in the end.
+  light_effect_period: 62.8318531f
+
   # "1": changing the colour or the white tone while an effect runs stops the
   # effect. Makes sense for addressable strips and Tuya MCU lights, the PWM
   # scenes change the colour themselves.

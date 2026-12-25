@@ -90,6 +90,14 @@ class CatalogTest(unittest.TestCase):
         articles = {device.article for device in devices.read_devices()}
         self.assertEqual(set(catalog) - articles, set())
 
+    def test_catalog_only_has_known_fields(self):
+        """A name with an unquoted comma falls apart into fields nobody reads."""
+        known = {"id", "kind", "name", "chip", "module", "since", "until", "aliases", "note", "image", "source"}
+        catalog, undocumented = devices.read_catalog()
+        for entry in [*catalog.values(), *undocumented]:
+            with self.subTest(entry):
+                self.assertLessEqual(set(entry), known)
+
     def test_undocumented_devices_have_a_source(self):
         _, undocumented = devices.read_catalog()
         for entry in undocumented:
@@ -127,8 +135,19 @@ class FinderTest(unittest.TestCase):
 
 class OutputTest(unittest.TestCase):
     def test_table_of_contents_skips_code_blocks(self):
-        text = "## One\n```\n## Not a heading\n```\n### Two: sub\n"
-        self.assertEqual(devices.table_of_contents(text), "- [One](#one)\n  - [Two: sub](#two-sub)")
+        text = "## One\n```\n## Not a heading\n```\n### Sub\n## Two: more\n"
+        self.assertEqual(devices.table_of_contents(text), "[One](#one) · [Two: more](#two-more)")
+
+    def test_overview_uses_the_names_of_the_language(self):
+        catalog, _ = devices.read_catalog()
+        skyscape = [device for device in devices.read_devices() if device.article == "3224757"]
+        self.assertIn("LSC Smart Connect Ceiling Skyscape Light", devices.overview(skyscape, catalog, "en"))
+        self.assertIn("Deckenleuchte Skyscape", devices.overview(skyscape, catalog, "de"))
+
+    def test_details_hold_the_devices_without_a_file_and_the_chronology(self):
+        text = devices.details(devices.read_devices(), *devices.read_catalog())
+        for title in ("Known devices without a device file", "Chronology"):
+            self.assertRegex(text, rf"(?m)^## {title}")
 
     def matrix(self, **arguments):
         output = io.StringIO()

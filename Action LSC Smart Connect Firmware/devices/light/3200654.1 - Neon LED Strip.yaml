@@ -7,9 +7,10 @@
 #   - ESPHome's `spi` bus and with it `spi_led_strip` do not exist on the LN882H ("only available on ESP32, ESP8266, RP2").
 #     The colour zones use the project's own component instead, components/ln882h_spi_led_strip: the SPI0 peripheral of
 #     the LN882H SDK, one 16 bit word per LED bit on the MOSI pin (P6). The timing is not measured on the device.
-#   - The white channel is `libretiny_pwm` on P7. The LN882H core of LibreTiny has no `analogWrite` (yet), so this
-#     file builds with the LibreTiny fork that adds it on the timers of the chip (branch feature/ln882h-pwm of
-#     https://github.com/seb5594/libretiny, pinned below). Once LibreTiny itself has it, the `ln882x:` block goes.
+#   - The white channel is PWM on P7. The LN882H core of LibreTiny has no `analogWrite` (yet), so this file builds
+#     with the LibreTiny fork that adds it on the timers of the chip (branch feature/ln882h-pwm of
+#     https://github.com/seb5594/libretiny, pinned below) and calls it from a template output: ESPHome refuses its
+#     own `libretiny_pwm` on this chip since 2026.11.0. Once LibreTiny has it, both go.
 #   - remote_receiver and GPIO work.
 #
 # Teardown: https://www.elektroda.com/rtvforum/topic4083817.html
@@ -45,6 +46,8 @@ substitutions:
   device_firmware_build:  2
   device_researched_by: elektroda.com community, seb5594
   device_reference:     https://www.elektroda.com/rtvforum/topic4083817.html
+
+  # Nobody has run this on the strip yet: the log says what works. Not needed any more once it does.
   debug: true
 
   device_led_count: 36
@@ -63,12 +66,14 @@ external_components:
     components: [ln882h_spi_led_strip]
 
 output:
-  - platform: libretiny_pwm
+  - platform: template
     id: white_pwm
-    pin: ${device_pin_white}
-
-    # against coil whine
-    frequency: 4000Hz
+    type: float
+    write_action:
+      - lambda: |-
+          analogWriteFrequency(4000);  // against coil whine
+          analogWriteResolution(10);
+          analogWrite(${device_pin_white[1:]}, lroundf(state * 1023));
 
   # The white light reaches the PWM only while the colour zones are off: in
   # colour mode the original firmware keeps the PWM at 100 %.

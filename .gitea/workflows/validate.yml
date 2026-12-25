@@ -1,7 +1,7 @@
-# Gitea Actions version of the GitHub validate workflow. The runner is an
-# Alpine host without Python or Docker: .gitea/actions/setup installs what is
-# needed, and the checks of all devices run in one job each, so the runner is
-# not flooded with small jobs.
+# The checks of the project, also as .github/workflows/validate.yml. The runner is
+# an Alpine host without Python or Docker: .gitea/actions/setup installs what is
+# needed, and the checks of all devices run in one job, so the runner is not
+# flooded with small jobs.
 name: Validate
 
 on:
@@ -10,8 +10,9 @@ on:
     branches: ["**"]
     paths-ignore:
       - "README.md"
+      - "README.de.md"
       - "CHANGELOG.md"
-      - "docs/**"
+      - "docs/*.md"
       - "LICENSE"
   pull_request:
   workflow_dispatch:
@@ -35,10 +36,17 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       build: ${{ steps.diff.outputs.build }}
+      targets: ${{ steps.targets.outputs.targets }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - uses: ./.gitea/actions/setup
+
+      # One firmware per kind of device, listed in the script.
+      - id: targets
+        run: echo "targets=$(python3 scripts/validate.py --matrix)" >> "$GITHUB_OUTPUT"
 
       - id: diff
         env:
@@ -47,11 +55,7 @@ jobs:
         run: |
           build=true
           if [ "$EVENT" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            if git diff --name-only "$BEFORE" HEAD 2> /dev/null | grep -qE "^$FIRMWARE/(components|lib)/"; then
-              build=true
-            else
-              build=false
-            fi
+            git diff --name-only "$BEFORE" HEAD 2> /dev/null | grep -qE "^$FIRMWARE/(components|lib)/" || build=false
           fi
           echo "build=$build" >> "$GITHUB_OUTPUT"
           echo "build the firmware: $build"
@@ -72,20 +76,24 @@ jobs:
       - name: Run the tests
         run: python -m unittest discover -s tests -v
 
-      # README.md, docs/devices.md, the device finder, the device list of the
-      # starter and of the flasher website are generated from the device files.
-      - name: Device overview up to date
-        run: python scripts/devices.py docs --check
+      # README.md, docs/devices.md, the device finder and the device lists of the custom
+      # firmware and the flasher website are generated from the device files, the product
+      # lexicon from docs/products.
+      - name: Generated files up to date
+        run: |
+          python scripts/devices.py docs --check
+          python "$FIRMWARE/tools/product_database.py" build --check
 
       # install.sh runs in the busybox shell of the Home Assistant Terminal app.
-      - name: Check install.sh
-        run: shellcheck --shell=sh install.sh
+      - name: Check the shell scripts
+        run: |
+          shellcheck --shell=sh install.sh
+          shellcheck scripts/*.sh .gitea/actions/setup/*.sh
 
   config:
-    # Every file in devices/ is a device, unfinished ones included: they are
-    # the users of some parts (Tuya MCU hub, LN882H board), and the Action
-    # Smart-Home Custom Firmware of every chip. New devices need no change here.
-    name: configuration of all devices and starters
+    # Every file in devices/ (unfinished ones included), the custom firmware and the
+    # dump firmware of every chip. New devices need no change here.
+    name: configuration of every firmware
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -96,35 +104,12 @@ jobs:
           pip: esphome
 
       - name: Validate
-        run: |
-          failed=0
-          check() {
-            if esphome config ci-test.yaml > /dev/null 2> ci-error.txt; then
-              echo "ok      $1"
-            else
-              echo "FAILED  $1"; cat ci-error.txt; failed=1
-            fi
-          }
-          for chip in bk7231n bk7231t bk7238 rtl8710bn; do
-            printf 'packages:\n  starter: !include %s/lib/custom_firmware/custom_firmware.yaml\nsubstitutions:\n  starter_chip: %s\n  firmware_components_source: %s/components\n' \
-              "$FIRMWARE" "$chip" "$FIRMWARE" > ci-test.yaml
-            check "starter $chip"
-          done
-          for board in bk7231n bk7231t bk7238 rtl8710bn ln882hki; do
-            printf 'packages:\n  dump: !include %s/lib/dump/dump.yaml\nsubstitutions:\n  firmware_components_source: %s/components\n  dump_board: %s\n' \
-              "$FIRMWARE" "$FIRMWARE" "$board" > ci-test.yaml
-            check "dump $board"
-          done
-          while read -r device; do
-            printf 'packages:\n  device: !include "%s"\nsubstitutions:\n  device_hostname: ci-test\n  firmware_components_source: %s/components\nwifi:\n  ssid: ci-network\n  password: ci-password\n' \
-              "$FIRMWARE/devices/$device" "$FIRMWARE" > ci-test.yaml
-            check "$device"
-          done < <(cd "$FIRMWARE/devices" && find . -name '*.yaml' | sed 's|^\./||' | sort)
-          exit $failed
+        run: python scripts/validate.py --jobs 2
 
   minimum-version:
-    # Every device against the oldest ESPHome release that lib/core/core.yaml
-    # promises (min_version), so that promise stays true.
+    # The same with the oldest ESPHome release that lib/core/core.yaml promises
+    # (min_version), so that promise stays true. Devices that ask for a newer one
+    # themselves are skipped.
     name: oldest supported ESPHome
     runs-on: ubuntu-latest
     steps:
@@ -140,26 +125,12 @@ jobs:
           venv: esphome-${{ steps.min.outputs.version }}
           pip: esphome==${{ steps.min.outputs.version }}
 
-      - name: Validate all devices
-        run: |
-          esphome version
-          failed=0
-          while read -r device; do
-            printf 'packages:\n  device: !include "%s"\nsubstitutions:\n  device_hostname: ci-test\n  firmware_components_source: %s/components\nwifi:\n  ssid: ci-network\n  password: ci-password\n' \
-              "$FIRMWARE/devices/$device" "$FIRMWARE" > ci-test.yaml
-            if esphome config ci-test.yaml > /dev/null 2> ci-error.txt; then
-              echo "ok      $device"
-            else
-              echo "FAILED  $device"; cat ci-error.txt; failed=1
-            fi
-          done < <(cd "$FIRMWARE/devices" && find . -name '*.yaml' | sed 's|^\./||' | sort)
-          exit $failed
+      - name: Validate
+        run: python scripts/validate.py --jobs 2
 
   compile:
-    # One build per kind of device is enough to catch C++ errors in the
-    # lambdas and in the project's own components. One after the other: the
-    # runner has other things to do as well.
-    name: compile ${{ matrix.device }}
+    # One after the other: the runner has other things to do as well.
+    name: compile ${{ matrix.target }}
     needs: [config, changes]
     if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-latest
@@ -167,17 +138,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        device:
-          - "light/3207958 - Battletron Light Bar.yaml"                   # addressable strip, buttons, microphone
-          - "light/3202086.3 - XXL LED Strip (10 m).yaml"                 # RGB + CCT strip, white ICs
-          - "light/3202086 - XXL LED Strip (10 m).yaml"                   # RGB + CCT strip, white on PWM
-          - "light/3007213.2 - Ceiling Light.yaml"                        # PWM RGBCCT
-          - "light/3224757 - Ceiling Skyscape Light.yaml"                 # Tuya MCU light, BK7238
-          - "light/3017060 - Eurodomest HDMI Sync Box.yaml"               # UART LED driver, TV backlight
-          - "socket/3211131 - Power Strip (3 Sockets + 2 USB).yaml"      # power strip with energy monitoring
-          - "socket/2578685 - Smart Plug.yaml"                            # plug, BK7231T
-          - "siren/970772 - Siren.yaml"                                   # siren, RTL8710BN
-          - "starter bk7238"                                              # Action Smart-Home Custom Firmware, device detection
+        target: ${{ fromJSON(needs.changes.outputs.targets) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -188,23 +149,8 @@ jobs:
 
       - name: Write a device file like a user would
         env:
-          DEVICE: ${{ matrix.device }}
-        run: |
-          if [ "${DEVICE%% *}" = starter ]; then
-            printf 'packages:\n  starter: !include %s/lib/custom_firmware/custom_firmware.yaml\nsubstitutions:\n  starter_chip: %s\n  firmware_components_source: %s/components\n' \
-              "$FIRMWARE" "${DEVICE#starter }" "$FIRMWARE" > ci-test.yaml
-          else
-            cat > ci-test.yaml <<EOF
-          packages:
-            device: !include "$FIRMWARE/devices/$DEVICE"
-          substitutions:
-            device_hostname: ci-test
-            firmware_components_source: $FIRMWARE/components
-          wifi:
-            ssid: ci-network
-            password: ci-password
-          EOF
-          fi
+          TARGET: ${{ matrix.target }}
+        run: python scripts/validate.py --write "$TARGET" --out ci-test.yaml
 
       - name: Compile
         run: bash .gitea/actions/setup/compile.sh ci-test.yaml

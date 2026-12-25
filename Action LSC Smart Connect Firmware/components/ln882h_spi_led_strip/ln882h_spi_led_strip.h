@@ -8,6 +8,7 @@
 #include "esphome/core/color.h"
 #include "esphome/core/component.h"
 #include "esphome/core/helpers.h"
+#include "esphome/core/version.h"
 
 namespace esphome::ln882h_spi_led_strip {
 
@@ -51,12 +52,17 @@ class LN882HSPILEDStripLightOutput final : public light::AddressableLight {
   void dump_config() override;
 
  protected:
-  light::ESPColorView get_view_internal(int32_t index) const override;
-
   size_t get_buffer_size_() const { return this->num_leds_ * this->channel_colors_.bytes_per_led(); }
 
   uint8_t *buf_{nullptr};
   uint8_t *effect_data_{nullptr};
+
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  // How ESPHome gets at the pixels above. Older versions ask for a view of every pixel instead.
+  light::CorrectedBufferColorAccessor pixel_accessor_{};
+#else
+  light::ESPColorView get_view_internal(int32_t index) const override;
+#endif
 
   uint8_t pin_{0};
   uint16_t num_leds_{0};

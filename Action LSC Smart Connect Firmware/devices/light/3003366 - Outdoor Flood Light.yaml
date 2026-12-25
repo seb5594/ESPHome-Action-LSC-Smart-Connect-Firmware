@@ -46,7 +46,7 @@ substitutions:
   device_type: light/pwm/cwww
 
   device_product_name: Outdoor Flood Light
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: Außenstrahler mit Bewegungsmelder }
   device_product_id: 3003366
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter

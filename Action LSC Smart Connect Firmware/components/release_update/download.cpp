@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "esphome/core/application.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
@@ -89,7 +90,8 @@ class HttpDownload : public Download {
     }
     const size_t host_start = tls ? 8 : 7;
     const size_t path_start = url.find('/', host_start);
-    std::string host = url.substr(host_start, path_start - host_start);
+    const std::string authority = url.substr(host_start, path_start - host_start);
+    std::string host = authority;
     const std::string path = path_start == std::string::npos ? "/" : url.substr(path_start);
     uint16_t port = tls ? 443 : 80;
     if (host.find(':') != std::string::npos) {
@@ -99,13 +101,14 @@ class HttpDownload : public Download {
 
     ESP_LOGV(TAG, "GET %s from %s:%u%s", without_query(path).c_str(), host.c_str(), port, tls ? " (TLS)" : "");
     const uint32_t start = millis();
+    App.feed_wdt();  // connecting blocks for up to 3 s, the TLS handshake for 3 s more
     if (!this->connect(host, port, tls)) {
       ESP_LOGW(TAG, "Can't connect to %s:%u", host.c_str(), port);
       return 0;
     }
     ESP_LOGD(TAG, "Connected to %s:%u in %u ms%s", host.c_str(), port, unsigned(millis() - start),
              tls ? " (TLS, certificate not checked)" : "");
-    if (!this->send("GET " + path + " HTTP/1.0\r\nHost: " + host +
+    if (!this->send("GET " + path + " HTTP/1.0\r\nHost: " + authority +
                     "\r\nUser-Agent: esphome-release-update\r\nConnection: close\r\n\r\n")) {
       ESP_LOGW(TAG, "Sending the request to %s failed", host.c_str());
       return 0;
@@ -193,6 +196,8 @@ class LibreTinyDownload final : public HttpDownload {
         return 0;
       if (millis() - start > READ_TIMEOUT_MS)
         return -1;
+      // The watchdog bites after 10 s, before a server that went quiet is given up.
+      App.feed_wdt();
       delay(1);
     }
     const int got = this->client_->read(buffer, std::min(len, (size_t) this->client_->available()));
@@ -270,27 +275,6 @@ std::unique_ptr<Download> open_download(const std::string &url) {
 }
 
 #endif  // USE_HOST
-
-std::string download_text(const std::string &url, size_t max_size) {
-  auto download = open_download(url);
-  if (download == nullptr)
-    return "";
-  std::string text;
-  uint8_t buffer[256];
-  while (text.size() < max_size) {
-    const int got = download->read(buffer, sizeof(buffer));
-    if (got < 0)
-      return "";
-    if (got == 0)
-      break;
-    text.append(reinterpret_cast<char *>(buffer), got);
-    if (download->size() != 0 && text.size() >= download->size())
-      break;
-  }
-  if (text.size() >= max_size)
-    ESP_LOGW(TAG, "%s is larger than %u bytes, cut", without_query(url).c_str(), unsigned(max_size));
-  return text;
-}
 
 }  // namespace esphome::release_update
 

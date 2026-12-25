@@ -1,6 +1,8 @@
-"""Tests of the installer of components/release_update: what happens to the firmware the chip starts next when
-the download or the image goes wrong. Built with g++ against a download and an OTA area in memory
-(tests/release_update/install.cpp).
+"""Tests of components/release_update, built with g++:
+
+- the installer: what happens to the firmware the chip starts next when the download or the image goes wrong,
+  against a download and an OTA area in memory (tests/release_update/install.cpp),
+- the reader that hands a manifest to the JSON parser while it arrives (tests/release_update/reader.cpp).
 
     python -m unittest tests.test_release_update
 """
@@ -16,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 COMPONENT = ROOT / "Action LSC Smart Connect Firmware" / "components" / "release_update"
 HARNESS = Path(__file__).resolve().parent / "release_update" / "install.cpp"
+READER = HARNESS.with_name("reader.cpp")
 
 UF2_BLOCK = 512
 UF2_MAGIC = (0x0A324655, 0x9E5D5157, 0x0AB16F30)
@@ -144,6 +147,42 @@ class InstallerTest(unittest.TestCase):
                     result = self.install(fault)
                     if result["boot"] == "new":
                         self.assertEqual(int(result["written"]), len(self.image))
+
+
+class ReaderTest(unittest.TestCase):
+    """A manifest may have any size and arrives in packets of any size."""
+
+    @classmethod
+    def setUpClass(cls):
+        if shutil.which("g++") is None:
+            raise unittest.SkipTest("needs g++")
+        cls.folder = Path(tempfile.mkdtemp())
+        cls.binary = cls.folder / "reader"
+        subprocess.run(["g++", "-std=c++17", "-Wall", "-Werror", f"-I{COMPONENT}", str(READER), "-o", str(cls.binary)], check=True)
+        cls.content = bytes(i * 31 % 256 for i in range(100_000))
+        cls.path = cls.folder / "manifest.json"
+        cls.path.write_bytes(cls.content)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.folder, ignore_errors=True)
+
+    def read(self, *arguments):
+        run = subprocess.run([str(self.binary), str(self.path), *map(str, arguments)], check=True, capture_output=True)
+        return run.stdout, run.stderr.decode()
+
+    def test_every_byte_arrives_once_and_in_order(self):
+        for packet in (1, 100, 256, 1460):
+            for block in (0, 1, 7, 256, 5000):
+                with self.subTest(packet=packet, block=block):
+                    content, report = self.read(packet, block)
+                    self.assertEqual(content, self.content)
+                    self.assertEqual(report, f"received={len(self.content)} reads_after_end=0")
+
+    def test_a_connection_that_breaks_ends_the_input(self):
+        content, report = self.read(100, 0, 1000)
+        self.assertEqual(content, self.content[:1000])
+        self.assertEqual(report, "received=1000 reads_after_end=0")
 
 
 if __name__ == "__main__":

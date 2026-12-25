@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Device overview of the project, read from the device files.
 
-    python scripts/devices.py docs           update README.md, docs/devices.md, the device finder
+    python scripts/devices.py docs           update README.md, README.de.md, docs/devices.md, the device finder
                                              (Action LSC Smart Connect Firmware/device.yaml), the
                                              device list of the Action Smart-Home Custom Firmware (lib/custom_firmware/candidates.yaml)
                                              and of the flasher website (docs/devices.json)
-    python scripts/devices.py docs --check   only check that both are up to date (CI)
+    python scripts/devices.py docs --check   only check that they are up to date (CI)
     python scripts/devices.py matrix --starters                 the Action Smart-Home Custom Firmware of every chip (release)
     python scripts/devices.py matrix --dumps                    the dump firmware of every chip (release)
     python scripts/devices.py matrix --devices all|3207958,...  the firmware of devices (devices workflow)
@@ -28,13 +28,11 @@ from urllib.parse import quote
 
 import yaml
 
-from collect_firmware import UPDATE_SUFFIX
-
 ROOT = Path(__file__).resolve().parent.parent
 FIRMWARE_DIR = ROOT / "Action LSC Smart Connect Firmware"
 DEVICES_DIR = FIRMWARE_DIR / "devices"
 CATALOG_FILE = ROOT / "docs" / "catalog.yaml"
-README_FILE = ROOT / "README.md"
+README_FILES = {"en": ROOT / "README.md", "de": ROOT / "README.de.md"}
 DETAILS_FILE = ROOT / "docs" / "devices.md"
 HELPER_FILE = FIRMWARE_DIR / "device.yaml"
 CANDIDATES_FILE = FIRMWARE_DIR / "lib" / "custom_firmware" / "candidates.yaml"
@@ -61,7 +59,7 @@ LIGHT_TYPES = {
     "tuya_mcu/light": "RGB + CCT (Tuya MCU)",
 }
 
-# Marks in README.md between which the generated parts go.
+# Marks in the READMEs between which the generated parts go.
 TOC_MARKS = ("<!-- toc:begin -->", "<!-- toc:end -->")
 OVERVIEW_MARKS = ("<!-- devices:begin -->", "<!-- devices:end -->")
 NOT_TESTED = "not tested with this project yet"
@@ -307,12 +305,6 @@ def image_url(info):
     return image if image.startswith("https://") else IMAGE_URL + image if image else ""
 
 
-def thumbnail(info, device):
-    """The cell of the first column of the overview: the box, small."""
-    url = image_url(info)
-    return f'<img src="{url}" alt="{device.name}" width="72">' if url else ""
-
-
 def article_cell(device, info, link_prefix=""):
     cell = f"[{device.article}]({link_prefix}{device.link})"
     aliases = info.get("aliases")
@@ -329,7 +321,7 @@ def article_cell(device, info, link_prefix=""):
 #              97xxxx): the mean of the dates of the two nearest articles that have one (variants like .2 don't count as anchors).
 #   sold until released + the usual time such a product stays in the range (lights 3, plugs 3.5 years); a product that would
 #              still be on sale by ASOF is shown as "on sale".
-# Only the year is shown for an estimate: the numbers are not better than that. ASOF is fixed, so the README does not change by itself.
+# Only the year is shown for an estimate: the numbers are not better than that. ASOF is fixed, so the pages do not change by themselves.
 ASOF = 2026.8  # October 2026
 LIFE_YEARS = {"light": 3.0, "socket": 3.5, "siren": 3.0, "heater": 3.0, "other": 3.0}
 
@@ -397,13 +389,15 @@ def chronology(devices, catalog, undocumented):
     for device in devices:
         info = catalog.get(device.article, {})
         rows.append((device.article, device.name, device.kind, info.get("chip", device.chip), since_of(device, info), info,
-                     status_of(device), f"[{device.article}]({device.link})"))
+                     status_of(device), f"[{device.article}](../{device.link})"))
     for entry in undocumented:
         rows.append((str(entry.get("id", "-")), entry["name"], entry.get("kind", "other"), entry.get("chip", "-"),
                      str(entry.get("since", "-")), entry, "no file", str(entry.get("id", "-"))))
     out = [
-        "<details>",
-        f"  <summary><b>Chronology: all {sum(1 for row in rows if article_order(row[0])[0] < 10**15)} numbered devices by article number</b></summary>",
+        "## Chronology",
+        "",
+        f"All {sum(1 for row in rows if article_order(row[0])[0] < 10**15)} devices with an article number, oldest first. "
+        "Dates marked `~` are estimates (how: the comment above `estimate_dates` in scripts/devices.py).",
         "",
         "Action numbers its products as they come, so the article number is the order of release (the articles of one",
         "product line have close numbers). **Released**: first public trace (teardown, template, device page; `~` = estimate).",
@@ -423,7 +417,6 @@ def chronology(devices, catalog, undocumented):
         online = f"{archive['first']} to {archive['last']}" if archive.get("first") else "-"
         released, sold_until, _ = dates.get(article, (since, "", ""))
         out.append(f"| {cell} | {name} | {kind} | {chip} | {released} | {sold_until} | {online} | {status} |")
-    out += ["", "</details>"]
     return "\n".join(out)
 
 
@@ -434,39 +427,56 @@ def all_dates(devices, catalog, undocumented):
     return estimate_dates(entries)
 
 
-def overview(devices, catalog, undocumented):
-    """The device tables of README.md."""
-    dates = all_dates(devices, catalog, undocumented)
-    out = [
-        "✓ runs on the author's devices · ○ written from the research of others, not tested with this project yet:"
-        " tell us how it goes · ◐ unfinished. Small numbers under the article: other numbers on the box or label."
-        " Photos of the boxes: [Tuya Cloudcutter database](https://tuya-cloudcutter.github.io/)."
-        " **Released** and **Sold until**: dates from the catalog, otherwise estimates marked `~` (how: the comment above `estimate_dates` in scripts/devices.py).",
-        "",
-    ]
-    for kind, title in KINDS.items():
+# The words of the overview, one README per language.
+OVERVIEW_TEXT = {
+    "en": {
+        "legend": "✓ runs on the author's devices · ○ written from the research of others, not tried with this project yet"
+                  " (tell us how it goes) · ◐ unfinished. Small numbers: other numbers on the box or the label.",
+        "columns": ("Article", "Device", "Chip", "What it has", ""),
+        "kinds": KINDS,
+    },
+    "de": {
+        "legend": "✓ läuft auf den Geräten des Autors · ○ nach der Vorarbeit anderer geschrieben, mit diesem Projekt noch nicht"
+                  " ausprobiert (Rückmeldung willkommen) · ◐ unfertig. Kleine Nummern: weitere Nummern auf Karton oder Typenschild.",
+        "columns": ("Artikel", "Gerät", "Chip", ""),
+        "kinds": {"light": "Lampen und LED-Streifen", "socket": "Steckdosen und Steckdosenleisten", "heater": "Heizgeräte",
+                  "siren": "Sirenen", "other": "Sonstige"},
+    },
+}
+
+
+def local_name(device, language):
+    """The name of a device in a language, the English one when the device file has no other."""
+    name = (device.substitutions.get("device_product_names") or {}).get(language)
+    return f"{device.substitutions.get('device_product_brand', DEFAULT_BRAND)} {name}" if name else device.name
+
+
+def overview(devices, catalog, language="en"):
+    """The device tables of a README. What a device has is in the English one only: the words come from the device files."""
+    text = OVERVIEW_TEXT[language]
+    out = [text["legend"], ""]
+    for kind, title in text["kinds"].items():
         rows = [device for device in devices if device.kind == kind]
         if not rows:
             continue
-        out += [f"**{title}**", "", "| Article | | Device | Chip | Module | Released | Sold until | What it has | |", "|---|---|---|---|---|---|---|---|---|"]
+        out += [f"**{title}**", "", "| " + " | ".join(text["columns"]) + " |", "|" + "---|" * len(text["columns"])]
         for device in rows:
             info = catalog.get(device.article, {})
-            features = ", ".join(device.features)
-            if info.get("note"):
-                features += f" - {info['note']}"
-            released, sold_until, _ = dates.get(device.article, (since_of(device, info), "", ""))
-            out.append(
-                f"| {article_cell(device, info)} | {thumbnail(info, device)} | {device.name} | {info.get('chip', device.chip)} | {info.get('module', '-')} "
-                f"| {released} | {sold_until} | {features} | {status_of(device)} |"
-            )
+            cells = [article_cell(device, info), local_name(device, language), info.get("chip", device.chip)]
+            if language == "en":
+                cells.append(", ".join(device.features))
+            out.append("| " + " | ".join([*cells, status_of(device)]) + " |")
         out.append("")
+    return "\n".join(out).rstrip()
 
-    out += [
-        "<details>",
-        f"  <summary><b>Known devices without a device file ({len(undocumented)})</b></summary>",
+
+def without_a_file(undocumented):
+    """The part of docs/devices.md with the devices nobody has written a file for yet."""
+    out = [
+        "## Known devices without a device file",
         "",
-        "Found in teardowns, Tasmota templates and device pages, not written for this project yet. A source with",
-        "pins is half the work, see [Adding a device](docs/adding_a_device.md).",
+        f"{len(undocumented)} devices from teardowns, Tasmota templates and device pages, not written for this project yet. A source with",
+        "pins is half the work, see [Adding a device](adding_a_device.md).",
         "",
         "| Article | Device | Chip | Module | Since | Source |",
         "|---|---|---|---|---|---|",
@@ -482,17 +492,23 @@ def overview(devices, catalog, undocumented):
             f"| {article} | {name} | {entry.get('chip', '-')} | {entry.get('module', '-')} "
             f"| {entry.get('since', '-')} | [{host}]({source}) |"
         )
-    out += ["", "</details>", "", chronology(devices, catalog, undocumented)]
     return "\n".join(out)
 
 
-def details(devices, catalog):
-    """docs/devices.md: everything about every device, the pins folded away."""
+def details(devices, catalog, undocumented):
+    """docs/devices.md: everything about every device, the pins folded away, then the ones without a file and all by age."""
+    dates = all_dates(devices, catalog, undocumented)
     out = [
         "# Devices",
         "",
         "Generated by `python scripts/devices.py docs` from the device files and [catalog.yaml](catalog.yaml), do",
-        "not edit by hand. The overview is in the [README](../README.md#find-your-device).",
+        "not edit by hand. The short list is in the [README](../README.md#supported-devices).",
+        "",
+        "Contents: " + " · ".join(f"[{title}](#{anchor(title)})" for title in [
+            *(title for kind, title in KINDS.items() if any(device.kind == kind for device in devices)),
+            "Known devices without a device file", "Chronology"]),
+        "",
+        "Photos of the boxes: [Tuya Cloudcutter database](https://tuya-cloudcutter.github.io/).",
         "",
     ]
     for kind, title in KINDS.items():
@@ -502,6 +518,7 @@ def details(devices, catalog):
         out += [f"## {title}", ""]
         for device in rows:
             info = catalog.get(device.article, {})
+            released, sold_until, _ = dates.get(device.article, (since_of(device, info), "", ""))
             out += [f"### {device.article} - {device.name}", ""]
             if image_url(info):
                 out += [f'<img src="{image_url(info)}" alt="{device.name}" width="240">', ""]
@@ -509,7 +526,8 @@ def details(devices, catalog):
                 ("Device file", f"[{device.short_path}](../{device.link})"),
                 ("Chip", info.get("chip", device.chip)),
                 ("Module", info.get("module", "-")),
-                ("Since", since_of(device, info)),
+                ("Released", released),
+                ("Sold until", sold_until or "-"),
                 ("Other numbers", ", ".join(str(alias) for alias in info.get("aliases", [])) or "-"),
                 ("What it has", ", ".join(device.features)),
                 ("Status", {"◐": "unfinished", "✓": "runs on the author's devices", "○": "not tested yet"}[status_of(device)]),
@@ -536,6 +554,7 @@ def details(devices, catalog):
                 out += ["| `device_variant` | " + " | ".join(columns) + " |", "|---" * (len(columns) + 1) + "|"]
                 out += [f"| `{name}` | " + " | ".join(str(variant.get(c, "-")) for c in columns) + " |" for name, variant in variants.items()]
                 out += ["", "</details>", ""]
+    out += [without_a_file(undocumented), "", chronology(devices, catalog, undocumented)]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -572,8 +591,8 @@ packages:
     <%- for entry in device_index %><%- if query and query in entry.search %><%- do found.append(entry) %><%- endif -%><%- endfor -%>
     ${ exact[0].file if exact
        else found[0].file if found | length == 1
-       else 'devices/device_identifier IS EMPTY - set it under substitutions, see the list in device.yaml.yaml' if not query
-       else 'devices/NO DEVICE MATCHES ' ~ query ~ ', see the list in device.yaml.yaml' if not found
+       else 'devices/device_identifier IS EMPTY - set it under substitutions, see the list in device.yaml' if not query
+       else 'devices/NO DEVICE MATCHES ' ~ query ~ ', see the list in device.yaml' if not found
        else 'devices/SEVERAL DEVICES MATCH ' ~ query ~ ' - ' ~ (found | map(attribute='article') | join(', ')) ~ '.yaml' }
 """
 
@@ -592,26 +611,28 @@ def helper(devices, catalog):
     return HELPER_HEADER + "\n".join(lines) + "\n" + HELPER_BODY
 
 
+def anchor(title):
+    """The anchor GitHub and Gitea give a heading."""
+    return re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+
+
 def table_of_contents(readme):
-    """Clickable list of the ## and ### headings of README.md, outside of code blocks."""
+    """Clickable list of the ## headings of a README, outside of code blocks."""
     lines, in_code = [], False
     for line in readme.splitlines():
         if line.startswith("```"):
             in_code = not in_code
-        if in_code or not line.startswith(("## ", "### ")) or line.strip() == "## Contents":
-            continue
-        title = line.lstrip("#").strip()
-        anchor = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
-        indent = "  " if line.startswith("### ") else ""
-        lines.append(f"{indent}- [{title}](#{anchor})")
-    return "\n".join(lines)
+        if not in_code and line.startswith("## "):
+            title = line.lstrip("#").strip()
+            lines.append(f"[{title}](#{anchor(title)})")
+    return " · ".join(lines)
 
 
 def replace_between(text, marks, content):
     begin, end = marks
     pattern = re.compile(re.escape(begin) + r".*?" + re.escape(end), re.S)
     if not pattern.search(text):
-        sys.exit(f"README.md misses the marks {begin} ... {end}")
+        sys.exit(f"a README misses the marks {begin} ... {end}")
     return pattern.sub(lambda _: f"{begin}\n{content}\n{end}", text)
 
 
@@ -659,12 +680,13 @@ def command_docs(check):
     if unknown:
         sys.exit(f"docs/catalog.yaml lists devices without a device file: {', '.join(unknown)}")
 
-    readme = README_FILE.read_text(encoding="utf-8")
-    readme = replace_between(readme, OVERVIEW_MARKS, overview(devices, catalog, undocumented))
-    readme = replace_between(readme, TOC_MARKS, table_of_contents(readme))
+    readmes = {}
+    for language, path in README_FILES.items():
+        readme = replace_between(path.read_text(encoding="utf-8"), OVERVIEW_MARKS, overview(devices, catalog, language))
+        readmes[path] = replace_between(readme, TOC_MARKS, table_of_contents(readme))
     outputs = {
-        README_FILE: readme,
-        DETAILS_FILE: details(devices, catalog),
+        **readmes,
+        DETAILS_FILE: details(devices, catalog, undocumented),
         HELPER_FILE: helper(devices, catalog),
         CANDIDATES_FILE: candidates(devices),
         SITE_FILE: site_devices(devices, catalog, undocumented),
@@ -716,7 +738,7 @@ def release_builds(devices):
             yield device, variant, device.article + (f"-{variant}" if variant else "")
 
 
-# The chips that get a Action Smart-Home Custom Firmware: those with ready-made firmware that
+# The chips that get an Action Smart-Home Custom Firmware: those with ready-made firmware that
 # release_update can install.
 STARTER_CHIPS = ["bk7231n", "bk7231t", "bk7238", "rtl8710bn"]
 

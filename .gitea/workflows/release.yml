@@ -1,7 +1,6 @@
 name: Release
 
-# Gitea Actions version of .github/workflows/release.yml: the binaries are
-# built by the Gitea runner and attached to a Gitea release.
+# The binaries of a version, built by the Gitea runner and attached to a Gitea release.
 #
 # A version tag (v2.0.0, ...) publishes a release with
 #   - Action-LSC-Smart-Connect-Firmware.zip: the firmware folder and the
@@ -59,7 +58,7 @@ jobs:
         run: |
           mkdir -p out/package
           cp -r "$FIRMWARE" out/package/
-          cp examples/*.yaml README.md LICENSE out/package/
+          cp -r examples/* README.md LICENSE out/package/
           (cd out/package && zip -qr ../Action-LSC-Smart-Connect-Firmware.zip .)
           unzip -l out/Action-LSC-Smart-Connect-Firmware.zip | tail -n 1
 

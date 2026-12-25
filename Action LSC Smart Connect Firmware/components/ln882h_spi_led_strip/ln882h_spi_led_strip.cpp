@@ -86,6 +86,11 @@ void LN882HSPILEDStripLightOutput::setup() {
     return;
   }
 
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  this->pixel_accessor_ = {this->buf_, this->effect_data_, this->channel_colors_, &this->correction_};
+  this->accessor_ = &this->pixel_accessor_;
+#endif
+
   this->ready_ = true;
 }
 
@@ -128,6 +133,7 @@ void LN882HSPILEDStripLightOutput::write_state(light::LightState *state) {
   }
 }
 
+#if ESPHOME_VERSION_CODE < VERSION_CODE(2026, 11, 0)
 light::ESPColorView LN882HSPILEDStripLightOutput::get_view_internal(int32_t index) const {
   const light::ChannelColors &colors = this->channel_colors_;
   uint8_t *led = this->buf_ + (index * colors.bytes_per_led());
@@ -138,6 +144,7 @@ light::ESPColorView LN882HSPILEDStripLightOutput::get_view_internal(int32_t inde
           &this->effect_data_[index],
           &this->correction_};
 }
+#endif
 
 void LN882HSPILEDStripLightOutput::dump_config() {
   ESP_LOGCONFIG(TAG,

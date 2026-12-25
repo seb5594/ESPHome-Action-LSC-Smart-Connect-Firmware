@@ -37,7 +37,7 @@ substitutions:
   device_type: light/pwm/rgbww
 
   device_product_name: GU10 RGBCT Bulb
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: GU10-Lampe RGB + CCT }
   device_product_id: 3004919
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter

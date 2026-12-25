@@ -12,7 +12,7 @@ with what its Tuya storage says: product key, schema, firmware versions, pins, d
 The meaning of the configuration keys is in the [lexicon of the keys](user_param_keys.md). Nothing secret is part of the
 database: no keys or IDs of the Tuya cloud, no WiFi network.
 
-87 products: 55 lights, 13 sockets and power strips, 1 sirens, 2 heaters, 16 other.
+87 products: 55 lights, 13 sockets and power strips, 1 sirens, 3 heaters, 15 other.
 
 | Article | Product | Kind | Chip | Product key | Sources |
 |---|---|---|---|---|---|
@@ -85,11 +85,11 @@ database: no keys or IDs of the Tuya cloud, no WiFi network.
 | 3211131 | LSC Smart Connect Power Strip (3 Sockets + 2 USB) | socket | BK7231N | `keyjup78v54myhan` | project, dump, dump |
 | 970762 | LSC Smart Connect Power Plug 2.0 | socket | BK7231T |  | project |
 | 970772 | LSC Smart Connect Siren | siren | RTL8710BN |  | project |
-| 3012731 | Convector Heater 2000 W (older one | heater | unknown |  | catalog |
+| 0742978017955 | LSC Smart Connect IR Panel Heater 500 W | heater | RTL8720CF + Tuya MCU |  | project |
+| 3012731 | Convector Heater 2000 W (older one, 2 heat settings, frost protection) | heater | unknown |  | catalog |
 | 3207853 | LSC Smart Connect Convector Heater 2000 W | heater | unknown (BK7238 assumed) |  | project |
-| 0742978017955 | LSC Smart Connect IR Panel Heater 500 W | other | RTL8720CF |  | project, catalog |
 | 3006033 | Dimmer Switch | other | BK7231T |  | catalog |
-| 3011633 | Pet Feeder with camera (4 l | other | unknown (Tuya camera) |  | catalog |
+| 3011633 | Pet Feeder with camera (4 l, night vision, 2-way audio) | other | unknown (Tuya camera) |  | catalog |
 | 3207304 | Wall Dimmer | other | ECR6600 |  | catalog |
 | 3007257 | 3007257 970729 Extra Warm White Ambiance Smart Filament E27 350Lumen | ? |  | `keytg5kq8gvkv9dh` | cloudcutter |
 | 3202087.1-2 | Smart Plug with Energy Monitor | ? |  | `keykmm3rjyqy5r8p` | dump |
@@ -2989,7 +2989,7 @@ wt: 0
 - Module: CBU
 - Chip: BK7231N + ESP32
 - Known since: 2025
-- LED strip around the TV, wall washer zones, no HDMI sync yet
+- LED strip around the TV that follows the HDMI picture, zones for lights next to the TV
 - [Device file](https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3017060%20-%20Eurodomest%20HDMI%20Sync%20Box.yaml)
 
 **First-hand dump** (confirmed)
@@ -4483,7 +4483,7 @@ No `user_param_key` in this backup: the pins are built into the firmware of the 
 ### 3225182 - LSC Smart Connect Aurora Desk Lamp
 
 - Brand: LSC Smart Connect
-- Status in this project: tested
+- Status in this project: untested
 - Chip: BK7238
 - Known since: -
 - [Device file](https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225182%20-%20Aurora%20Desk%20Lamp.yaml)
@@ -5686,7 +5686,17 @@ ch_num: 3
 
 ## Heaters
 
-### 3012731 - Convector Heater 2000 W (older one
+### 0742978017955 - LSC Smart Connect IR Panel Heater 500 W
+
+- Brand: LSC Smart Connect
+- Status in this project: untested
+- Module: WBR3
+- Chip: RTL8720CF + Tuya MCU
+- Known since: 2021
+- old model; Tuya WBR3 = Realtek RTL8720CF, datapoints from a Tasmota template; the UART pins of the MCU are not verified
+- [Device file](https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/heater/0742978017955%20-%20IR%20Panel%20Heater%20500%20W.yaml)
+
+### 3012731 - Convector Heater 2000 W (older one, 2 heat settings, frost protection)
 
 - Brand: LSC Smart Connect
 - Status in this project: no device file
@@ -5706,22 +5716,13 @@ ch_num: 3
 
 ## Other
 
-### 0742978017955 - LSC Smart Connect IR Panel Heater 500 W
-
-- Brand: LSC Smart Connect
-- Status in this project: untested
-- Module: WBR3
-- Chip: RTL8720CF
-- Known since: 2021
-- [Device file](https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/src/branch/main/Action%20LSC%20Smart%20Connect%20Firmware/devices/heater/0742978017955%20-%20IR%20Panel%20Heater%20500%20W.yaml)
-
 ### 3006033 - Dimmer Switch
 
 - Brand: LSC Smart Connect
 - Status in this project: no device file
 - Chip: BK7231T
 
-### 3011633 - Pet Feeder with camera (4 l
+### 3011633 - Pet Feeder with camera (4 l, night vision, 2-way audio)
 
 - Brand: LSC Smart Connect
 - Status in this project: no device file
@@ -5735,7 +5736,6 @@ ch_num: 3
 
 ### 3007257 - 3007257 970729 Extra Warm White Ambiance Smart Filament E27 350Lumen
 
-- Brand: 
 
 **Cloudcutter database** (probable), 3007257 970729 Extra Warm White Ambiance Smart Filament E27 350Lumen
 
@@ -5912,7 +5912,6 @@ Other keys of the storage: `RLY_STAT`, `measure_rslt`, `ap_info_v2`, `bt_encrpt_
 
 ### 8435606703567 - 8435606703567 WOOX Smart Bulb Full Colour and White E14 470Lumen
 
-- Brand: 
 
 **Cloudcutter database** (probable), 8435606703567 WOOX Smart Bulb Full Colour and White E14 470Lumen
 
@@ -6155,7 +6154,6 @@ total_stat: 2
 
 ### unnumbered - Device without a configuration (product key keycs439tffj9cw5)
 
-- Brand: 
 
 **First-hand dump from the OpenBeken project** (confirmed)
 
@@ -6171,7 +6169,6 @@ No `user_param_key` in this backup: the pins are built into the firmware of the 
 
 ### unnumbered - Light with extra raw datapoints (schema e1mo65kg)
 
-- Brand: 
 
 **First-hand dump from the OpenBeken project** (confirmed)
 
@@ -6212,7 +6209,6 @@ No `user_param_key` in this backup: the pins are built into the firmware of the 
 
 ### unnumbered - Strip-family device (product key keyj3w8cmutjmwk5, firmware 1.1.2)
 
-- Brand: 
 
 **First-hand dump from the OpenBeken project** (confirmed)
 
@@ -6440,7 +6436,6 @@ wt: 0
 
 ### unnumbered - Device with an own product key (pk inlakmu7zngkf35i)
 
-- Brand: 
 
 **First-hand dump from the OpenBeken project** (confirmed)
 
@@ -6460,7 +6455,6 @@ Other keys of the storage: `rcs.active`, `tuya_seed`, `wf_start_md`, `timer_arr`
 
 ### unnumbered - Smart Outdoor Wall Light
 
-- Brand: 
 
 **Cloudcutter database** (probable), Smart Outdoor Wall Light
 

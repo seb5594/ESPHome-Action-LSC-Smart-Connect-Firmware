@@ -21,7 +21,7 @@
 #     "Log Tuya Configuration" (web page of the device: the log under "Debug Log"),
 #   - the button "Log WiFi Credentials": SSID and password of the network the original firmware
 #     was set up for, in plain text in the log (secret, for tests only),
-#   - OTA over the web page (Firmware Update) and ESPHome OTA from the dashboard,
+#   - OTA over the web page (OTA Update) and ESPHome OTA from the dashboard,
 #     so a device file or another firmware can be flashed afterwards without a cable,
 #   - the hotspot "<hostname>-<mac>-fallback" (password in ../core/network.yaml) comes up
 #     while no network is set.

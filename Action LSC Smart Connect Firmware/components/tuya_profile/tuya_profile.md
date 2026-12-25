@@ -76,7 +76,8 @@ LEDs. This component starts before all of them (setup priority above everything 
 - wires what Tuya's firmware did: LED *n* shows relay *n* (one LED for several relays shows "any on"), button
   *n* switches relay *n*, `key_pin` / `total_bt_pin` all relays, or the light; on strips the key with function
   4 (mode) steps through the effects,
-- gives the strip its number of LEDs (`LedNum`) before it allocates its buffers, and the LED supply
+- gives the strip its number of LEDs (`LedNum`, at most 165, the limit of the SPI driver) and buffers of that size
+  (`strip_length.h`: ESPHome 2026.12 reserves them when the firmware is built, for one LED here), and the LED supply
   (`ctrl_pin`) to ESPHome's `power_supply`, on while a light is on,
 - drives the status LED itself (ESPHome's own one sets its pin up before any component, too early).
 

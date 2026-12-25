@@ -163,7 +163,6 @@ def analyse(entry, article=None):
     by_role = {}
     for pin in pins:
         by_role.setdefault(pin["role"], []).append(pin)
-    named = {pin["key"] for pin in pins}
 
     def name(pin):
         if beken:
@@ -314,7 +313,7 @@ def light(device, by_role, name, use, values, configuration, category, cmod, col
                             "this project can not be inverted.")
     if values.get("pwmhz", "").isdigit() and values["pwmhz"] != "1000":
         device.comment(f"The original firmware dims at {values['pwmhz']} Hz (pwmhz), this project at 1000 Hz by "
-                       f"default. Raise it with device_pwm_frequency: {values['pwmhz']}Hz if the light flickers.")
+                       f"default. Set device_pwm_frequency: {values['pwmhz']}Hz if the light flickers.")
     optional_hardware(device, by_role, use, values, microphone=False)
 
 
@@ -391,7 +390,7 @@ def colours_of(by_role):
 def led_driver(device, by_role, name, use, values, cmod):
     driver = i2c_driver(values)
     if driver != "BP5758D" or cmod != "rgbcw":
-        device.notes.append(f"An LED driver on two wires (iicscl, iicsda): "
+        device.notes.append("An LED driver on two wires (iicscl, iicsda): "
                             + (f"the keys of the {driver} are in the configuration, this project has no light "
                                "type for it" if driver else "no key of a current names the chip")
                             + ". No light type chosen.")
@@ -526,7 +525,7 @@ def render(members, device, article, suffix=""):
     else:
         out.append("  # device_type: light/<type>  (or socket/power_socket)")
     out += ["", f"  device_product_name: {title}",
-            f"  # device_product_names: {{ de: <name in German> }}",
+            "  # device_product_names: { de: <name in German> }",
             f"  device_product_id: {(article or '<article number>') + suffix}",
             "  device_researched_by: Tuya Cloudcutter",
             f"  device_reference:     {DATABASE}", ""]

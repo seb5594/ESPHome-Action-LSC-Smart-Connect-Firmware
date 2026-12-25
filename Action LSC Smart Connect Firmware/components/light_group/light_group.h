@@ -71,8 +71,7 @@ class LightGroup final : public Component, public light::LightRemoteValuesListen
   uint32_t id_{0};
   uint32_t sequence_{0};
 
-  // The newest packet of every sender: a packet that arrives twice or late is dropped.
-  std::map<uint32_t, uint32_t> last_sequence_;
+  PacketFilter filter_;
 
   // The members heard, on the device with the light of the group.
   std::map<uint32_t, Member> members_;

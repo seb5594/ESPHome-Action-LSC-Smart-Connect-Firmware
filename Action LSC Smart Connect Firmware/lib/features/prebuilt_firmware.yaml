@@ -7,7 +7,7 @@
 # when another of these files is flashed.
 #
 # There is no update check in the firmware of a device (nothing that talks to a server on its own, nothing that
-# holds the main loop): a new version is uploaded on the web page of the device (Firmware Update / OTA) or
+# holds the main loop): a new version is uploaded on the web page of the device (OTA Update) or
 # installed from ESPHome. Only the Action Smart-Home Custom Firmware has the update entity and the button
 # "Change Device" (prebuilt_update.yaml). The language is chosen on the device
 # ("Firmware Language", ../core/translations.yaml), the same file serves all.

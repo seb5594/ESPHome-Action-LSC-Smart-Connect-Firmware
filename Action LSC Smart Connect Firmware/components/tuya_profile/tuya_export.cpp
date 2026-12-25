@@ -472,7 +472,7 @@ std::string esphome_config(const TuyaConfig &config) {
   if (strip) {
     const TuyaPin *data = pin_by_key(config, "mosi");
     Lines light = {"platform: beken_spi_led_strip", "pin: P" + number_text(data->number), "chipset: WS2812  # or SM16703",
-                   "num_leds: " + number_text(config.led_count), "name: LED Strip", "rgb_order: GRB"};
+                   "num_leds: " + number_text(config.led_count), "name: LED Strip", "channel_colors: GRB"};
     if (platform != "bk72xx")
       notes.push_back("# Addressable LEDs: beken_spi_led_strip only exists on the Beken chips.");
     if (data->number != 16)

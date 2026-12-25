@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -49,6 +50,21 @@ struct Message {
   LightCommand command;
   std::string label;
   uint8_t number{0};
+};
+
+// Which packets are news. A packet can arrive twice or after a newer one, always within moments. A sender that
+// restarted counts from 1 again, but starting takes longer than that: whatever it says then is new.
+class PacketFilter {
+ public:
+  // True the first time the packet `sequence` of `sender` arrives and nothing newer came right before it.
+  bool accept(uint32_t sender, uint32_t sequence, uint32_t now_ms);
+
+ protected:
+  struct Last {
+    uint32_t sequence;
+    uint32_t time_ms;
+  };
+  std::map<uint32_t, Last> last_;
 };
 
 // The longest group name and label that go into a packet; longer ones are cut.

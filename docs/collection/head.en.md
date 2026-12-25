@@ -20,7 +20,7 @@ e.g. `bk7231n-3207958-action-lsc-battletron-light-bar-esphome-firmware-2.0.1.2-b
 
 | File ends in | What it is | Use it for |
 |---|---|---|
-| `.esphome-ota.uf2` | UF2 package, all chips | UART flashing with **ltchiptool**, or over WiFi on a device that already runs ESPHome (web page, "Firmware Update") |
+| `.esphome-ota.uf2` | UF2 package, all chips | UART flashing with **ltchiptool**, or over WiFi on a device that already runs ESPHome (web page, "OTA Update") |
 | `.app-partition-0x11000.bin` | Beken only: app partition for flash address `0x11000` | UART flashing with **bk7231tools** or ltchiptool |
 | `.openbeken-ota.rbl` | Beken only: OTA package | OTA page of **OpenBeken** |
 | `.tuya-cloudcutter-ota.ug.bin` | Beken only: OTA package in the Tuya format | **tuya-cloudcutter** on a device with the original Tuya firmware |
@@ -61,7 +61,7 @@ ltchiptool flash write -d COM3 rtl8710bn-970772-action-lsc-smart-connect-siren-e
 ```
 
 **Over WiFi, a device that already runs ESPHome:** open `http://<address of the device>/`, choose the
-`.esphome-ota.uf2` under "Firmware Update" and upload it.
+`.esphome-ota.uf2` under "OTA Update" and upload it.
 
 **Over WiFi, original Tuya firmware:** copy the `.tuya-cloudcutter-ota.ug.bin` into the `custom-firmware` folder of
 [tuya-cloudcutter](https://github.com/tuya-cloudcutter/tuya-cloudcutter), run `./run_cloudcutter.sh`, choose your
@@ -79,8 +79,10 @@ versions), choose the `.openbeken-ota.rbl` and start the update.
 
 ## Updates
 
-The **Firmware** entity of the device checks this repository every 6 hours. When a newer build is published, Home
-Assistant offers it like any ESPHome update, one click installs it. Your WiFi settings stay. The newest build of
-every device is always the one in its release. The devices read [`manifest.json`]({manifest_url})
-(version, file and MD5 of every device), there is nothing to flash in it. The "Change Device" button is switched
-off by default.
+The devices never contact a server on their own, so there is no update check either. The newest build of a device is
+always the one in its release: download the `.esphome-ota.uf2`, open the web page of the device and upload it under
+"OTA Update". Your WiFi settings stay. The version a device runs is on its web page and in Home Assistant
+(device page, "Firmware").
+
+[`manifest.json`]({manifest_url}) lists version, file and MD5 of every device. The Action Smart-Home Custom Firmware
+reads it to install the firmware of the device it recognised, there is nothing to flash in it.

@@ -31,6 +31,9 @@ static const uint32_t STEP_TIMEOUT_MS = 1500;
 // last one the list is complete.
 static const uint32_t REPORTS_QUIET_MS = 1500;
 
+// No frame of an MCU carries more data than this: a longer one is noise that looks like the start of a frame.
+static const size_t MAX_DATA_LENGTH = 1024;
+
 // "DP 21 enum = 2", "DP 24 string = "00f003e803e8"", "DP 64 raw = 0011"
 static std::string describe_datapoint(uint8_t id, uint8_t type, const uint8_t *value, size_t length) {
   static const char *const TYPES[] = {"raw", "bool", "value", "string", "enum", "bitmap"};
@@ -75,8 +78,13 @@ void TuyaMcuProbe::start(Hardware *hardware) {
   this->answered_ = false;
   this->product_.clear();
   this->datapoints_.clear();
-  this->hardware_->serial_begin(BAUD_RATES[0]);
-  ESP_LOGI(TAG, "Asking for a Tuya MCU at %u baud", BAUD_RATES[0]);
+  this->ask_at_(BAUD_RATES[0]);
+}
+
+void TuyaMcuProbe::ask_at_(uint32_t baud_rate) {
+  this->buffer_.clear();
+  this->hardware_->serial_begin(baud_rate);
+  ESP_LOGI(TAG, "Asking for a Tuya MCU at %u baud", unsigned(baud_rate));
   this->next_(Step::HEARTBEAT);
 }
 
@@ -84,9 +92,7 @@ bool TuyaMcuProbe::next_baud_rate_() {
   this->hardware_->serial_end();
   if (++this->baud_index_ >= sizeof(BAUD_RATES) / sizeof(BAUD_RATES[0]))
     return false;
-  this->hardware_->serial_begin(BAUD_RATES[this->baud_index_]);
-  ESP_LOGI(TAG, "Asking for a Tuya MCU at %u baud", BAUD_RATES[this->baud_index_]);
-  this->next_(Step::HEARTBEAT);
+  this->ask_at_(BAUD_RATES[this->baud_index_]);
   return true;
 }
 
@@ -127,6 +133,10 @@ bool TuyaMcuProbe::loop() {
     if (this->buffer_.size() < 7)
       continue;
     const size_t length = this->buffer_[4] << 8 | this->buffer_[5];
+    if (length > MAX_DATA_LENGTH) {
+      ESP_LOGD(TAG, "MCU frame of %u bytes is none, dropped", unsigned(length));
+      this->buffer_.clear();
+    }
     if (this->buffer_.size() < 7 + length)
       continue;
     uint8_t sum = 0;
@@ -210,8 +220,9 @@ void TuyaMcuProbe::handle_(uint8_t command, const std::vector<uint8_t> &data) {
                           : ("module pins " + hex_frame(data.data(), data.size())).c_str());
     this->next_(Step::WIFI_STATE);
   } else if (command == COMMAND_DATAPOINT_REPORT && this->step_ == Step::DATAPOINTS) {
-    // One or more datapoints: id, type, length (2 bytes), value. Each report
-    // starts the quiet time again. The log gets them all: without the cloud
+    // One or more datapoints: id, type, length (2 bytes), value. Each new one
+    // starts the quiet time again, known ones don't: some MCUs repeat a
+    // reading every second for good. The log gets them all: without the cloud
     // schema this is what tells which datapoints the device has.
     for (size_t i = 0; i + 4 <= data.size();) {
       const uint8_t id = data[i];
@@ -220,11 +231,11 @@ void TuyaMcuProbe::handle_(uint8_t command, const std::vector<uint8_t> &data) {
         break;
       if (std::find(this->datapoints_.begin(), this->datapoints_.end(), id) == this->datapoints_.end()) {
         this->datapoints_.push_back(id);
+        this->step_start_ = millis();
         ESP_LOGI(TAG, "MCU datapoint %s", describe_datapoint(id, data[i + 1], &data[i + 4], length).c_str());
       }
       i += 4 + length;
     }
-    this->step_start_ = millis();
   } else {
     ESP_LOGV(TAG, "MCU command %02x ignored in step %s", command, step_name(static_cast<int>(this->step_)));
   }

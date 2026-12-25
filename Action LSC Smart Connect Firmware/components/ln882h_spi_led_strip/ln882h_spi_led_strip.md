@@ -30,6 +30,8 @@ colours is 864 words, under 1.5 ms. That is why the number of LEDs is limited to
 
 ## Not tried on a device yet
 
-The code builds for the LN882H (ESPHome 2026.10.1, the device file `devices/light/3200654.1 - Neon LED Strip.yaml`), nobody has put a strip on it. The SDK headers are C only, so the SDK calls are in `ln882h_spi_hal.c`, the C++ part sees `ln882h_spi_hal.h`. What may need a closer look on the device: the SPI clock the
-log shows under "SPI clock" (`dump_config`), the timing of the words on a scope or logic analyser, and whether the
-SDK or the WiFi uses the same pin or peripheral.
+The code builds for the LN882H (the CI compiles `devices/light/3200654.1 - Neon LED Strip.yaml` with every new
+ESPHome), nobody has put a strip on it. The SDK headers are C only, so the SDK calls are in `ln882h_spi_hal.c`, the
+C++ part sees `ln882h_spi_hal.h`. What may need a closer look on the device: the SPI clock the log shows under "SPI
+clock" (`dump_config`), the timing of the words on a scope or logic analyser, and whether the SDK or the WiFi uses the
+same pin or peripheral.

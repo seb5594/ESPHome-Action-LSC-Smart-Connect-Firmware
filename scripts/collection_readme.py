@@ -26,7 +26,6 @@ from urllib.parse import quote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 STATS = "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/releases/tag/download-stats"
-SOURCE = "https://gitea.seb5594.xyz/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware"
 
 CHIPS = {  # in the order of their time on the market
     "bk7231t": "BK7231T", "bk7231n": "BK7231N", "bk7238": "BK7238", "rtl8710bn": "RTL8710BN", "rtl8720cf": "RTL8720CF", "ln882h": "LN882H",
@@ -137,8 +136,7 @@ def file_names(entry, chip):
 def chip_page(lang, chip, rows, public):
     t = TEXT[lang]
     mine = [r for r in rows if r["chip"] == chip]
-    suffix = ".de" if lang == "de" else ""
-    out = [f"# {t['chip_title'].format(chip=CHIPS[chip])}", "", t["back"] + " · " + t["other"].replace("README", "README" ), "", t["tools"].get(chip, ""), "",
+    out = [f"# {t['chip_title'].format(chip=CHIPS[chip])}", "", f"{t['back']} · {t['other']}", "", t["tools"].get(chip, ""), "",
            "| " + " | ".join([t["table"][0], t["table"][1], t["table"][3], t["table"][4], t["latest"].capitalize() if lang == "en" else t["latest"]]) + " |", "|---|---|---|---|---|"]
     for row in mine:
         out.append(f"| {row['build']} | {row['entry']['name']} | {row['released']} | {row['sold_until']} | {row['entry']['version']} |")

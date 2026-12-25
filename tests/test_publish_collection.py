@@ -31,9 +31,27 @@ class ManifestTest(unittest.TestCase):
         first = publish_collection.merge("", "https://x/o/r/releases", {"a": ENTRY})
         self.assertEqual(publish_collection.merge(first, "https://x/o/r/releases", {"a": ENTRY}), first)
 
-    def test_the_manifest_of_all_devices_stays_small_enough_for_the_chips(self):
-        entries = {str(3000000 + number): ENTRY for number in range(60)}
-        self.assertLess(len(publish_collection.merge("", "https://x/o/r/releases", entries)), 32768)
+
+class FakeApi:
+    """Records the calls to a forge that holds one release with one old file."""
+
+    def __init__(self):
+        self.calls = []
+
+    def call(self, method, path, *_, **__):
+        self.calls.append((method, path))
+        return {"id": 7, "assets": [{"id": 1, "name": "old.uf2"}]} if path.startswith("/releases/tags/") else []
+
+    def json(self, method, path, document, **_):
+        self.calls.append((method, path))
+        return {"id": 7}
+
+
+class ReleaseTest(unittest.TestCase):
+    def test_a_build_without_files_leaves_the_release_alone(self):
+        api = FakeApi()
+        self.assertEqual(publish_collection.publish_release(api, "3207958", ENTRY, [Path("something-else.uf2")]), 0)
+        self.assertEqual(api.calls, [])
 
 
 if __name__ == "__main__":

@@ -20,11 +20,6 @@ namespace esphome::release_update {
 
 static const char *const TAG = "release_update";
 
-// A manifest of one firmware is a few hundred bytes, anything bigger is not one. The manifest that holds all
-// devices (a few hundred bytes per device) is read whole, only the entry of the device is kept in memory.
-static const size_t MAX_MANIFEST_SIZE = 4096;
-static const size_t MAX_BUNDLE_SIZE = 32768;
-
 // First check a while after the start, once WiFi has settled.
 static const uint32_t FIRST_CHECK_DELAY_MS = 30000;
 
@@ -59,10 +54,10 @@ void ReleaseUpdate::setup() {
 
 void ReleaseUpdate::dump_config() {
   ESP_LOGCONFIG(TAG,
-                "Release update '%s':\n"
+                "Release update:\n"
                 "  Source: %s\n"
                 "  Chip: %s",
-                this->get_name().c_str(), this->source_.c_str(), this->chip_.empty() ? "any" : this->chip_.c_str());
+                this->source_.c_str(), this->chip_.empty() ? "any" : this->chip_.c_str());
 }
 
 int ReleaseUpdate::compare_versions(const std::string &a, const std::string &b) {
@@ -82,6 +77,43 @@ int ReleaseUpdate::compare_versions(const std::string &a, const std::string &b) 
   return 0;
 }
 
+// Whether a build for `family` runs on this chip. Without a chip in the configuration every build counts.
+static bool fits_chip(const std::string &chip, const std::string &family) {
+  return chip.empty() || str_equals_case_insensitive(family, chip);
+}
+
+// The manifest of one firmware, the format of ESPHome's http_request update:
+//
+//   {"name": "...", "version": "2.0.1.3",
+//    "builds": [{"chipFamily": "bk7231n", "ota": {"path": "lsc-3207958-de.uf2", "md5": "..."}}]}
+static JsonDocument single_filter() {
+  JsonDocument filter;
+  filter["name"] = true;
+  filter["version"] = true;
+  filter["builds"][0]["chipFamily"] = true;
+  filter["builds"][0]["ota"] = true;
+  return filter;
+}
+
+static bool read_single(const JsonDocument &doc, const std::string &chip, update::UpdateInfo &info) {
+  if (!doc["version"].is<const char *>())
+    return false;
+  info.title = doc["name"] | "";
+  info.latest_version = doc["version"].as<std::string>();
+  for (JsonObjectConst build : doc["builds"].as<JsonArrayConst>()) {
+    if (!fits_chip(chip, build["chipFamily"] | ""))
+      continue;
+    JsonObjectConst ota = build["ota"];
+    info.firmware_url = ota["path"] | "";
+    info.md5 = ota["md5"] | "";
+    info.summary = ota["summary"] | "";
+    info.release_url = ota["release_url"] | "";
+    return !info.firmware_url.empty();
+  }
+  ESP_LOGW(TAG, "The manifest has no build for %s", chip.c_str());
+  return false;
+}
+
 // The manifest that holds all devices:
 //
 //   {"releases": "https://host/owner/repo/releases",
@@ -89,33 +121,31 @@ int ReleaseUpdate::compare_versions(const std::string &a, const std::string &b) 
 //                            "tag": "3207958-lsc-battletron-light-bar", "file": "....esphome-ota.uf2", "md5": "..."}}}
 //
 // The firmware is <releases>/download/<tag>/<file>.
-static bool read_bundle(const std::string &text, const std::string &device, const std::string &chip,
-                        update::UpdateInfo &info) {
+static JsonDocument bundle_filter(const std::string &device) {
   JsonDocument filter;
   filter["releases"] = true;
   filter["devices"][device] = true;
-  JsonDocument doc;
-  if (deserializeJson(doc, text, DeserializationOption::Filter(filter)))
-    return false;
+  return filter;
+}
 
+static bool read_bundle(const JsonDocument &doc, const std::string &device, const std::string &chip,
+                        update::UpdateInfo &info) {
   const std::string releases = doc["releases"] | "";
-  JsonObject entry = doc["devices"][device];
-  if (releases.empty() || entry.isNull() || !entry["version"].is<const char *>() ||
-      !entry["tag"].is<const char *>() || !entry["file"].is<const char *>()) {
+  JsonObjectConst entry = doc["devices"][device];
+  const std::string tag = entry["tag"] | "";
+  const std::string file = entry["file"] | "";
+  info.latest_version = entry["version"] | "";
+  if (releases.empty() || tag.empty() || file.empty() || info.latest_version.empty()) {
     ESP_LOGW(TAG, "The manifest has no device %s", device.c_str());
     return false;
   }
   const std::string family = entry["chip"] | "";
-  if (!chip.empty() && !str_equals_case_insensitive(family, chip)) {
+  if (!fits_chip(chip, family)) {
     ESP_LOGW(TAG, "%s is a build for %s, not for %s", device.c_str(), family.c_str(), chip.c_str());
     return false;
   }
-  ESP_LOGD(TAG, "Bundle entry %s: %s %s for %s", device.c_str(), (entry["name"] | ""),
-           entry["version"].as<const char *>(), family.empty() ? "any chip" : family.c_str());
-  const std::string tag = entry["tag"].as<std::string>();
   info.title = entry["name"] | "";
-  info.latest_version = entry["version"].as<std::string>();
-  info.firmware_url = releases + "/download/" + tag + "/" + entry["file"].as<std::string>();
+  info.firmware_url = releases + "/download/" + tag + "/" + file;
   info.md5 = entry["md5"] | "";
   info.release_url = releases + "/tag/" + tag;
   return true;
@@ -131,41 +161,25 @@ bool ReleaseUpdate::read_manifest_(const std::string &source, update::UpdateInfo
   ESP_LOGD(TAG, "Manifest %s%s%s, chip %s", url.c_str(), device.empty() ? "" : ", device ", device.c_str(),
            this->chip_.empty() ? "any" : this->chip_.c_str());
   const uint32_t start = millis();
-  const std::string text = download_text(url, device.empty() ? MAX_MANIFEST_SIZE : MAX_BUNDLE_SIZE);
-  if (text.empty()) {
+  auto download = open_download(url);
+  if (download == nullptr) {
     ESP_LOGW(TAG, "No manifest at %s", url.c_str());
     return false;
   }
-  ESP_LOGD(TAG, "Manifest read: %u bytes in %u ms, heap %u", unsigned(text.size()), unsigned(millis() - start),
+  DownloadReader reader(*download);
+  JsonDocument doc;
+  const JsonDocument filter = device.empty() ? single_filter() : bundle_filter(device);
+  const DeserializationError error = deserializeJson(doc, reader, DeserializationOption::Filter(filter));
+  ESP_LOGD(TAG, "Manifest read: %u bytes in %u ms, heap %u", unsigned(reader.received()), unsigned(millis() - start),
            unsigned(free_heap()));
-  ESP_LOGVV(TAG, "Manifest: %.400s", text.c_str());
+  download.reset();  // the TLS session goes before the next one is opened
 
-  const std::string &chip = this->chip_;
-  const bool valid = !device.empty() ? read_bundle(text, device, chip, info) : json::parse_json(text, [&info, &chip](JsonObject root) -> bool {
-    if (!root["version"].is<const char *>() || !root["builds"].is<JsonArray>())
-      return false;
-    info.title = root["name"] | "";
-    info.latest_version = root["version"].as<std::string>();
-    for (JsonObject build : root["builds"].as<JsonArray>()) {
-      const std::string family = build["chipFamily"] | "";
-      if (!chip.empty() && !str_equals_case_insensitive(family, chip))
-        continue;
-      JsonObject ota = build["ota"];
-      if (!ota["path"].is<const char *>())
-        return false;
-      info.firmware_url = ota["path"].as<std::string>();
-      info.md5 = ota["md5"] | "";
-      info.summary = ota["summary"] | "";
-      info.release_url = ota["release_url"] | "";
-      return true;
-    }
-    ESP_LOGW(TAG, "The manifest has no build for %s", chip.c_str());
-    return false;
-  });
-  if (!valid) {
-    ESP_LOGW(TAG, "Unusable manifest at %s", url.c_str());
+  if (error) {
+    ESP_LOGW(TAG, "Unusable manifest at %s: %s", url.c_str(), error.c_str());
     return false;
   }
+  if (!(device.empty() ? read_single(doc, this->chip_, info) : read_bundle(doc, device, this->chip_, info)))
+    return false;
 
   // The firmware path is relative to the manifest unless it is a URL.
   if (info.firmware_url.rfind("http", 0) != 0)
@@ -204,10 +218,9 @@ void ReleaseUpdate::update() {
   }
   this->status_clear_warning();
 
-  this->update_info_ = info;
-  this->state_ = compare_versions(info.latest_version, info.current_version) > 0 ? update::UPDATE_STATE_AVAILABLE
-                                                                                 : update::UPDATE_STATE_NO_UPDATE;
   const int newer = compare_versions(info.latest_version, info.current_version);
+  this->update_info_ = info;
+  this->state_ = newer > 0 ? update::UPDATE_STATE_AVAILABLE : update::UPDATE_STATE_NO_UPDATE;
   ESP_LOGD(TAG, "Running %s, released %s: %s", info.current_version.c_str(), info.latest_version.c_str(),
            newer > 0    ? "update available"
            : newer == 0 ? "up to date"

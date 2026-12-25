@@ -1,6 +1,7 @@
-# Where the public binaries live: proposal for a new layout
+# Where the public binaries live
 
-Status: **proposal**, nothing of the pipeline is changed yet. The question: how are the firmware files in the public
+The thoughts behind the layout of the Collection. Built from it: the pages per chip, sorted by article number
+(`scripts/collection_readme.py`). Still open: the chip in the titles of the releases and the downloads per chip. The question: how are the firmware files in the public
 Collection repository (`scripts/publish_collection.py`) arranged so that people find the right one, a flashing tool
 can be pointed at the right segment, and every download is counted?
 
@@ -30,16 +31,16 @@ adds them up and keeps a ledger for files that were replaced). A file that only 
 ## The layout
 
 Releases (the files, counted): unchanged, **one release per device**, tag `<article>-<product name>` as now. The
-firmware of the devices reads `manifest.json`, whose download URLs point at those tags, so the tags are not renamed. What
-changes: the **title** of the release starts with the chip (`BK7231N - 3202087 - Power Plug with energy monitoring`), so
+custom firmware reads `manifest.json`, whose download URLs point at those tags, so the tags are not renamed. What
+could change: the **title** of the release starts with the chip (`BK7231N - 3202087 - Power Plug with energy monitoring`), so
 the Releases page is already readable by chip.
 
 Repository tree (index only, generated, no binaries):
 
 ```
 README.md                      the chooser: chip -> tool, links to the chip pages
-manifest.json                  what the devices read (unchanged)
-bk7231t/README.md              2019-2022: WB modules. Cloudcutter, Tuya-Convert (old firmware), UART
+manifest.json                  what the custom firmware reads
+bk7231t/README.md              2019-2022: WB modules. Cloudcutter, UART
 bk7231n/README.md              2022-: CB modules. Cloudcutter, UART
 bk7238/README.md               2025-: T1 modules. UART, OTA from the dump firmware
 rtl8710bn/README.md            Realtek: Cloudcutter, UART
@@ -75,13 +76,13 @@ one screen long.)
 
 | Chip | Tuya-Convert | Tuya Cloudcutter | UART |
 |---|---|---|---|
-| BK7231T / BK7231N | only old Tuya firmware (before the end of 2019 it can be reached over the air) | profiles for most Action products exist | always possible |
+| BK7231T / BK7231N | no | profiles for most Action products exist | always possible |
 | BK7238 | no | profiles are rare for 2025 devices | always possible |
 | RTL8710BN, RTL8720CF | no | profiles exist | RTL8720CF: strapping pad PA00 (bottom of the WBR3) |
 | LN882H | no | not known | always possible |
 
-This table is **our reading**, not a checked statement; the Tuya-Convert and UnTuyaOS3 lines in particular want a check
-against the tools' own device lists before they go into the index pages.
+Tuya-Convert is for the old ESP8266 devices only. The table is our reading, the UnTuyaOS3 side in particular wants a check
+against the device list of the tool.
 
 ## Counting the downloads
 
@@ -93,11 +94,9 @@ what a file is. To fit the layout it would additionally:
 3. write the numbers into the chip pages **only on the weekly run** (a static page cannot show live numbers; the Releases
    page of Gitea is the live view).
 
-What stays true: these are downloads of a file, not people; a device that updates itself counts every time.
+What stays true: these are downloads of a file, not people; a device that installs its firmware by itself counts too.
 
 ## Open questions
 
 - A tag with a slash (`bk7231n/3202087`) would make the Releases page look like folders, but whether Gitea serves
   download URLs of such tags reliably is untested; the proposal avoids it.
-- Whether the chip pages should be generated into the Collection repository by `publish_collection.py` (one commit per
-  run, like `manifest.json`), or into this repository's `docs/`. The first keeps the public repository self-explanatory.

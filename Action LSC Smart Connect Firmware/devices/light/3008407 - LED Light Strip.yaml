@@ -39,7 +39,7 @@ substitutions:
   device_type: light/addressable/led_strip
 
   device_product_name: LED Light Strip
-  # device_product_names: { de: <name in German> }
+  device_product_names: { de: LED-Lichtstreifen }
   device_product_id: 3008407
   device_firmware_build:  2
   device_researched_by: Tuya Cloudcutter

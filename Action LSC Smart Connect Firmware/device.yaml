@@ -36,11 +36,11 @@ substitutions:
     - { article: "3225458", file: "devices/light/3225458 - Table Lamp.yaml", search: "3225458 lsc smart connect decorative table lamp smarte tischlampe" }
     - { article: "3221699", file: "devices/light/3221699 - Floor Lamp.yaml", search: "3221699 lsc smart connect floor lamp smarte rgb stehleuchte" }
     - { article: "3218147", file: "devices/light/3218147 - Frameless Ceiling Light.yaml", search: "3218147 lsc smart connect frameless ceiling light rahmenlose deckenleuchte" }
-    - { article: "3004919", file: "devices/light/3004919 - GU10 RGBCT Bulb.yaml", search: "3004919 lsc smart connect gu10 rgbct bulb 970706" }
+    - { article: "3004919", file: "devices/light/3004919 - GU10 RGBCT Bulb.yaml", search: "3004919 lsc smart connect gu10 rgbct bulb 970706 gu10-lampe rgb + cct" }
     - { article: "970719.1", file: "devices/light/970719.1 - LED Bulb A60 RGB + CCT.yaml", search: "970719.1 lsc smart connect led bulb a60 rgb + cct led-lampe a60 rgb + cct" }
     - { article: "3000272", file: "devices/light/3000272 - LED Bulb White Ambiance.yaml", search: "3000272 lsc smart connect led bulb white ambiance 970715 970716 led-lampe white ambiance" }
     - { article: "3200074", file: "devices/light/3200074 - LED Filament Bulb.yaml", search: "3200074 lsc smart connect led filament bulb led-filamentlampe" }
-    - { article: "3008407", file: "devices/light/3008407 - LED Light Strip.yaml", search: "3008407 lsc smart connect led light strip" }
+    - { article: "3008407", file: "devices/light/3008407 - LED Light Strip.yaml", search: "3008407 lsc smart connect led light strip led-lichtstreifen" }
     - { article: "3000342", file: "devices/light/3000342 - LED Light Strip RGB + CCT.yaml", search: "3000342 lsc smart connect led light strip rgb + cct 970752 led-lichtstreifen rgb + cct" }
     - { article: "3218153", file: "devices/light/3218153 - LED Strip (20 m).yaml", search: "3218153 lsc smart connect led strip (20 m) led-streifen (20 m)" }
     - { article: "3219270", file: "devices/light/3219270 - LED Strip (20 m).yaml", search: "3219270 lsc smart connect led strip (20 m) led-streifen (20 m)" }
@@ -48,21 +48,21 @@ substitutions:
     - { article: "3004154", file: "devices/light/3004154 - Mood Light.yaml", search: "3004154 lsc smart connect mood light 970743 stimmungslicht" }
     - { article: "3204432", file: "devices/light/3204432 - Mood Light.yaml", search: "3204432 lsc smart connect mood light stimmungslicht" }
     - { article: "3200654.1", file: "devices/light/3200654.1 - Neon LED Strip.yaml", search: "3200654.1 lsc smart connect neon led strip neon-led-streifen" }
-    - { article: "3003366", file: "devices/light/3003366 - Outdoor Flood Light.yaml", search: "3003366 lsc smart connect outdoor flood light" }
+    - { article: "3003366", file: "devices/light/3003366 - Outdoor Flood Light.yaml", search: "3003366 lsc smart connect outdoor flood light außenstrahler mit bewegungsmelder" }
     - { article: "3200719", file: "devices/light/3200719 - Outdoor Flood Light RGBW.yaml", search: "3200719 lsc smart connect outdoor flood light rgbw außenstrahler rgbw" }
-    - { article: "3009188", file: "devices/light/3009188 - Outdoor Spotlights.yaml", search: "3009188 lsc smart connect outdoor spotlights" }
+    - { article: "3009188", file: "devices/light/3009188 - Outdoor Spotlights.yaml", search: "3009188 lsc smart connect outdoor spotlights außenstrahler (spots)" }
     - { article: "3216802", file: "devices/light/3216802 - Panel Lights.yaml", search: "3216802 lsc smart connect panel lights lichtpaneele" }
-    - { article: "2578539", file: "devices/light/2578539 - RGBCT Bulb.yaml", search: "2578539 lsc smart connect rgbct bulb" }
+    - { article: "2578539", file: "devices/light/2578539 - RGBCT Bulb.yaml", search: "2578539 lsc smart connect rgbct bulb led-lampe rgb + cct" }
     - { article: "3225770", file: "devices/light/3225770 - Smart LED Strip Kit.yaml", search: "3225770 lsc smart connect smart led strip kit smarter led-streifen (set)" }
-    - { article: "3005457", file: "devices/light/3005457 - Smart Outdoor LED Light Strip.yaml", search: "3005457 lsc smart connect smart outdoor led light strip" }
-    - { article: "3006767", file: "devices/light/3006767 - Tunable White Downlight 360 lm.yaml", search: "3006767 lsc smart connect tunable white downlight 360 lm" }
-    - { article: "3000273", file: "devices/light/3000273 - Tunable White E27 1400 lm.yaml", search: "3000273 lsc smart connect tunable white e27 1400 lm" }
-    - { article: "3000267", file: "devices/light/3000267 - Tunable White GU10 345 lm.yaml", search: "3000267 lsc smart connect tunable white gu10 345 lm" }
+    - { article: "3005457", file: "devices/light/3005457 - Smart Outdoor LED Light Strip.yaml", search: "3005457 lsc smart connect smart outdoor led light strip led-lichtstreifen für außen" }
+    - { article: "3006767", file: "devices/light/3006767 - Tunable White Downlight 360 lm.yaml", search: "3006767 lsc smart connect tunable white downlight 360 lm einbaustrahler mit einstellbarem weißton 360 lm" }
+    - { article: "3000273", file: "devices/light/3000273 - Tunable White E27 1400 lm.yaml", search: "3000273 lsc smart connect tunable white e27 1400 lm e27-lampe mit einstellbarem weißton 1400 lm" }
+    - { article: "3000267", file: "devices/light/3000267 - Tunable White GU10 345 lm.yaml", search: "3000267 lsc smart connect tunable white gu10 345 lm gu10-lampe mit einstellbarem weißton 345 lm" }
     - { article: "3225769", file: "devices/light/3225769 - Wall Washer Light.yaml", search: "3225769 lsc smart connect wall washer light wandfluter" }
-    - { article: "3001702", file: "devices/light/3001702 - Warm White Ambiance Smart Filament E14 470 lm.yaml", search: "3001702 lsc smart connect warm white ambiance smart filament e14 470 lm" }
-    - { article: "3001686", file: "devices/light/3001686 - Warm White Smart Filament E27 806 lm.yaml", search: "3001686 lsc smart connect warm white smart filament e27 806 lm" }
-    - { article: "3001700", file: "devices/light/3001700 - Warm White Smart Filament E27 806 lm.yaml", search: "3001700 lsc smart connect warm white smart filament e27 806 lm" }
-    - { article: "3005364", file: "devices/light/3005364 - WiFi Smart Outdoor Garden Lamp.yaml", search: "3005364 lsc smart connect wifi smart outdoor garden lamp" }
+    - { article: "3001702", file: "devices/light/3001702 - Warm White Ambiance Smart Filament E14 470 lm.yaml", search: "3001702 lsc smart connect warm white ambiance smart filament e14 470 lm filamentlampe e14 warmweiß 470 lm" }
+    - { article: "3001686", file: "devices/light/3001686 - Warm White Smart Filament E27 806 lm.yaml", search: "3001686 lsc smart connect warm white smart filament e27 806 lm filamentlampe e27 warmweiß 806 lm" }
+    - { article: "3001700", file: "devices/light/3001700 - Warm White Smart Filament E27 806 lm.yaml", search: "3001700 lsc smart connect warm white smart filament e27 806 lm filamentlampe e27 warmweiß 806 lm" }
+    - { article: "3005364", file: "devices/light/3005364 - WiFi Smart Outdoor Garden Lamp.yaml", search: "3005364 lsc smart connect wifi smart outdoor garden lamp gartenlampe" }
     - { article: "3202086", file: "devices/light/3202086 - XXL LED Strip (10 m).yaml", search: "3202086 lsc smart connect xxl led strip (10 m) xxl-led-streifen (10 m)" }
     - { article: "3202086.2", file: "devices/light/3202086.2 - XXL LED Strip (10 m).yaml", search: "3202086.2 lsc smart connect xxl led strip (10 m) xxl-led-streifen (10 m)" }
     - { article: "3202086.3", file: "devices/light/3202086.3 - XXL LED Strip (10 m).yaml", search: "3202086.3 lsc smart connect xxl led strip (10 m) xxl-led-streifen (10 m)" }
@@ -88,6 +88,6 @@ packages:
     <%- for entry in device_index %><%- if query and query in entry.search %><%- do found.append(entry) %><%- endif -%><%- endfor -%>
     ${ exact[0].file if exact
        else found[0].file if found | length == 1
-       else 'devices/device_identifier IS EMPTY - set it under substitutions, see the list in device.yaml.yaml' if not query
-       else 'devices/NO DEVICE MATCHES ' ~ query ~ ', see the list in device.yaml.yaml' if not found
+       else 'devices/device_identifier IS EMPTY - set it under substitutions, see the list in device.yaml' if not query
+       else 'devices/NO DEVICE MATCHES ' ~ query ~ ', see the list in device.yaml' if not found
        else 'devices/SEVERAL DEVICES MATCH ' ~ query ~ ' - ' ~ (found | map(attribute='article') | join(', ')) ~ '.yaml' }

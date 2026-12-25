@@ -78,8 +78,8 @@ class TuyaProfile : public Component {
   }
 
   // An addressable strip: its output takes the number of LEDs before it
-  // starts (`set_count`, the output's set_num_leds()).
-  void set_addressable_light(light::LightState *light, Component *output, void (*set_count)(uint16_t)) {
+  // starts. `set_count` gives it to the output, false when that failed.
+  void set_addressable_light(light::LightState *light, Component *output, bool (*set_count)(uint16_t)) {
     this->lights_[LightType::ADDRESSABLE].light = light;
     this->lights_[LightType::ADDRESSABLE].outputs.push_back({Role::DATA, output, nullptr});
     this->set_led_count_ = set_count;
@@ -178,7 +178,7 @@ class TuyaProfile : public Component {
   EnergySlot energy_;
   std::vector<EntityBase *> energy_sensors_;
   std::map<LightType, LightSlot> lights_;
-  void (*set_led_count_)(uint16_t){nullptr};
+  bool (*set_led_count_)(uint16_t){nullptr};
   InternalGPIOPin *power_supply_pin_{nullptr};
 #ifdef USE_TEXT_SENSOR
   text_sensor::TextSensor *summary_sensor_{nullptr};

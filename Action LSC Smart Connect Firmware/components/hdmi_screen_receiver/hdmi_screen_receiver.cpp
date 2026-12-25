@@ -4,6 +4,7 @@
 #include "esphome/core/log.h"
 
 #include <cinttypes>
+#include <cstdio>
 
 #ifdef USE_BK72XX
 extern "C" {
@@ -225,9 +226,15 @@ std::string HdmiScreenReceiver::status() {
   const uint32_t frames = this->frames_ - this->status_frames_;
   this->status_time_ = now;
   this->status_frames_ = this->frames_;
-  if (frames == 0)
-    return this->rejected_ > 0 ? str_sprintf("no picture (%" PRIu32 " broken)", this->rejected_) : "no picture";
-  return str_sprintf("%" PRIu32 " pictures/s", elapsed > 0 ? (frames * 1000 + elapsed / 2) / elapsed : frames);
+  if (frames == 0 && this->rejected_ == 0)
+    return "no picture";
+  char text[40];
+  if (frames == 0) {
+    snprintf(text, sizeof(text), "no picture (%" PRIu32 " broken)", this->rejected_);
+  } else {
+    snprintf(text, sizeof(text), "%" PRIu32 " pictures/s", elapsed > 0 ? (frames * 1000 + elapsed / 2) / elapsed : frames);
+  }
+  return text;
 }
 
 void HdmiScreenReceiver::dump_config() {
