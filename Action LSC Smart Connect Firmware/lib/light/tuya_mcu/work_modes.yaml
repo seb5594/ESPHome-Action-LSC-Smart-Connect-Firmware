@@ -47,20 +47,6 @@ globals:
     type: uint32_t
     initial_value: "0"
 
-  # What the light showed before light_resend_values moved it a step.
-  - id: light_resend_red
-    type: float
-    initial_value: "0"
-  - id: light_resend_green
-    type: float
-    initial_value: "0"
-  - id: light_resend_blue
-    type: float
-    initial_value: "0"
-  - id: light_resend_temperature
-    type: float
-    initial_value: "0"
-
 select:
   # Switched automatically. Visible as a diagnostic entity, to see what the MCU
   # is doing.
@@ -166,10 +152,9 @@ script:
           then:
             - select.set: { id: light_work_mode, option: "${lang_key_tuya_mode_white}" }
 
-  # After an effect: the work mode of the light is sent whatever the select says, then the light itself. The MCU
-  # ignores what arrives right after a mode change (datapoints/scene.yaml), and the colour that was picked
-  # went out while the MCU was still in the mode of the effect. The light does not send a value twice, so it is
-  # moved a step and back (light_resend_values): both values differ from the last one and go out.
+  # After an effect: the work mode of the light is sent whatever the select says, then the light itself once more. The
+  # MCU ignores what arrives right after a mode change (datapoints/scene.yaml), and the colour that was picked
+  # went out while the MCU was still in the mode of the effect. A call without changes writes everything.
   - id: light_resync_after_effect
     mode: single
     then:
@@ -184,44 +169,11 @@ script:
             - script.execute: light_before_white_mode
             - lambda: id(tuya_mcu)->force_set_enum_datapoint_value(${device_tuya_dp_work_mode}, ${device_tuya_mode_white_value});
       - delay: ${device_tuya_scene_settle_time}
-      - script.execute: light_resend_values
+      - light.turn_on: main_light
       - delay: 500ms
       - lambda: |-
           id(light_resync_last) = millis();
           id(light_effect_left) = false;
-
-  - id: light_resend_values
-    mode: restart
-    then:
-      - lambda: |-
-          auto *light = id(main_light);
-          const auto values = light->remote_values;
-          if (!values.is_on())
-            return;
-          id(light_resend_red) = values.get_red();
-          id(light_resend_green) = values.get_green();
-          id(light_resend_blue) = values.get_blue();
-          id(light_resend_temperature) = values.get_color_temperature();
-          auto call = light->make_call();
-          call.set_transition_length(0);
-          if (static_cast<bool>(values.get_color_mode() & light::ColorCapability::RGB))
-            call.set_rgb(values.get_red(), values.get_green() > 0.5f ? values.get_green() - 0.015f : values.get_green() + 0.015f,
-                         values.get_blue());
-          else
-            call.set_color_temperature(values.get_color_temperature() + 3.0f);
-          call.perform();
-      - delay: 150ms
-      - lambda: |-
-          auto *light = id(main_light);
-          if (!light->remote_values.is_on())
-            return;
-          auto call = light->make_call();
-          call.set_transition_length(0);
-          if (static_cast<bool>(light->remote_values.get_color_mode() & light::ColorCapability::RGB))
-            call.set_rgb(id(light_resend_red), id(light_resend_green), id(light_resend_blue));
-          else
-            call.set_color_temperature(id(light_resend_temperature));
-          call.perform();
 
   # Called by the effects (effects/, datapoints/scene.yaml) before they set
   # their mode.

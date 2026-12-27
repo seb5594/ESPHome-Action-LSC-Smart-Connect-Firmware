@@ -15,6 +15,9 @@ light:
       - automation:
           name: ${effect_name}
           sequence:
+            - wait_until:
+                condition:
+                  lambda: return id(light_mcu_ready);
             - script.execute: light_before_effect_mode
             - select.set: { id: light_work_mode, option: "${mode}" }
             - script.execute: light_effect_hold

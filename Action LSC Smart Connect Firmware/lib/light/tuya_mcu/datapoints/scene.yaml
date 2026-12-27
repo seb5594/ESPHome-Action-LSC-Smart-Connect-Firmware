@@ -72,30 +72,68 @@ script:
           then:
             - lambda: id(light_scene_adopted) = false;
           else:
-            - lambda: id(light_scene_by_esphome) = true;
-            - script.execute: light_before_effect_mode
-            - if:
-                condition:
-                  lambda: return id(light_work_mode).current_option() != mode;
-                then:
-                  - select.set: { id: light_work_mode, option: !lambda "return mode;" }
+            # An effect that starts with the device waits for the handshake. What it sends then is not sent again
+            # because of that handshake (light_effect_hold).
             - wait_until:
                 condition:
-                  lambda: return id(light_work_mode).current_option() == mode;
-                timeout: 3s
+                  lambda: return id(light_mcu_ready);
+            - script.stop: light_scene_echo_over
+            - lambda: |-
+                id(light_effect_resend) = false;
+                id(light_scene_by_esphome) = true;
+            - script.execute: light_before_effect_mode
 
-            # The MCU ignores a scene that arrives right after the mode change.
-            - delay: ${device_tuya_scene_settle_time}
+            # The MCU ignores a scene that arrives right after the mode change, hence the settle time. Is it in another
+            # mode after that, it missed the command or fell back while it came on: once more.
+            - repeat:
+                count: 3
+                then:
+                  - if:
+                      condition:
+                        lambda: return iteration == 0 || id(light_work_mode).current_option() != mode;
+                      then:
+                        - if:
+                            condition:
+                              lambda: return id(light_work_mode).current_option() != mode;
+                            then:
+                              - select.set: { id: light_work_mode, option: !lambda "return mode;" }
+                        - wait_until:
+                            condition:
+                              lambda: return id(light_work_mode).current_option() == mode;
+                            timeout: 1s
+                        - delay: ${device_tuya_scene_settle_time}
 
             # Sent even when the MCU reports the same scene: it may show
             # something else after a mode change.
             - lambda: |-
                 id(tuya_mcu)->force_set_raw_datapoint_value(${device_tuya_dp_scene}, {uint8_t(value >> 8), uint8_t(value & 0xFF)});
             - lambda: id(light_mcu_scene) = value;
+            - script.execute: light_scene_echo_over
 
-            # Time for the MCU's echo.
-            - delay: 1s
-            - lambda: id(light_scene_by_esphome) = false;
+  # The MCU has a second to echo what ESPHome sent, a report after that comes from a key on the remote.
+  - id: light_scene_echo_over
+    mode: restart
+    then:
+      - delay: 1s
+      - lambda: id(light_scene_by_esphome) = false;
+
+  # A colour or a white tone picked right after a scene: the scene that is still on its way stays away.
+  - id: light_cancel_scene
+    then:
+      - if:
+          condition:
+            script.is_running: light_send_scene
+          then:
+            - script.stop: light_send_scene
+            - script.execute: light_scene_echo_over
+
+  - id: !extend light_before_colour_mode
+    then:
+      - script.execute: light_cancel_scene
+
+  - id: !extend light_before_white_mode
+    then:
+      - script.execute: light_cancel_scene
 
   # Runs on every report of the work mode or the scene. Mode and scene arrive
   # as two reports, so it waits for both. Only a change counts: the MCU also

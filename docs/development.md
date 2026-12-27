@@ -96,6 +96,7 @@ pip install esphome pytest pyyaml pycryptodome
 | Command | Checks |
 |---|---|
 | `python -m pytest` | scripts, device files, translations, and the C++ parts that run without hardware: detection, Tuya storage, OTA install, light groups, picture mapping |
+| `python -m unittest tests.test_tuya_mcu_light` | part of the above, takes a minute: the light behind a Tuya MCU, built for the computer and connected to a simulated MCU ([more](tuya_mcu.md#trying-it-without-the-lamp)) |
 | `python scripts/devices.py docs --check` | that the generated files match the device files |
 | `python "Action LSC Smart Connect Firmware/tools/product_database.py" build --check` | the same for the product database |
 | `python scripts/validate.py` | that ESPHome accepts every device, the custom firmware, the dump firmware and the pin test |

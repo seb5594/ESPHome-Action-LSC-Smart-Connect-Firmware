@@ -1,0 +1,38 @@
+# Takes the place of a board file (lib/boards) when a Tuya MCU light is built for this computer instead of a module,
+# see tests/test_tuya_mcu_light.py. Only what the light needs: no WiFi, no OTA, no web server.
+#
+# The serial port and the port of the API come from the environment, so one build serves many situations side by side.
+
+packages:
+  translations: !include "${firmware_folder}/lib/core/translations.yaml"
+  preferences: !include "${firmware_folder}/lib/core/preferences.yaml"
+
+substitutions:
+  board_chip: host
+  board_pin_mcu_tx: 0
+  board_pin_mcu_rx: 0
+  firmware_components_source: ${firmware_folder}/components
+
+esphome:
+  name: ${device_hostname}
+  friendly_name: Simulated Light
+  on_boot:
+    # Before the serial port and the API are set up.
+    - priority: 2000
+      then:
+        - lambda: |-
+            id(mcu_uart)->set_name(getenv("SIMULATED_MCU"));
+            id(simulator_api)->set_port(atoi(getenv("SIMULATED_API_PORT")));
+
+host:
+network:
+
+api:
+  id: simulator_api
+
+time:
+  - platform: host
+    id: hass_time
+
+logger:
+  level: INFO

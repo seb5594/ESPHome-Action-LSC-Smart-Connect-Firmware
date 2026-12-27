@@ -56,6 +56,17 @@ picture of the TV on the HDMI Sync Box, two new devices, and a firmware update t
 - **ESPHome 2026.11 and 2026.12.** The Neon LED Strip and the Aurora Desk Lamp were refused by ESPHome, both HDMI Sync
   Boxes, the strips with a driver of this project and everything with translated names did not compile any more. All
   devices build with 2026.8.0 up to 2026.12.2, the Aurora with its sub-devices included.
+- **Ceiling Skyscape Light: went dark again at the first switch-on** while Home Assistant showed "on" (build 11). What was
+  found, all of it played through with a simulated MCU because nobody knows its firmware:
+  - 0.6 s after every switch-on the brightness was sent once more, in colour mode as well. That datapoint is the
+    brightness of the white LEDs, and those are off while a colour shows. Now the light itself is repeated, nothing else.
+  - The colour scenes, and with them the rainbow a new light starts with, are sent in the work mode "Sky" again, as
+    measured. The mode "Scene" was only read from the schema.
+  - The power goes out first, everything else after it. A lamp that did not come on, or went off again within two
+    seconds, is switched on once more, also after a restart of the MCU while a scene runs.
+  - **The power key of the remote reaches Home Assistant.** Before, it still showed "on" for a lamp that was switched off on
+    the remote, and the first press there did nothing. "Last state" after a power cut counts the remote now, too.
+  - After a power cut the light gets its state within about 2 s, not after up to 8.
 - **Light groups:** a lost packet left one lamp behind, and after a restart of device 1 the others could ignore it for a long
   time. Commands are sent twice now, and a restarted device is heard at once.
 - **Firmware update:** the list of all devices is read as a stream and can grow as it likes, 32 kB were the limit before. Servers

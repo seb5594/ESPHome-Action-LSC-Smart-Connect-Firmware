@@ -10,9 +10,9 @@
 #
 # scene_value is the raw value the Tuya app writes to the scene datapoint
 # (device_tuya_dp_scene, see ../datapoints/scene.yaml), two bytes. scene_mode is
-# the work mode the MCU is put in before (a name of device_tuya_work_modes):
-# the Skyscape light has "Sky" and "Scene" and the scenes do not all belong to
-# the same one.
+# the work mode the MCU is put in before (a name of device_tuya_work_modes). It
+# need not be the one called "Scene": the Skyscape light plays all of its scenes
+# in "Sky".
 #
 # The other way round, when the lamp itself switches to this scene (the "Mode"
 # key of the remote), the light takes it over as its effect.

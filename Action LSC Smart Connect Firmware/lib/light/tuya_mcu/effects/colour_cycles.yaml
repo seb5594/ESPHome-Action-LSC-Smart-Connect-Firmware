@@ -86,13 +86,15 @@ light:
 
 script:
   # One colour step of an effect. The call goes out and the state callbacks run inside perform(), so the
-  # flag is up exactly for the state this call causes.
+  # flag is up exactly for the state this call causes. The colour mode is checked at every step: an MCU that
+  # restarted is back in its white mode.
   - id: light_effect_colour
     parameters:
       red: float
       green: float
       blue: float
     then:
+      - script.execute: light_enter_colour_mode
       - lambda: |-
           id(light_effect_own_call) = true;
           id(main_light).make_call().set_rgb(red, green, blue).set_transition_length(0).perform();

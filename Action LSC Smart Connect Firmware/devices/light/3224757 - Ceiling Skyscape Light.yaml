@@ -50,21 +50,25 @@
 #   - The old text said that a music mode does not exist, and 0 was called "scene". The MCU may report
 #     any of the six (the "Mode" key of the remote steps through them), all six are known to the select
 #     now, so a report of 1, 4 or 5 is no longer an unknown value.
-#   - The scenes: the app of the light has a "Sky" tab (the four Skyscape modes of the box, they are
-#     what mode "sky" is for) and a tab with the colour scenes. The sky scenes are sent in "sky" (0), the
-#     colour scenes (rainbow, party, colour fade) in "scene" (4), each in its own mode now. Before, all of
-#     them went out in mode 0. The colour scenes in "scene" is the reading of the schema, not yet seen on
-#     the device: if a colour scene does not play, `device_tuya_colour_scene_mode: ${lang_key_tuya_mode_sky}`
-#     in your device file sends them the old way. The explorer (`device_tuya_scene_explorer: true`) has a
-#     "Scene Test Mode" to try any value in any mode and tell which mode takes which value.
+#   - The scenes, those of the "Sky" tab of the app and the colour scenes, are all sent in "sky" (0). That is
+#     what was measured, and what a second owner of the light found on their own (see below). A short time the
+#     colour scenes went out in "scene" (4), because the schema has a mode of that name. Nobody has seen the
+#     lamp show anything in it, and the rainbow is what a new light starts with: it may just have stayed dark.
+#     The explorer (`device_tuya_scene_explorer: true`) has a "Scene Test Mode" to try any value in any mode.
 #   - A scene picked on the lamp (the "Mode" key of the remote) is taken over as the effect of the
-#     light in "sky" and in "scene", the two modes that hold a scene value (device_tuya_scene_modes).
+#     light in "sky" and in "scene" (device_tuya_scene_modes).
 #   - "Music" and "DIY" are effects at the end of the list, they only hand the lamp over to that mode.
 #     What the lamp shows there is not known.
 #   - The datapoints 34 and 65 (bool) are not named by the schema. They are switches under "Diagnostic",
 #     switched off by default, to find out what they do. The device detection still asks for the
 #     datapoints that were measured (20..24, 54, 63, 64): 28 is write only, the MCU does not report it,
 #     and 26, 34 and 65 have not been seen in a report yet.
+#
+# 22 is the brightness of the white light only, a colour has its own in 24. Written in colour mode it can take the
+# lamp out of that mode, with the white LEDs (63) still off: the lamp goes dark.
+#
+# The datapoints, all scenes in mode 0 and the power sent before the scene are confirmed by the configuration of
+# another owner: https://github.com/esphome/devices.esphome.io/pull/1884
 #
 # Colour and white tone follow Home Assistant: picking a colour switches the
 # light to its colour LEDs, picking a white tone to the white LEDs, a scene to
@@ -159,7 +163,7 @@ substitutions:
   device_product_name:    Ceiling Skyscape Light
   device_product_names:   { de: Deckenleuchte Skyscape }
   device_product_id:      3224757
-  device_firmware_build:  10
+  device_firmware_build:  11
   device_researched_by:   seb5594
 
   # The plain SDK layout, not the one of the Tuya firmware (lib/boards/bk7238.yaml): a firmware built for
@@ -186,10 +190,10 @@ substitutions:
     4: ${lang_key_tuya_mode_scene}
     5: ${lang_key_tuya_mode_diy}
 
-  # The mode the scenes are sent in: the four Skyscape scenes in "Sky" (0), the colour scenes in "Scene" (4).
+  # The mode the scenes are sent in, the same one for both groups (see above).
   # A scene picked on the lamp is taken over in the modes of device_tuya_scene_modes (separated by |).
   device_tuya_sky_scene_mode: ${lang_key_tuya_mode_sky}
-  device_tuya_colour_scene_mode: ${lang_key_tuya_mode_scene}
+  device_tuya_colour_scene_mode: ${lang_key_tuya_mode_sky}
   device_tuya_scene_modes: ${lang_key_tuya_mode_sky}|${lang_key_tuya_mode_scene}
 
   # Brightness 10..1000 and colour in lower case are the defaults already.
