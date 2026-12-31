@@ -40,6 +40,20 @@ class Pages(unittest.TestCase):
     def test_dates_come_from_the_devices_file(self):
         self.assertIn("| 2023-12 | on sale |", self.pages["README.md"])
 
+    def test_variant_warning_is_bilingual_and_limited_to_the_affected_build(self):
+        manifest = {"devices": {**MANIFEST["devices"], "970762": {**ENTRY, "chip": "bk7231t",
+                    "tag": "970762-power-plug", "file": "bk7231t-970762-plug.esphome-ota.uf2"}}}
+        pages = collection_readme.build(manifest, DEVICES, HEADS, "https://x/o/r")
+        for suffix in ("", ".de"):
+            for path in (f"README{suffix}.md", f"bk7231t/README{suffix}.md"):
+                self.assertIn("970762 v2.0", pages[path])
+                self.assertIn("WB2S/BK7231T", pages[path])
+                self.assertIn("TYWE2S/ESP8285", pages[path])
+                self.assertIn("issues/2", pages[path])
+            self.assertNotIn("TYWE2S", pages[f"bk7231n/README{suffix}.md"])
+            self.assertNotIn("TYWE2S", self.pages[f"README{suffix}.md"])
+            self.assertIn("https://x/o/r/releases/tag/970762-power-plug", pages[f"README{suffix}.md"])
+
 
 if __name__ == "__main__":
     unittest.main()
