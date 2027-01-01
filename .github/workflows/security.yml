@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: seb5594/hass-workflows
-          ref: 8539a25a780b63eff9110034a2d1550cf4de045d
+          ref: c83fe2d309d06d3cb524c2e2c007401a63b8082e
           token: ${{ secrets.ORCHESTRATION_PAT || github.token }}
           path: .engine
           persist-credentials: false

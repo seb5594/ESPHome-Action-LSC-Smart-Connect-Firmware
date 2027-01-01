@@ -1,4 +1,4 @@
-# The checks of the project, also as .github/workflows/validate.yml. The runner is
+# The checks of the project, on GitHub it is .github/workflows/ci.yml. The runner is
 # an Alpine host without Python or Docker: .gitea/actions/setup installs what is
 # needed, and the checks of all devices run in one job, so the runner is not
 # flooded with small jobs.

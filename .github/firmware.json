@@ -12,6 +12,10 @@
   ],
   "builds": "python scripts/build_firmware.py list",
   "build": "python scripts/build_firmware.py build",
+  "sources": [
+    "Action LSC Smart Connect Firmware/components",
+    "Action LSC Smart Connect Firmware/lib"
+  ],
   "archive": "python scripts/build_firmware.py archive",
   "guide": "docs/flashing.md"
 }

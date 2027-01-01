@@ -104,12 +104,12 @@ pip install esphome -r .github/dev/requirements-dev.txt
 | `python scripts/build_firmware.py build "starter bk7238"` | that a firmware compiles; the files of a release go to `dist/` |
 
 On GitHub [ci.yml](../.github/workflows/ci.yml) runs all of it on every push and once a week, with the newest ESPHome, with
-the oldest one `min_version` promises and with a beta when there is one, and compiles one device per kind (`COMPILE` in
-`scripts/validate.py`). Its steps are shared with my other projects; what is special about this one is in
-[firmware.json](../.github/firmware.json). Pull requests from forks get the same checks from
-[validate.yml](../.github/workflows/validate.yml). On Gitea it is
-[.gitea/workflows/validate.yml](../.gitea/workflows/validate.yml), which compiles only when `components/` or `lib/` changed.
-Changes that only touch text start nothing.
+the oldest one `min_version` promises and with a beta when there is one. When `components/` or `lib/` changed it also
+compiles one device per kind (`COMPILE` in `scripts/validate.py`); weekly and by hand always. Its steps are shared with my
+other projects, what is special about this one is in [firmware.json](../.github/firmware.json). Pull requests from forks get
+the same checks from [validate.yml](../.github/workflows/validate.yml), and
+[.gitea/workflows/validate.yml](../.gitea/workflows/validate.yml) does it on Gitea. Changes that only touch text start
+nothing.
 
 After a change of a device file or of `docs/catalog.yaml` run `python scripts/devices.py docs` and commit what it writes.
 
