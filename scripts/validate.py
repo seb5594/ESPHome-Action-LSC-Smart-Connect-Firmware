@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,8 +59,11 @@ def targets():
     return devices + [f"starter {chip}" for chip in STARTER_CHIPS] + [f"dump {board}" for board in DUMP_BOARDS] + ["pin-test"]
 
 
-def build_file(target):
-    """The YAML a user would write for a target, relative to the folder that holds the firmware folder."""
+def build_file(target, settings=None):
+    """The YAML a user would write for a target, relative to the folder that holds the firmware folder.
+
+    `settings` are substitutions on top of the ones every build needs.
+    """
     kind, _, name = target.partition(" ")
     includes = {"starter": "lib/custom_firmware/custom_firmware.yaml", "dump": "lib/dump/dump.yaml", "pin-test": "lib/dump/pin_test.yaml"}
     extra = {"starter": {"starter_chip": name}, "dump": {"dump_board": name}}
@@ -68,7 +72,8 @@ def build_file(target):
     path = f"devices/{target}" if is_device else includes[kind]
     substitutions = {"device_hostname": "ci-test"} if is_device else extra.get(kind, {})
     lines = ["packages:", f'  firmware: !include "{FIRMWARE}/{path}"', "substitutions:"]
-    lines += [f"  {key}: {value}" for key, value in {**substitutions, "firmware_components_source": f"{FIRMWARE}/components"}.items()]
+    substitutions = {**substitutions, "firmware_components_source": f"{FIRMWARE}/components", **(settings or {})}
+    lines += [f"  {key}: {value}" for key, value in substitutions.items()]
     if is_device:
         lines += ["wifi:", "  ssid: ci-network", "  password: ci-password"]
     return "\n".join(lines) + "\n"
@@ -91,15 +96,22 @@ def installed_version():
     return re.search(r"\d+\.\d+\.\d+", output).group(0)
 
 
+@contextmanager
+def build_folder(target, settings=None):
+    """A temporary ESPHome folder with the firmware folder and the build file of a target in it, `ci-test.yaml`."""
+    with tempfile.TemporaryDirectory(prefix="validate-") as folder:
+        (Path(folder) / FIRMWARE).symlink_to(ROOT / FIRMWARE, target_is_directory=True)
+        (Path(folder) / "ci-test.yaml").write_text(build_file(target, settings), encoding="utf-8")
+        yield Path(folder)
+
+
 def check(target, installed):
     """-> (result, output): "ok", "skipped" or "FAILED", and what ESPHome said when it refused the configuration."""
     needed = own_min_version(target)
     if needed and version_tuple(needed) > version_tuple(installed):
         return "skipped", f"needs ESPHome {needed}"
 
-    with tempfile.TemporaryDirectory(prefix="validate-") as folder:
-        (Path(folder) / FIRMWARE).symlink_to(ROOT / FIRMWARE, target_is_directory=True)
-        (Path(folder) / "ci-test.yaml").write_text(build_file(target), encoding="utf-8")
+    with build_folder(target) as folder:
         run = subprocess.run(["esphome", "config", "ci-test.yaml"], cwd=folder, capture_output=True, text=True)
     return ("ok", "") if run.returncode == 0 else ("FAILED", problem(run.stdout, run.stderr))
 

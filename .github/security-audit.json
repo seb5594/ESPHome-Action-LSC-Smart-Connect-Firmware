@@ -1,0 +1,9 @@
+{
+  "accepted": [
+    {
+      "rule": "B413",
+      "path": "*/tools/tuya_profile.py",
+      "reason": "The module comes from pycryptodome, the maintained successor of pyCrypto with the same name"
+    }
+  ]
+}

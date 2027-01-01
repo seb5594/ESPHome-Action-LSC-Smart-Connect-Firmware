@@ -118,7 +118,7 @@ def main(argv=None):
         shutil.copyfile(source, out / "files" / name)
         print(f"{name}  <-  {source.name}")
 
-    md5 = hashlib.md5((out / "files" / f"{args.file}.{UPDATE_SUFFIX}").read_bytes()).hexdigest()
+    md5 = hashlib.md5((out / "files" / f"{args.file}.{UPDATE_SUFFIX}").read_bytes(), usedforsecurity=False).hexdigest()
     if args.tag:
         (out / "entries").mkdir(parents=True, exist_ok=True)
         name = args.manifest or args.file

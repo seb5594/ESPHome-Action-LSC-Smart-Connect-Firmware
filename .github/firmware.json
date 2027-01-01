@@ -1,0 +1,17 @@
+{
+  "name": "ESPHome Action LSC Smart Connect Firmware",
+  "repository": "https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware",
+  "version": {
+    "file": "Action LSC Smart Connect Firmware/lib/core/firmware.yaml",
+    "key": "firmware_version_base"
+  },
+  "esphome": "Action LSC Smart Connect Firmware/lib/core/core.yaml",
+  "checks": [
+    "python scripts/validate.py",
+    "python -m unittest tests.test_tuya_mcu_light"
+  ],
+  "builds": "python scripts/build_firmware.py list",
+  "build": "python scripts/build_firmware.py build",
+  "archive": "python scripts/build_firmware.py archive",
+  "guide": "docs/flashing.md"
+}

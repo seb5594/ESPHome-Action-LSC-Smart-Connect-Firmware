@@ -1,0 +1,143 @@
+name: Firmware CI
+
+# Pull requests from this repository are covered by the push of their branch. Forks get no access to the
+# engine, a workflow of the project itself checks those.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths-ignore: ['**.md', 'LICENSE']
+  schedule:
+    - cron: '17 4 * * 1' # Weekly: a new ESPHome release may break a build.
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create the release as a draft for review
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A newer push replaces a run that is still going, except where it may be publishing.
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch }}
+
+jobs:
+  checks:
+    name: Metadata, scripts and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      publish: ${{ steps.project.outputs.publish }}
+      release: ${{ steps.project.outputs.release }}
+      esphome: ${{ steps.project.outputs.esphome }}
+      esphome-versions: ${{ steps.project.outputs.esphome-versions }}
+      builds: ${{ steps.project.outputs.builds }}
+      measurements: ${{ steps.project.outputs.measurements }}
+    steps:
+      # Check out the project without retaining Git credentials in the working tree.
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      # Reuse the shared engine instead of duplicating workflow code in every project.
+      - uses: actions/checkout@v7
+        with:
+          repository: seb5594/hass-workflows
+          ref: 8539a25a780b63eff9110034a2d1550cf4de045d
+          token: ${{ secrets.ORCHESTRATION_PAT || github.token }}
+          path: .engine
+          persist-credentials: false
+      - id: project
+        uses: ./.engine/.actions/project
+        with:
+          token: ${{ github.token }}
+
+  configurations:
+    name: Every configuration, ESPHome ${{ matrix.version }}
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # A beta shows what is coming, it does not hold up a release.
+    continue-on-error: ${{ matrix.preview }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.checks.outputs.esphome-versions) }}
+    steps:
+      # Check out the project without retaining Git credentials in the working tree.
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      # Reuse the shared engine instead of duplicating workflow code in every project.
+      - uses: actions/checkout@v7
+        with:
+          repository: seb5594/hass-workflows
+          ref: 8539a25a780b63eff9110034a2d1550cf4de045d
+          token: ${{ secrets.ORCHESTRATION_PAT || github.token }}
+          path: .engine
+          persist-credentials: false
+      - uses: ./.engine/.actions/firmware-build
+        with:
+          esphome: ${{ matrix.version }}
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: [checks, configurations]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.checks.outputs.builds) }}
+    steps:
+      # Check out the project without retaining Git credentials in the working tree.
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      # Reuse the shared engine instead of duplicating workflow code in every project.
+      - uses: actions/checkout@v7
+        with:
+          repository: seb5594/hass-workflows
+          ref: 8539a25a780b63eff9110034a2d1550cf4de045d
+          token: ${{ secrets.ORCHESTRATION_PAT || github.token }}
+          path: .engine
+          persist-credentials: false
+      - uses: ./.engine/.actions/firmware-build
+        with:
+          esphome: ${{ needs.checks.outputs.esphome }}
+          build: ${{ matrix.name }}
+
+  publish:
+    name: Release and README badges
+    needs: [checks, configurations, build]
+    if: needs.checks.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read # Lets the README refresh see whether the workflow has run.
+      contents: write
+    steps:
+      # Check out the project without retaining Git credentials in the working tree.
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      # Reuse the shared engine instead of duplicating workflow code in every project.
+      - uses: actions/checkout@v7
+        with:
+          repository: seb5594/hass-workflows
+          ref: 8539a25a780b63eff9110034a2d1550cf4de045d
+          token: ${{ secrets.ORCHESTRATION_PAT || github.token }}
+          path: .engine
+          persist-credentials: false
+      - uses: ./.engine/.actions/firmware-publish
+        with:
+          release: ${{ needs.checks.outputs.release }}
+          measurements: ${{ needs.checks.outputs.measurements }}
+          draft: ${{ inputs.draft }}
+          token: ${{ github.token }}

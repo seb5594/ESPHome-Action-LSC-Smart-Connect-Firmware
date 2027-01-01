@@ -237,7 +237,7 @@ class Device:
 
 def load_yaml(path):
     with open(path, encoding="utf-8") as handle:
-        return yaml.load(handle, Loader=TolerantLoader) or {}
+        return yaml.load(handle, Loader=TolerantLoader) or {}  # nosec B506 - TolerantLoader is a SafeLoader
 
 
 def header_of(path):
@@ -771,6 +771,24 @@ def changed_files(base):
     return {line.strip() for line in result.stdout.splitlines() if line.strip()}
 
 
+def dump_builds():
+    """The dump firmware of every chip."""
+    return [{
+        "device": "", "variant": "", "starter": "", "dump": board, "name": f"dump-{chip}",
+        "file": DUMP_FILE.format(chip=chip), "manifest": "", "tag": "",
+        "version": f"{firmware_version_base()}.1", "chip": chip, "title": f"Dump {chip.upper()}",
+    } for chip, board in DUMP_BOARDS.items()]
+
+
+def starter_builds():
+    """The Action Smart-Home Custom Firmware of every chip."""
+    return [{
+        "device": "", "variant": "", "starter": chip, "dump": "", "name": f"starter-{chip}",
+        "file": STARTER_FILE.format(chip=chip), "manifest": STARTER_FILE.format(chip=chip), "tag": "",
+        "version": f"{firmware_version_base()}.1", "chip": chip, "title": f"Action Smart-Home Custom Firmware {CHIPS[chip]}",
+    } for chip in STARTER_CHIPS]
+
+
 def command_matrix(starters=False, devices=None, changed=None, existing=None, limit=0, dumps=False):
     """Builds as JSON, for the matrix of a workflow.
 
@@ -783,22 +801,7 @@ def command_matrix(starters=False, devices=None, changed=None, existing=None, li
                "missing" leaves out the devices that are in it
     """
     base = firmware_version_base()
-    builds = []
-    if dumps:
-        for chip, board in DUMP_BOARDS.items():
-            builds.append({
-                "device": "", "variant": "", "starter": "", "dump": board, "name": f"dump-{chip}",
-                "file": DUMP_FILE.format(chip=chip), "manifest": "", "tag": "",
-                "version": f"{base}.1", "chip": chip, "title": f"Dump {chip.upper()}",
-            })
-    if starters:
-        for chip in STARTER_CHIPS:
-            builds.append({
-                "device": "", "variant": "", "starter": chip, "dump": "", "name": f"starter-{chip}",
-                "file": STARTER_FILE.format(chip=chip),
-                "manifest": STARTER_FILE.format(chip=chip), "tag": "",
-                "version": f"{base}.1", "chip": chip, "title": f"Action Smart-Home Custom Firmware {CHIPS[chip]}",
-            })
+    builds = (dump_builds() if dumps else []) + (starter_builds() if starters else [])
     missing = devices == "missing"
     wanted = None if devices in (None, "", "all", "missing") else {name.strip() for name in devices.split(",") if name.strip()}
     files = changed_files(changed) if changed else None

@@ -90,7 +90,7 @@ Each one has a page next to its code.
 Install ESPHome and the tools for the tests once, in a virtual environment. A C++ compiler (`g++`) has to be there too:
 
 ```bash
-pip install esphome pytest pyyaml pycryptodome
+pip install esphome -r .github/dev/requirements-dev.txt
 ```
 
 | Command | Checks |
@@ -101,11 +101,15 @@ pip install esphome pytest pyyaml pycryptodome
 | `python "Action LSC Smart Connect Firmware/tools/product_database.py" build --check` | the same for the product database |
 | `python scripts/validate.py` | that ESPHome accepts every device, the custom firmware, the dump firmware and the pin test |
 | `python scripts/validate.py 3207958` | the same for one device |
+| `python scripts/build_firmware.py build "starter bk7238"` | that a firmware compiles; the files of a release go to `dist/` |
 
-[.gitea/workflows/validate.yml](../.gitea/workflows/validate.yml) and its twin for GitHub run all of it on every push, with
-the newest ESPHome and with the oldest one `min_version` promises. When `components/` or `lib/` changed they also compile
-one device per kind (`COMPILE` in `scripts/validate.py`); weekly, by hand and for pull requests always. Changes
-that only touch text start nothing.
+On GitHub [ci.yml](../.github/workflows/ci.yml) runs all of it on every push and once a week, with the newest ESPHome, with
+the oldest one `min_version` promises and with a beta when there is one, and compiles one device per kind (`COMPILE` in
+`scripts/validate.py`). Its steps are shared with my other projects; what is special about this one is in
+[firmware.json](../.github/firmware.json). Pull requests from forks get the same checks from
+[validate.yml](../.github/workflows/validate.yml). On Gitea it is
+[.gitea/workflows/validate.yml](../.gitea/workflows/validate.yml), which compiles only when `components/` or `lib/` changed.
+Changes that only touch text start nothing.
 
 After a change of a device file or of `docs/catalog.yaml` run `python scripts/devices.py docs` and commit what it writes.
 
@@ -141,6 +145,11 @@ device can be updated on its own.
 
 **A version.** Push a tag `v*`, or start [release.yml](../.gitea/workflows/release.yml) by hand with a tag like `v2.0.1`.
 `python scripts/devices.py matrix --starters` prints what it builds.
+
+**A version on GitHub.** No tag needed: [ci.yml](../.github/workflows/ci.yml) publishes it as soon as `main` has a new
+`firmware_version_base` and every check is through. The text comes from the section of the version in `CHANGELOG.md`, the
+files from `scripts/build_firmware.py`. They are the same as on Gitea, except that this custom firmware looks for updates on
+GitHub, and its manifests are part of the release.
 
 **The devices.** [devices.yml](../.gitea/workflows/devices.yml) builds devices with `lib/features/prebuilt_firmware.yaml` and
 publishes them with `scripts/publish_collection.py`. A device that is built replaces its files, the others stay, also when

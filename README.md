@@ -1,4 +1,19 @@
-# ESPHome Action LSC Smart Connect Firmware
+<!-- header:begin (generated from project metadata) -->
+<h1 align="center">ESPHome Action LSC Smart Connect Firmware</h1>
+
+<p align="center">
+  <a href="https://esphome.io"><img src="https://img.shields.io/static/v1?label=ESPHome&amp;message=%E2%89%A5%202026.8.0&amp;color=1877A5&amp;logo=esphome&amp;logoColor=white&amp;style=for-the-badge" alt="ESPHome" height="28"></a><br>
+  <a href="https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/releases"><img src="https://img.shields.io/static/v1?label=version&amp;message=2.1.0&amp;color=1877A5&amp;style=for-the-badge" alt="version" height="28"></a>
+  <a href="https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/releases"><img src="https://img.shields.io/github/downloads/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/latest/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/stargazers"><img src="https://img.shields.io/github/stars/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware?label=stars&amp;style=flat" alt="stars" height="20"></a>
+  <a href="https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/forks"><img src="https://img.shields.io/github/forks/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware?label=forks&amp;style=flat" alt="forks" height="20"></a>
+  <a href="https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
+  <a href="https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware/issues"><img src="https://img.shields.io/github/issues/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
+  <a href="https://paypal.me/seb5594"><img src="https://img.shields.io/static/v1?label=Support&amp;message=PayPal&amp;color=0070BA&amp;logo=paypal&amp;logoColor=white&amp;style=for-the-badge" alt="PayPal" height="24"></a>
+  <a href="https://buymeacoffee.com/seb5594"><img src="https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg" alt="Buy me a beer" height="24"></a><br>
+  <a href="https://github.com/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware#license"><img src="https://img.shields.io/github/license/seb5594/ESPHome-Action-LSC-Smart-Connect-Firmware?label=license&amp;style=flat" alt="license" height="20"></a>
+</p>
+<!-- header:end -->
 
 **English** · [Deutsch](README.de.md)
 
@@ -10,7 +25,7 @@ Flash a device once and it runs locally with Home Assistant. No cloud, no app, n
 original firmware can't do.
 
 <!-- toc:begin -->
-[What you get](#what-you-get) · [Supported devices](#supported-devices) · [Getting started](#getting-started) · [Settings](#settings) · [Language](#language) · [Light groups](#light-groups) · [Sync](#sync) · [Documentation](#documentation) · [Requirements](#requirements) · [Help wanted](#help-wanted) · [Credits](#credits) · [License](#license)
+[What you get](#what-you-get) · [Supported devices](#supported-devices) · [Getting started](#getting-started) · [Settings](#settings) · [Language](#language) · [Light groups](#light-groups) · [Sync](#sync) · [Documentation](#documentation) · [Requirements](#requirements) · [Help wanted](#help-wanted) · [Credits](#credits) · [Say thanks ☕](#say-thanks-) · [License](#license)
 <!-- toc:end -->
 
 ## What you get
@@ -340,8 +355,23 @@ samurai1201, snakesrules94, the authors of the [elektroda.com](https://www.elekt
 
 This is nothing without [ESPHome](https://esphome.io) and [LibreTiny](https://docs.libretiny.eu).
 
-Not affiliated with Action, LSC, Eurodomest or Tuya.
+Not affiliated with Action, LSC, Eurodomest or Tuya. Use the firmware, change it, sell devices with it; just keep the
+copyright notice.
 
+<!-- support:begin (generated, shared text) -->
+## Say thanks ☕
+
+I spend a lot of my free time building these projects because I genuinely enjoy turning new Home Assistant ideas into something useful and sharing them with the community. Many of the smart home gadgets I buy end up here sooner or later – preferably local and cloud-free! As much as I enjoy it, there is still a lot of time and work behind each project.
+
+If you like one of my projects or it makes your everyday life a little easier, a GitHub star ⭐, feedback or a hot drink for my next sleepless night would mean a lot to me. Every bit of support keeps me motivated to bring more ideas to life!
+
+[![PayPal](https://img.shields.io/static/v1?label=Support&message=PayPal&color=0070BA&logo=paypal&logoColor=white&style=for-the-badge)](https://paypal.me/seb5594) [![Buy me a beer](https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg)](https://buymeacoffee.com/seb5594)
+<!-- support:end -->
+
+<!-- license:begin (generated from the license file) -->
 ## License
 
-[MIT](LICENSE). Use it, change it, sell devices with it; keep the copyright notice.
+[![license](https://img.shields.io/static/v1?label=license&message=MIT&color=5B6770&style=flat)](LICENSE)
+
+Published under the [MIT License](LICENSE).
+<!-- license:end -->

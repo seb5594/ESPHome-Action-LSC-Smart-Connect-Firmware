@@ -1,0 +1,4 @@
+# For the tests. The ones that build something also need a C++ compiler, and some ESPHome.
+pycryptodome==4.8.0
+pytest==9.2.0
+PyYAML>=6.0

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Project
+
+- GitHub checks the project with the workflows my other projects use, and publishes a new version by itself. Every release
+  there has the custom firmware and the dump firmware of every chip, the archive for the ESPHome folder and checksums.
+- `python scripts/build_firmware.py` builds the files of a release on your own computer.
+
 ## 2.1.0 - 2027-01-01
 
 **In short:** builds with every ESPHome from 2026.8 to 2026.12, light groups without YAML, 13 more languages, the
