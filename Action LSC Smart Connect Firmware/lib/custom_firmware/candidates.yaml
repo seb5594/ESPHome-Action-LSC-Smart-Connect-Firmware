@@ -12,7 +12,7 @@
 - { build: "3207958", chip: bk7231n, kind: light, name: "3207958 LSC Battletron Light Bar", pins: { button: [20, 28, 22], ir: [26], mic: [23], power: [8], data: [16] }, leds: 33 }
 - { build: "3218223", chip: bk7231n, kind: light, name: "3218223 LSC Battletron Monitor LED Strip (90 cm)", pins: { button: [20, 28], ir: [24], power: [8], data: [16] }, leds: 88 }
 - { build: "3202653.1", chip: bk7231n, kind: light, name: "3202653.1 LSC Battletron Mousepad XXL", pins: { button: [6], data: [16] }, leds: 12 }
-- { build: "3225182", chip: bk7238, kind: light, name: "3225182 Aurora Desk Lamp", pins: { red: [7], green: [26], blue: [6], cold: [9], warm: [8], white: [24] } }
+- { build: "3225182", chip: bk7238, kind: light, name: "3225182 Aurora Desk Lamp", pins: { red: [7], green: [26], blue: [6], cold: [9], warm: [8], white: [24], ir: [23] } }
 - { build: "3206306", chip: bk7231n, kind: light, name: "3206306 Ceiling Lamp 1500 lm", pins: { cold: [26], warm: [24], data: [16] }, leds: 120 }
 - { build: "3007213.2", chip: bk7231n, kind: light, name: "3007213.2 Ceiling Light", pins: { red: [6], green: [7], blue: [8], cold: [24], warm: [26] } }
 - { build: "3224757", chip: bk7238, kind: light, name: "3224757 Ceiling Skyscape Light", pins: {  }, tuya_mcu: [20, 21, 22, 23, 24, 54, 63, 64] }

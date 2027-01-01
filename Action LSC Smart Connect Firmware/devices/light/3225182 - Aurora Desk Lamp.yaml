@@ -13,6 +13,7 @@
 #   projection on the ceiling   red P7, green P26, blue P6, white P24     RGBW, PWM, the main light
 #   centre of the head           data P16 (addressable LEDs), supply P22     light "Head"
 #   base light                   cold white P9, warm white P8                tunable white
+#   IR receiver                  P23                                         the codes go into the log
 #
 # The head's two lights are independent: the PWM channels light the projection on the ceiling only, the
 # addressable LEDs on P16 light the centre part of the head itself and need P22 (their supply) switched on, the
@@ -60,7 +61,7 @@ substitutions:
   device_product_name:    Aurora Desk Lamp
   device_product_names:   { de: Aurora-Tischlampe }
   device_product_id:      3225182
-  device_firmware_build:  2
+  device_firmware_build:  3
   device_researched_by:   seb5594
 
   # The projection on the ceiling: RGB and one white channel.
@@ -72,6 +73,9 @@ substitutions:
   # The base light: cold and warm white.
   device_pin_cold_white: P9
   device_pin_warm_white: P8
+
+  # The codes of the remote are not known yet: press its buttons and read them in the log.
+  device_pin_ir_receiver: P23
 
   # The centre of the head: addressable LEDs and their supply.
   device_head_led_count: 32  # the real count is unknown, 32 are lit for sure

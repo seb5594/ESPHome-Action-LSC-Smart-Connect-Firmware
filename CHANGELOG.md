@@ -23,7 +23,8 @@ picture of the TV on the HDMI Sync Box, two new devices, and a firmware update t
 
 - **New: Aurora Desk Lamp (3225182).** Projection, head and base are three lights with an auto-off timer each, plus a
   switch for all of them. The Aurora effect and the colour fades of the original are there, both keys work (a touch is
-  noticed within a second, the key chip looks once per second). No music mode, the lamp has no microphone we could find.
+  noticed within a second, the key chip looks once per second). The IR receiver on P23 writes the codes of a remote into
+  the log. No music mode, the lamp has no microphone we could find.
 - **New: HDMI Sync Box, second generation (3225765).** Pins and drivers read from its original firmware. Not tried yet.
 - **Neon LED Strip (3200654.1)** is a regular device: colour zones through an SPI driver of its own (`ln882h_spi_led_strip`), the
   white channel through a LibreTiny fork with PWM for the LN882H. Not tried yet.

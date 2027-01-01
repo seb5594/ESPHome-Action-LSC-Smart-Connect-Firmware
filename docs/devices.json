@@ -201,7 +201,8 @@
    "aliases": [],
    "image": "",
    "features": [
-    "RGBW"
+    "RGBW",
+    "IR"
    ],
    "note": "",
    "status": "untested",

@@ -198,7 +198,7 @@ Photos of the boxes: [Tuya Cloudcutter database](https://tuya-cloudcutter.github
 | Released | ~2026 |
 | Sold until | on sale |
 | Other numbers | - |
-| What it has | RGBW |
+| What it has | RGBW, IR |
 | Status | not tested yet |
 | Researched by | seb5594 |
 | Source | - |
@@ -214,6 +214,7 @@ Photos of the boxes: [Tuya Cloudcutter database](https://tuya-cloudcutter.github
 | `device_pin_white` | `P24` |
 | `device_pin_cold_white` | `P9` |
 | `device_pin_warm_white` | `P8` |
+| `device_pin_ir_receiver` | `P23` |
 
 </details>
 

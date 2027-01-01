@@ -57,7 +57,7 @@ Pins, sources, board variants and photos: [docs/devices.md](docs/devices.md). It
 | [3207958](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3207958%20-%20Battletron%20Light%20Bar.yaml) | LSC Battletron Light Bar | BK7231N | addressable, microphone, IR, 3 buttons | ✓ |
 | [3218223](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3218223%20-%20Battletron%20Monitor%20LED%20Strip%20%2890%20cm%29.yaml) | LSC Battletron Monitor LED Strip (90 cm) | BK7231N | addressable, IR, 2 buttons | ✓ |
 | [3202653.1](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3202653.1%20-%20Battletron%20Mousepad%20XXL.yaml) | LSC Battletron Mousepad XXL | BK7231N | addressable, button | ✓ |
-| [3225182](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225182%20-%20Aurora%20Desk%20Lamp.yaml) | LSC Smart Connect Aurora Desk Lamp | BK7238 | RGBW | ○ |
+| [3225182](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3225182%20-%20Aurora%20Desk%20Lamp.yaml) | LSC Smart Connect Aurora Desk Lamp | BK7238 | RGBW, IR | ○ |
 | [3206306](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3206306%20-%20Ceiling%20Lamp%201500%20lm.yaml) | LSC Smart Connect Ceiling Lamp 1500 lm | BK7231N | addressable RGB + white LEDs | ○ |
 | [3007213.2](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3007213.2%20-%20Ceiling%20Light.yaml) | LSC Smart Connect Ceiling Light | BK7231N | RGB + CCT | ✓ |
 | [3224757](Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3224757%20-%20Ceiling%20Skyscape%20Light.yaml) | LSC Smart Connect Ceiling Skyscape Light | BK7238 + Tuya MCU | RGB + CCT (Tuya MCU) | ✓ |
