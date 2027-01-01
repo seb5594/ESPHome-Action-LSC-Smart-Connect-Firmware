@@ -94,6 +94,10 @@ jobs:
       - name: Validate
         run: python scripts/validate.py
 
+      # The other tests run without ESPHome and skip this one.
+      - name: Switch a light behind a Tuya MCU
+        run: python -m unittest tests.test_tuya_mcu_light
+
   compile:
     name: compile ${{ matrix.target }}
     needs: [tests, config]

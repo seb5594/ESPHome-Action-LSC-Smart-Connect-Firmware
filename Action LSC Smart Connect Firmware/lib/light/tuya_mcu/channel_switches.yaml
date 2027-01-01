@@ -18,7 +18,8 @@ switch:
     switch_datapoint: ${device_tuya_dp_white_channel}
     restore_mode: DISABLED
 
-# Only what is not right yet is sent, these run on every colour change.
+# Only what is not right yet is sent, these run on every colour change. The LEDs that are needed go on before the others
+# go off: with both off for a moment an MCU can take the lamp for switched off.
 script:
   - id: !extend light_before_colour_mode
     then:
@@ -37,11 +38,11 @@ script:
     then:
       - if:
           condition:
-            switch.is_on: light_colour_channel
-          then:
-            - switch.turn_off: light_colour_channel
-      - if:
-          condition:
             switch.is_off: light_white_channel
           then:
             - switch.turn_on: light_white_channel
+      - if:
+          condition:
+            switch.is_on: light_colour_channel
+          then:
+            - switch.turn_off: light_colour_channel

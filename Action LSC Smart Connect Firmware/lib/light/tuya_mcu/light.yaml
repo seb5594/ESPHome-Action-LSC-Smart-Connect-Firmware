@@ -21,13 +21,13 @@
 # not all: check the numbers against the log of your device (hub.yaml tells
 # how).
 #
-# ESPHome owns the light. What the MCU reports for on/off, brightness, white
-# tone and colour is dropped: an MCU shows what it remembers after a power
+# ESPHome owns the light. What the MCU reports for brightness, white tone and
+# colour is dropped: an MCU shows what it remembers after a power
 # cut or a restart of its own (an old colour, a dim white) and reports it,
 # which used to overwrite the state ESPHome had restored. Instead, ESPHome
 # sends the whole light to the MCU every time it shakes hands
-# (handshake.yaml). Nothing else changes these datapoints on its own: the
-# MCU's countdown would, which is why this type leaves it out, the auto-off
+# (handshake.yaml). On and off goes both ways, the remote has a key for it
+# (datapoints/switch.yaml). The countdown of the MCU is left out, the auto-off
 # timer of ESPHome does the same job.
 #
 # Effects: the MCU has its own scenes and modes, a device definition offers
@@ -83,7 +83,7 @@ packages:
 tuya:
   # See "ESPHome owns the light" above.
   ignore_mcu_update_on_datapoints: >-
-    ${ [device_tuya_dp_switch, device_tuya_dp_brightness, device_tuya_dp_color_temperature, device_tuya_dp_color]
+    ${ [device_tuya_dp_brightness, device_tuya_dp_color_temperature, device_tuya_dp_color]
        | reject('equalto', 'NONE') | map('int') | list }
 
 light:

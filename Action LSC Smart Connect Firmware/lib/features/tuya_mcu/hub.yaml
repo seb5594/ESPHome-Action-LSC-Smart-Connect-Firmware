@@ -72,14 +72,31 @@ tuya:
   # The MCU asks for the time, e.g. for schedules and countdowns.
   time_id: hass_time
 
+script:
+  # Asks the MCU for a sign of life. The first answer after a restart of the MCU says so, and the hub starts the
+  # handshake.
+  - id: tuya_mcu_heartbeat
+    then:
+      - uart.write:
+          id: mcu_uart
+          data: [0x55, 0xAA, 0x00, 0x00, 0x00, 0x00, 0xFF]
+
 interval:
-  # Gets the handshake going again after the MCU restarted on its own. Part of
-  # the handshake is the WiFi state, which ESPHome only sends when it changed,
-  # so the second time round the MCU waits for it forever: no status report,
-  # and nothing learns that the MCU is back. Sent here instead, the MCU
-  # answers and the handshake goes on.
   - interval: 2s
     then:
+      # The hub sends its first heartbeat up to 7.5 s after the start and the next one 15 s later. A light would show
+      # what the MCU remembers all that time, so the handshake is started from here.
+      - if:
+          condition:
+            lambda: return id(tuya_mcu)->get_init_state() == tuya::TuyaInitState::INIT_HEARTBEAT;
+          then:
+            - script.execute: tuya_mcu_heartbeat
+
+      # Gets the handshake going again after the MCU restarted on its own. Part of
+      # the handshake is the WiFi state, which ESPHome only sends when it changed,
+      # so the second time round the MCU waits for it forever: no status report,
+      # and nothing learns that the MCU is back. Sent here instead, the MCU
+      # answers and the handshake goes on.
       - if:
           condition:
             lambda: return id(tuya_mcu)->get_init_state() == tuya::TuyaInitState::INIT_WIFI;

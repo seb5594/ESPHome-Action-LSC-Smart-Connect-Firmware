@@ -3,7 +3,7 @@
 # then the MCU shows whatever it remembers, often an old colour or a dim
 # white (see "ESPHome owns the light" in light.yaml).
 #
-#   light off         off
+#   power             on or off, when the MCU reported something else
 #   lamp shows scene  the light takes the scene over: someone picked it on
 #                     the remote before ESPHome was ready (light_handshake_follow_mcu)
 #   plain light       work mode, LED channels, then white tone or colour
@@ -43,9 +43,10 @@ script:
       - lambda: |-
           id(light_handshake_taken_over) = false;
           id(light_mcu_ready) = true;
+      - script.execute: light_send_power
       - if:
           condition:
-            lambda: return !id(main_light).remote_values.is_on();
+            light.is_off: main_light
           then:
             - light.turn_off: main_light
           else:
@@ -64,6 +65,10 @@ script:
                 # mode follows on the way (work_modes.yaml).
                 else:
                   - light.turn_on: main_light
+
+  # Switches the MCU on or off like the light, when it is not there already (datapoints/switch.yaml).
+  - id: light_send_power
+    then: []
 
   # Decides whether the light follows the MCU at a handshake, sets
   # light_handshake_taken_over then. Parts add their step (../datapoints/scene.yaml).

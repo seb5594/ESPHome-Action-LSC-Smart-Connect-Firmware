@@ -1,12 +1,8 @@
-# Datapoint with the brightness (integer).
+# Datapoint with the brightness of the white light (integer). A colour brings its own, it is part of the colour
+# datapoint (color.yaml): the two must not be mixed up, an MCU may leave its colour mode for a new white brightness.
 #
 # Current Tuya lights count from 10 to 1000, older ones from 0 to 255. The
 # lower limit is the dimmest level the MCU accepts.
-#
-# ESPHome does not send a value that equals the one it sent last, and the MCU reports are dropped (light.yaml,
-# "ESPHome owns the light"). An MCU that forgets its brightness while the light is off (the Skyscape light comes
-# back with a default) would keep it, ESPHome believes it is still right. So the brightness goes out once more,
-# forced, shortly after every switch-on.
 
 substitutions:
   device_tuya_brightness_min: 10
@@ -17,20 +13,3 @@ light:
     dimmer_datapoint: ${device_tuya_dp_brightness}
     min_value: ${device_tuya_brightness_min}
     max_value: ${device_tuya_brightness_max}
-    on_turn_on:
-      - script.execute: light_resend_brightness
-
-script:
-  - id: light_resend_brightness
-    mode: restart
-    then:
-      # After the switch-on went out (and after the handshake, which sends the light itself).
-      - delay: 600ms
-      - lambda: |-
-          auto *light = id(main_light);
-          if (!light->remote_values.is_on() || light->get_current_effect_index() != 0 || !id(light_mcu_ready))
-            return;
-          uint32_t level = static_cast<uint32_t>(light->remote_values.get_brightness() * ${device_tuya_brightness_max});
-          if (level < ${device_tuya_brightness_min})
-            level = ${device_tuya_brightness_min};
-          id(tuya_mcu)->force_set_integer_datapoint_value(${device_tuya_dp_brightness}, level);

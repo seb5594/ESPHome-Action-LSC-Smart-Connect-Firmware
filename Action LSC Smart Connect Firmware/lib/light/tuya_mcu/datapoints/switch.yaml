@@ -1,5 +1,126 @@
 # Datapoint that switches the light on and off (bool).
+#
+# On and off is the one thing that also changes on the lamp itself (the power key of the remote), so other than the
+# rest of the light it goes both ways:
+#
+#   switched in Home Assistant   the power goes out first, everything else follows (an MCU may forget or ignore what it
+#                                is told while it is off). For two seconds the reports of the MCU are checked against
+#                                it: a lamp that did not take it, or went off again, is told once more.
+#   switched on the lamp         Home Assistant follows. Without that it would still show "on" for a lamp that went off
+#                                on the remote, and the next press on the button there would only switch it "off".
+#
+# ESPHome's own way to follow the datapoint is not used: it takes over every report, also the ones that come before the
+# handshake decided what the light should show. So the light gets to know its datapoint only after it has set up its
+# listeners (on_boot below). It needs another datapoint besides this one for that, a brightness or a colour.
+
+globals:
+  # What the MCU reported last: 1 = on, 0 = off, -1 = nothing since ESPHome switched it.
+  - id: light_mcu_power
+    type: int
+    initial_value: "-1"
+
+  # Set while a switch command of ESPHome is on its way: a report that says something else is no key press then.
+  - id: light_power_settling
+    type: bool
+    initial_value: "false"
+
+esphome:
+  on_boot:
+    # After the setup of the light (600), before its first write.
+    - priority: 500
+      then:
+        - lambda: id(main_light_output)->set_switch_id(${device_tuya_dp_switch});
+
+tuya:
+  on_datapoint_update:
+    - sensor_datapoint: ${device_tuya_dp_switch}
+      datapoint_type: bool
+      then:
+        - lambda: "id(light_mcu_power) = x ? 1 : 0;"
+        - script.execute: light_follow_mcu_power
 
 light:
   - id: !extend main_light
-    switch_datapoint: ${device_tuya_dp_switch}
+    output_id: main_light_output
+    on_turn_on:
+      - script.execute: light_send_power
+      - script.execute: light_repeat_after_switch_on
+    on_turn_off:
+      - script.execute: light_send_power
+
+script:
+  - id: !extend light_send_power
+    then:
+      - if:
+          condition:
+            lambda: return id(light_mcu_ready) && id(light_mcu_power) != id(main_light).remote_values.is_on();
+          then:
+            - lambda: |-
+                id(light_power_settling) = true;
+                id(light_mcu_power) = -1;
+                id(tuya_mcu)->force_set_boolean_datapoint_value(${device_tuya_dp_switch}, id(main_light).remote_values.is_on());
+            - script.execute: light_confirm_power
+
+  - id: light_confirm_power
+    mode: restart
+    then:
+      - repeat:
+          count: 4
+          then:
+            - delay: 500ms
+            - if:
+                condition:
+                  lambda: return id(light_mcu_ready) && id(light_mcu_power) != id(main_light).remote_values.is_on();
+                then:
+                  - logger.log:
+                      level: INFO
+                      tag: tuya_mcu.light
+                      format: "The lamp is not %s yet, switching it once more"
+                      args: ["id(main_light).remote_values.is_on() ? \"on\" : \"off\""]
+                  - lambda: |-
+                      id(tuya_mcu)->force_set_boolean_datapoint_value(${device_tuya_dp_switch}, id(main_light).remote_values.is_on());
+
+      # An MCU that restarted while the LEDs came on says so in its next heartbeat. The hub would ask in up to 15 s.
+      - script.execute: tuya_mcu_heartbeat
+
+      # Still something else than wanted: the lamp has the last word, Home Assistant shows what is true.
+      - lambda: id(light_power_settling) = false;
+      - script.execute: light_follow_mcu_power
+
+  - id: light_follow_mcu_power
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: return id(light_mcu_ready) && !id(light_power_settling) && id(light_mcu_power) == 0 && id(main_light).remote_values.is_on();
+          then:
+            - logger.log:
+                level: INFO
+                tag: tuya_mcu.light
+                format: "The lamp was switched off on the remote"
+            - light.turn_off: main_light
+
+      # A key that brings a scene along reports it right after the power: the light takes the scene over then
+      # (scene.yaml) and is on already.
+      - delay: 500ms
+      - if:
+          condition:
+            lambda: return id(light_mcu_ready) && !id(light_power_settling) && id(light_mcu_power) == 1 && !id(main_light).remote_values.is_on();
+          then:
+            - logger.log:
+                level: INFO
+                tag: tuya_mcu.light
+                format: "The lamp was switched on on the remote"
+            - light.turn_on: main_light
+
+  # The MCU can still be busy with coming on and miss what follows the power. An effect sends its scene later anyway
+  # (scene.yaml), a colour or a white tone goes out once more. A call without changes writes everything.
+  - id: light_repeat_after_switch_on
+    mode: restart
+    then:
+      - delay: 600ms
+      - if:
+          condition:
+            lambda: return id(light_mcu_ready) && id(main_light).remote_values.is_on() && id(main_light).get_current_effect_index() == 0;
+          then:
+            - light.turn_on: main_light

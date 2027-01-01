@@ -7,7 +7,7 @@ a second chip: its ESP32 talks SPI, and the WiFi module drives the LED strip its
 
 `lib/features/tuya_mcu/hub.yaml` sets up the connection and `lib/light/tuya_mcu/light.yaml` builds a light on
 top of it. A device file lists the datapoints that differ from the Tuya standard (switch 20, brightness 22,
-white tone 23, colour 24), `NONE` leaves one out:
+white tone 23, colour 24), `NONE` leaves one out. Besides the switch a light needs a brightness or a colour:
 
 ```yaml
 packages:
@@ -23,9 +23,13 @@ substitutions:
 
 ## ESPHome stays in charge
 
-The MCU's reports of on/off, brightness, white tone and colour are ignored, and every time the MCU shakes
+The MCU's reports of brightness, white tone and colour are ignored, and every time the MCU shakes
 hands (after a power cut, or a restart of its own) ESPHome sends it the whole light again. Without that, a
 light could come back with whatever the MCU remembered.
+
+On and off goes both ways. Switched on the remote, the light in Home Assistant follows. Switched in Home Assistant, the
+power goes out first and is checked for two seconds: a lamp that did not take it, or went off again, is switched once
+more (`lib/light/tuya_mcu/datapoints/switch.yaml`).
 
 <details>
   <summary>Why, and a bug in ESPHome's Tuya component this works around</summary>
@@ -36,7 +40,7 @@ them and sending the light again on every handshake keeps ESPHome's state and th
 
 After a restart of the MCU alone, ESPHome's Tuya component stops at the WiFi step of the handshake: it only
 sends the WiFi state when it changes, and it didn't. `hub.yaml` sends it again every 2 s while the handshake
-waits there.
+waits there. It sends the first heartbeat as well, ESPHome alone takes up to 7.5 s for that.
 
 </details>
 
@@ -55,6 +59,13 @@ line per scene with the raw value the Tuya app sends:
 [devices/light/3224757 - Ceiling Skyscape Light.yaml](../Action%20LSC%20Smart%20Connect%20Firmware/devices/light/3224757%20-%20Ceiling%20Skyscape%20Light.yaml) uses all of it and lists what each datapoint does.
 Unknown scenes can be tried without new firmware: `lib/light/tuya_mcu/effects/scene_explorer.yaml` adds a number
 for the raw value and an effect that sends it (on the Skyscape light with `device_tuya_scene_explorer: true`).
+
+## Trying it without the lamp
+
+`python -m unittest tests.test_tuya_mcu_light` builds the Skyscape light for your computer, connects it to a simulated
+MCU and goes through more than 70 situations: switched in Home Assistant and on the remote, power cuts, restarts of the
+MCU, and an MCU with one bad habit after the other. A situation that fails prints what went over the serial line.
+Does your lamp do something the simulated one doesn't? Add the habit to `tests/tuya_mcu/simulated_mcu.py`.
 
 ## Finding the datapoints
 
