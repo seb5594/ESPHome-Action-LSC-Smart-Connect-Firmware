@@ -10,7 +10,7 @@ packages:
 
 substitutions:
   firmware_project: esphome-action-lsc-smart-connect-firmware
-  firmware_version_base: 2.0.3
+  firmware_version_base: 2.1.0
   firmware_version: ${firmware_version_base}.${device_firmware_build}
 
   # Where ESPHome gets the project's own components (components/).

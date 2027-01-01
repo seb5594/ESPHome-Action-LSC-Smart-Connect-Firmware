@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 - 2027-01-01
 
 **In short:** builds with every ESPHome from 2026.8 to 2026.12, light groups without YAML, 13 more languages, the
 picture of the TV on the HDMI Sync Box, two new devices, and a firmware update that survives a bad connection.
