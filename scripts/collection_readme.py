@@ -73,6 +73,20 @@ TEXT = {
 }
 
 
+# Warnings about reported hardware variants of a published build. These are
+# documentation only: the manifest, build IDs and download links are unchanged.
+VARIANT_WARNINGS = {
+    ("970762", "bk7231t"): {
+        "en": "**970762 v2.0 — module variants:** The same marking has been reported with WB2S (BK7231T) and TYWE2S (ESP8285). This build is for WB2S/BK7231T only; it does not support TYWE2S/ESP8285. The article number and v2.0 marking alone do not identify the module. Sources: [Collection issue #2](https://github.com/seb5594/Action_Battleton_Eurodomest_LSC-Smart-Custom-Firmware-Collection/issues/2) and [owner reports #3 and #5](https://www.elektroda.com/rtvforum/topic3944507.html).",
+        "de": "**970762 v2.0 — Modulvarianten:** Dieselbe Kennzeichnung wurde sowohl mit WB2S (BK7231T) als auch mit TYWE2S (ESP8285) gemeldet. Dieser Build ist ausschließlich für WB2S/BK7231T bestimmt; TYWE2S/ESP8285 wird nicht unterstützt. Artikelnummer und v2.0-Kennzeichnung allein identifizieren das Modul nicht eindeutig. Quellen: [Collection-Issue #2](https://github.com/seb5594/Action_Battleton_Eurodomest_LSC-Smart-Custom-Firmware-Collection/issues/2) und [Erfahrungsberichte #3 und #5](https://www.elektroda.com/rtvforum/topic3944507.html).",
+    },
+}
+
+
+def variant_warning(lang, row):
+    return VARIANT_WARNINGS.get((row["build"], row["chip"]), {}).get(lang)
+
+
 def article_order(build):
     match = re.match(r"(\d+)(?:\.(\d+))?(?:-(\d+))?", str(build))
     return (int(match.group(1)), int(match.group(2) or 0), match.group(3) or "", str(build)) if match else (10**15, 0, "", str(build))
@@ -118,6 +132,10 @@ def release_link(public, entry):
 def overview(lang, rows, head, public):
     t = TEXT[lang]
     out = [head.rstrip("\n").replace("{manifest_url}", manifest_url(public)), "", t["devices"], "", t["find"], ""]
+    for row in rows:
+        warning = variant_warning(lang, row)
+        if warning:
+            out.extend([warning, ""])
     chips = [c for c in CHIPS if any(r["chip"] == c for r in rows)]
     out.append(" · ".join(f"[{CHIPS[c]}]({c}/README{'.de' if lang == 'de' else ''}.md) ({sum(1 for r in rows if r['chip'] == c)})" for c in chips))
     out += ["", t["dates"], "", counts_line(lang, public), "", "| " + " | ".join(t["table"]) + " |", "|" + "---|" * len(t["table"])]
@@ -143,8 +161,11 @@ def chip_page(lang, chip, rows, public):
     out.append("")
     for row in mine:
         entry = row["entry"]
-        out += ["<details>", f"<summary><b>{row['build']}</b> - {entry['name']} ({t['latest']} {entry['version']})</summary>", "",
-                f"| {t['format']} | {t['file']} | {t['tool']} |", "|---|---|---|"]
+        out += ["<details>", f"<summary><b>{row['build']}</b> - {entry['name']} ({t['latest']} {entry['version']})</summary>", ""]
+        warning = variant_warning(lang, row)
+        if warning:
+            out.extend([warning, ""])
+        out += [f"| {t['format']} | {t['file']} | {t['tool']} |", "|---|---|---|"]
         for fmt, name in file_names(entry, chip):
             tool = fmt[3] if lang == "en" else fmt[4]
             out.append(f"| {fmt[1] if lang == 'en' else fmt[2]} | [`{name}`]({public}/releases/download/{quote(entry['tag'])}/{quote(name)}) | {tool} |")
